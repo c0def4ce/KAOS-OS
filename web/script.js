@@ -76,7 +76,7 @@ const archLayers = {
     --signature docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig \\
     --keyring docs/ai/kaos-model-keyring.gpg
 [VERIFIED] SHA256 & GPG signature valid (Apache-2.0)
-[GPU] /v0/gpu -> gfx1200 detected (14.9 GB VRAM free) • Serving on :8080`
+[GPU] /v0/gpu -> gfx1200 detected (14.9 GB VRAM free) • API on :7612`
   },
   connect: {
     number: 'LAYER 03',
@@ -109,13 +109,14 @@ const archLayers = {
       'Custom Qt6 + KDE Frameworks (KF6) desktop session for bare-metal Linux',
       'Individual X11/Wayland GUI app windows on Windows 11 via WSLg',
       'Start-menu shortcuts, taskbar pinning, and Windows Terminal profile templates',
-      'Validated via python3 -m kaos desktop validate & probe'
+      'WSL Desktop validated for individual apps; full shell is native-only per ADR-0001',
+      'Validated via python3 -m kaos desktop validate, probe & tools/desktop/validate-wsl-profile.sh'
     ],
     snippetTitle: 'python3 -m kaos desktop probe',
     snippet: `$ python3 -m kaos desktop probe
 [OK] Toolkit      : Qt6 + KDE Frameworks 6 (KF6)
 [OK] WSL Mode     : WSLg individual app integration active
-[OK] Native Target: kaos-session package built & signed`
+[OK] Native Target: signed Qt/KF6 deps; package manifest release_ready=false`
   },
   developer: {
     number: 'LAYER 05',

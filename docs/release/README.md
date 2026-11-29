@@ -32,9 +32,9 @@ The audit cross-checks:
 
 Spec/ADRs, frozen Platform API v0, signed Tier A/B/C model manifests, pinned
 ROCm 10.2.0 inference, signed Qt/KF6 desktop packages, dry-run lifecycle
-commands, ADR-0005 one-owner Connect behaviour, default NAT, the WSL Server
-service lifecycle and the WSL Developer profile with a real rootless Podman
-container are recorded as validated. Mirrored networking also passed in both
+commands, ADR-0005 one-owner Connect behaviour, default NAT, the app-level WSL
+Desktop contract, the WSL Server service lifecycle and the WSL Developer profile
+with a real rootless Podman container are recorded as validated. Mirrored networking also passed in both
 directions with `firewall=true`, then returned to default NAT. The matrix and
 support policy are marked partial because the explicit firewall rule,
 host-specific and native cases remain open.

@@ -108,8 +108,8 @@
       "id": "target-wsl-desktop",
       "dimension": "Targets",
       "case": "WSL Desktop profile (app-level integration)",
-      "status": "partial",
-      "evidence": "WSLg app display validated; full shell is intentionally unsupported per ADR-0001."
+      "status": "validated",
+      "evidence": "The app catalog marks four individual apps WSLg-supported and kaos-session native-only, the real WSL probe reports desktop_session=wslg-app, and --execute rejects the full shell with an actionable ADR-0001 message. Full-shell support is intentionally out of scope for WSL, so this app-level case is complete."
     },
     {
       "id": "target-wsl-server",

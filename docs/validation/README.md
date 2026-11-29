@@ -12,15 +12,16 @@ Run `py tools/ci/validation_matrix.py` for a summary or
 checks that every required dimension is represented, ids are unique and
 non-validated statuses are not silently marked as complete.
 
-The shipped PoC records 39 cases: 26 validated, 6 partial and 7 planned. The
+The shipped PoC records 39 cases: 27 validated, 5 partial and 7 planned. The
 validated cases cover the recorded Windows/WSL host, clean install/OOBE, WSLg
-display access, the real CPU and HIP inference runs, the signed model manifest
-gate, the installed Tier A and downloadable Tier B and Tier C licensed models,
-the signed desktop package build/install and in-place update paths, desktop
-accessibility and German localisation, signed package rollback/uninstall with
-data retention, signed WSL image rollback/uninstall, Windows Terminal profile
-cleanup, the filesystem/network stress run, the WSL Server service lifecycle,
-and the WSL Developer profile with a real rootless Podman container. The stress
+display access and the app-level WSL Desktop contract, the real CPU and HIP
+inference runs, the signed model manifest gate, the installed Tier A and
+downloadable Tier B and Tier C licensed models, the signed desktop package
+build/install and in-place update paths, desktop accessibility and German
+localisation, signed package rollback/uninstall with data retention, signed WSL
+image rollback/uninstall, Windows Terminal profile cleanup, the filesystem/network
+stress run, the WSL Server service lifecycle, and the WSL Developer profile with
+a real rootless Podman container. The stress
 run covered ext4 and `/mnt/c` case behaviour, one-owner managed locks across
 PowerShell and WSL, mixed cross-OS writes, and host-to-WSL NAT loopback after
 the capabilities call. The earlier HIP run used ROCm 7.2.4 with ROCDXG 1.2.0;
@@ -41,6 +42,8 @@ The Developer profile is prepared and checked by
 [`tools/connect/setup-developer-tools.sh`](../../tools/connect/setup-developer-tools.sh)
 and
 [`tools/connect/validate-developer-tools.sh`](../../tools/connect/validate-developer-tools.sh).
+The WSL Desktop contract is checked by
+[`tools/desktop/validate-wsl-profile.sh`](../../tools/desktop/validate-wsl-profile.sh).
 The temporary mirrored-mode run is reproducible with
 [`tools/connect/windows/validate-mirrored.ps1`](../../tools/connect/windows/validate-mirrored.ps1);
 see [`docs/connect/README.md`](../connect/README.md) for the recorded evidence.

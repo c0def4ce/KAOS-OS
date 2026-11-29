@@ -17,6 +17,7 @@
 | `packaging/build-apt-repo.sh` | Build a GPG-signed apt repository from `.deb` files. |
 | `ai/build-llama.sh` | Build pinned llama.cpp/llama-server for CPU or ROCm/HIP. |
 | `desktop/build-desktop.sh` | Build minimal Qt/KF6 KAOS desktop `.deb` packages and optionally sign an apt repo. |
+| `desktop/validate-wsl-profile.sh` | Validate app-level WSLg catalog, probe and native-only shell rejection. |
 | `ci/validate.py` | Offline validation for specs, sources, shell scripts and pins. |
 | `ci/release_gate.py` | Machine-checked release blockers and artifact checksum audit. |
 | `../tests/test_kaos_doctor.py` | Stdlib unit tests for the doctor checks. |
