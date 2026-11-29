@@ -12,10 +12,10 @@ Run `py tools/ci/validation_matrix.py` for a summary or
 checks that every required dimension is represented, ids are unique and
 non-validated statuses are not silently marked as complete.
 
-The shipped PoC records 39 cases: 19 validated, 8 partial and 12 planned. The
+The shipped PoC records 39 cases: 20 validated, 8 partial and 11 planned. The
 validated cases cover the recorded Windows/WSL host, clean install/OOBE, WSLg
-display access, the real CPU and both HIP inference runs, the signed model
-manifest gate, the installed Tier A and downloadable Tier B licensed models,
+display access, the real CPU and HIP inference runs, the signed model manifest
+gate, the installed Tier A and downloadable Tier B and Tier C licensed models,
 the signed desktop package build/install path, desktop accessibility and
 German localisation, signed
 package rollback/uninstall with data retention, signed WSL image

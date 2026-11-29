@@ -199,8 +199,8 @@
       "id": "ai-tier-c",
       "dimension": "AI",
       "case": "Tier C long-context model",
-      "status": "planned",
-      "evidence": "Placeholder catalogue entries exist; no signed download manifest."
+      "status": "validated",
+      "evidence": "A GPG-signed Apache-2.0 manifest pinned bartowski/Qwen2.5-32B-Instruct-GGUF revision 2116cbb385b8ce3a4d28cf3bf1cd2039a55821a6; the 13,705,513,856-byte IQ3_XS blob was downloaded, SHA256-verified and served real 'TIER C OK' HIP completions at 512 and 4096 context on gfx1200 with layer 0 on ROCm0."
     },
     {
       "id": "filesystem-ext4",

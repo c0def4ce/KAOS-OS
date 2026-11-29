@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "note": "Signed Tier C manifest for the optional long-context KAOS AI model. Source metadata was read from the pinned Hugging Face repository revision.",
+  "models": [
+    {
+      "id": "qwen2.5-32b-instruct-iq3-xs",
+      "tier": "C",
+      "filename": "qwen2.5-32b-instruct-iq3_xs.gguf",
+      "sha256": "bbbd396f393ce6b821b8bfe94b745f3bbcc10dd29e784e35c6d347c272ed7920",
+      "licence": "Apache-2.0",
+      "source_url": "https://huggingface.co/bartowski/Qwen2.5-32B-Instruct-GGUF/resolve/2116cbb385b8ce3a4d28cf3bf1cd2039a55821a6/Qwen2.5-32B-Instruct-IQ3_XS.gguf",
+      "quantization": "IQ3_XS",
+      "context_length": 4096,
+      "licence_review": true,
+      "size_bytes": 13705513856,
+      "status": "signed",
+      "revision": "2116cbb385b8ce3a4d28cf3bf1cd2039a55821a6",
+      "reviewer": "KAOS PoC maintainer",
+      "signed_at": "2026-11-29"
+    }
+  ]
+}
