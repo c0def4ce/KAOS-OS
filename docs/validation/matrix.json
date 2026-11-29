@@ -129,8 +129,15 @@
       "id": "target-native-desktop",
       "dimension": "Targets",
       "case": "Native Desktop profile",
-      "status": "planned",
-      "evidence": "Expanded Qt/KF6 shell and five signed 0.1.2 packages were built and gate-checked; a non-bootable data ISO was staged, but no native ISO boot or installed profile was recorded."
+      "status": "partial",
+      "evidence": "A live ISO with the five signed 0.1.2 packages booted under QEMU TCG to a kaos login and started the packaged shell offscreen, but no installed native profile, persistence or session manager was recorded."
+    },
+    {
+      "id": "native-live-iso-boot",
+      "dimension": "Targets",
+      "case": "Bootable native live ISO",
+      "status": "validated",
+      "evidence": "The ISO has isolinux BIOS and signed shim/GRUB EFI El Torito records. QEMU 10.2.1 with TCG booted kernel 7.0.0-44-generic, mounted the live squashfs root, auto-logged in as kaos on ttyS0 and started /usr/bin/kaos-session offscreen (boot report KAOS_LIVE_BOOT=1, UTC=2026-11-29T21:17:44Z). `tools/build/verify-live-iso.sh` reproduced this result. Install, persistence, rollback and uninstall remain unexercised."
     },
     {
       "id": "target-native-server",
@@ -151,7 +158,7 @@
       "dimension": "Desktop",
       "case": "Native KAOS Qt shell session",
       "status": "partial",
-      "evidence": "Qt 6/KF6 kaos-session 0.1.2 with panel, launcher, notifications, settings and session menus built, signed and ran offscreen in WSL; restart/shutdown still need a session manager and no native ISO boot or full desktop session was recorded."
+      "evidence": "Qt 6/KF6 kaos-session 0.1.2 with panel, launcher, notifications, settings and session menus built, signed and ran offscreen in WSL and inside the QEMU-booted native live image; restart/shutdown still need a session manager and no visible desktop session was recorded."
     },
     {
       "id": "desktop-signed-packages",

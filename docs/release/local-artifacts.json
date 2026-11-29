@@ -66,6 +66,13 @@
       "notes": "Pinned public keyring for verifying this TEST bundle only."
     },
     {
+      "path": "dist/native-desktop/kaos-26.04.1-live-test.iso",
+      "sha256": "1c23c651f814f6122511b18722ad5fd9a87a61c34a5a4362f171899aa32c1fcd",
+      "kind": "bootable-live-iso",
+      "local_only": true,
+      "notes": "ISO with isolinux BIOS and signed shim/GRUB EFI El Torito records; booted under QEMU TCG to a live kaos login with an offscreen kaos-session smoke test. Native install and persistence remain unvalidated."
+    },
+    {
       "path": "dist/native-desktop/kaos-26.04.1-data-test.iso",
       "sha256": "6558e5209cabfc290bf72b7e606bb15f014c9c7f49562dc6d68390c588ac8a53",
       "kind": "data-iso",

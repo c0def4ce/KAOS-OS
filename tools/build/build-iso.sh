@@ -11,10 +11,10 @@ Builds an ISO from a prepared KAOS staging tree using xorriso. UDF is enabled
 whenever a file exceeds 4 GiB, so a bundled GGUF model does not hit the ISO9660
 single-file limit.
 
-El Torito boot images are used when a boot/grub/i386-pc/eltorito.img plus
-boot/boot.cat, or an EFI/boot/bootx64.efi, exists in the staging tree. Without
-one of those, the result is a data ISO and is explicitly labelled as
-non-bootable. Paths can be overridden with KAOS_ISO_BOOT_IMAGE,
+El Torito boot images are used when an isolinux/isolinux.bin, a
+boot/grub/i386-pc/eltorito.img, or a FAT boot/efi.img exists in the staging
+tree. Without one of those, the result is a data ISO and is explicitly labelled
+as non-bootable. Paths can be overridden with KAOS_ISO_BOOT_IMAGE,
 KAOS_ISO_BOOT_CATALOG and KAOS_ISO_EFI_IMAGE.
 EOF
 }
@@ -57,11 +57,20 @@ EFI_IMAGE="${KAOS_ISO_EFI_IMAGE:-}"
 if [[ -z "$BOOT_IMAGE" && -f "$STAGING/boot/grub/i386-pc/eltorito.img" ]]; then
     BOOT_IMAGE="boot/grub/i386-pc/eltorito.img"
 fi
+if [[ -z "$BOOT_IMAGE" && -f "$STAGING/isolinux/isolinux.bin" ]]; then
+    BOOT_IMAGE="isolinux/isolinux.bin"
+fi
+if [[ -z "$BOOT_CATALOG" && "$BOOT_IMAGE" == isolinux/* ]]; then
+    BOOT_CATALOG="isolinux/boot.cat"
+fi
+if [[ -z "$BOOT_CATALOG" && "$BOOT_IMAGE" == boot/grub/* ]]; then
+    BOOT_CATALOG="boot/boot.cat"
+fi
 if [[ -z "$BOOT_CATALOG" && -f "$STAGING/boot/boot.cat" ]]; then
     BOOT_CATALOG="boot/boot.cat"
 fi
-if [[ -z "$EFI_IMAGE" && -f "$STAGING/EFI/boot/bootx64.efi" ]]; then
-    EFI_IMAGE="EFI/boot/bootx64.efi"
+if [[ -z "$EFI_IMAGE" && -f "$STAGING/boot/efi.img" ]]; then
+    EFI_IMAGE="boot/efi.img"
 fi
 
 if [[ -n "$BOOT_IMAGE" ]]; then
@@ -72,7 +81,7 @@ else
     echo "      No BIOS El Torito image detected."
 fi
 if [[ -n "$EFI_IMAGE" ]]; then
-    BOOT_ARGS+=(-eltorito-alt-boot -e "$EFI_IMAGE" -no-emul-boot)
+    BOOT_ARGS+=(-eltorito-alt-boot -e "$EFI_IMAGE" -no-emul-boot -isohybrid-gpt-basdat)
     echo "      EFI El Torito image: $EFI_IMAGE"
 fi
 if [[ ${#BOOT_ARGS[@]} -eq 0 ]]; then

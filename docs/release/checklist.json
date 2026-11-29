@@ -28,7 +28,7 @@
     {
       "id": "desktop-packages",
       "status": "validated",
-      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.2 shell was signed and staged into a non-bootable data ISO; shipped packages stay release_ready=false."
+      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.2 shell was signed and staged into a bootable live ISO that booted under QEMU; shipped packages stay release_ready=false."
     },
     {
       "id": "signed-lifecycle",
@@ -63,7 +63,7 @@
     {
       "id": "validation-matrix",
       "status": "partial",
-      "evidence": "39 cases are tracked; host-specific, native and network-variant cases remain open by design."
+      "evidence": "40 cases are tracked; host-specific, native-install and network-variant cases remain open by design."
     },
     {
       "id": "support-policy",
@@ -80,7 +80,7 @@
     {
       "id": "native-image-flows",
       "status": "open",
-      "detail": "A signed 0.1.2 desktop set was staged into a non-bootable data ISO, but native ISO boot, install, ext4 filesystem, rollback and uninstall have not been exercised; native image cases remain planned or partial."
+      "detail": "A signed 0.1.2 desktop set was staged into a live ISO with BIOS and EFI boot records and booted under QEMU to a kaos login with an offscreen shell smoke test. Native install, persistent ext4 filesystem, rollback, uninstall, visible desktop and Secure Boot verification have not been exercised; native image cases remain partial."
     },
     {
       "id": "windows-25h2-pin",
@@ -132,12 +132,15 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/native/README.md": "5ddbdad4c03f094f781a4f2eacb1c6d6ed634acff68631b91dfd54affdf98d9a",
+    "docs/native/README.md": "7252cffe8f31a67a57a037cf1269f5caf70eef1ab3f800b924dc0dfc301a5faf",
     "docs/release/README.md": "7ab83de3631eb471c137d192001ec346e7732a9370fd191e05aa1c0156bfd2de",
-    "docs/validation/matrix.json": "49f44e688869b478843474b34d3dfe8410e7eaba64e70f25066aae528d156618",
+    "docs/validation/matrix.json": "300f120ec9bc80cd98cce43d375b289c938c3569c4a88c381d53e69e8980306b",
     "docs/support/policy.json": "44d3994e133b901cd32f498936570e271114a2b143903495a291276471253688",
-    "docs/release/local-artifacts.json": "12ac441df1c39144c70ba4e3eb319f0d6b97753a398bc8bbd2e03fbae1761e0b",
-    "tools/build/build-iso.sh": "9da2a2fe2061f01b15055fbd21d8bc6449c1c8c9a33579f965c3557778fadac4",
+    "docs/release/local-artifacts.json": "4968550702fb9cd63d117ad41d06d76ec7c537d8fbd952090c9c2e0dea556606",
+    "tools/build/build-iso.sh": "5ce35643f03cf911bb518b0e4d06bbe1b1bc2024d4932450f084a7ec16984245",
+    "tools/build/prepare-live-root.sh": "7df6fce4b40f8585b26a8084049e8e393d5a9f7ab668bce89a747c62d1beaba5",
+    "tools/build/build-live-iso.sh": "72b10738c910f9879c384d2749adfe7dd26643d3b4faa1c191f9a30e3af810b4",
+    "tools/build/verify-live-iso.sh": "106ec9765fad26c0323741d3217532f2e24673ea65fece22be860cde4c58c623",
     "tools/desktop/README.md": "d0bb6768b4eeb4ffd6e2d614283a82b030ad2a855487b1be38a319693c190ae1",
     "tools/desktop/kaos-session/main.cpp": "ff04434189662b147fe1687777fc4af908410c33e2f8b208f2bda47b0dcde03e",
     "tools/desktop/kaos-session/po/de.po": "7671311e811fb3dd062824994708c2482f5339d5d2b0cd095b4f9aadf48b7b51",
@@ -149,6 +152,6 @@
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
     "diff": "git diff --check is clean at the committed milestone",
-    "validation_matrix": "39 cases, 28 validated, 4 partial, 7 planned"
+    "validation_matrix": "40 cases, 29 validated, 5 partial, 6 planned"
   }
 }
