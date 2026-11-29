@@ -95,7 +95,7 @@
     {
       "id": "pages-enablement",
       "status": "open",
-      "detail": "The GitHub Pages workflow is pushed, but repository visibility and Pages source selection are not verified here."
+      "detail": "The GitHub Pages workflow is pushed, but gh is not authenticated and unauthenticated requests to the repository and https://c0def4ce.github.io/KAOS-OS/ both return 404. No visibility or Pages source change was attempted."
     }
   ],
   "evidence": {

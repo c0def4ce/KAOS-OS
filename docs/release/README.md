@@ -47,7 +47,9 @@ host-specific and native cases remain open.
    firewall rule needs an elevated run, and VPN/proxy variants remain open.
 5. The Developer profile still lacks `ninja`, `pkg-config` and containers.
 6. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
-7. GitHub Pages enablement and repository visibility must be verified.
+7. GitHub Pages enablement and repository visibility must be verified. Read-only
+   checks show `gh` is unauthenticated and both the repository URL and
+   `https://c0def4ce.github.io/KAOS-OS/` return 404; nothing was enabled.
 
 Closing a blocker requires updating its evidence and the matrix, then
 recomputing `artifact_checksums` and `stability.validation_matrix` in
