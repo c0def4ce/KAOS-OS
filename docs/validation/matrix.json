@@ -192,8 +192,8 @@
       "id": "ai-tier-b",
       "dimension": "AI",
       "case": "Tier B downloadable model",
-      "status": "planned",
-      "evidence": "Placeholder catalogue entry exists; no signed download manifest."
+      "status": "validated",
+      "evidence": "A GPG-signed Apache-2.0 manifest pinned bartowski/Qwen2.5-14B-Instruct-GGUF revision 05244aa5d871c661c80082a15d3bce44714d068d; the 8,988,110,976-byte Q4_K_M blob was downloaded, SHA256-verified and served real 'TIER B OK' HIP completions at 1024 and 8192 context on gfx1200."
     },
     {
       "id": "ai-tier-c",

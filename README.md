@@ -62,6 +62,10 @@ python3 -m kaos ai install \
 python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m --device cpu
 ```
 
+A signed Tier B Qwen2.5-14B manifest is also in `docs/ai/`. Substitute
+`qwen2.5-14b-instruct-q4-k-m` in the install and serve commands; its declared
+8192 context was validated on a 16 GB GPU.
+
 For GPU inference on the pinned AMD-signed ROCm 10.2.0 stack, build the pinned
 HIP runtime and start the Platform API so VRAM preflight can read `/v0/gpu`:
 
@@ -117,8 +121,10 @@ py tools/ci/verify_externals.py --require-wsl
   rejection passed.
 - **Phase 2**: signed Apache-2.0 Qwen2.5-0.5B GGUF served real completions via
   CPU and ROCm/HIP on `gfx1200`. The pinned AMD-signed ROCm 10.2.0 stack served
-  `GPU OK` with the pinned llama.cpp commit; the exact Windows 25H2 host pin
-  remains unvalidated because this machine runs 26H2.
+  `GPU OK` with the pinned llama.cpp commit, and a signed Tier B Qwen2.5-14B
+  download served `TIER B OK` at 1024 and 8192 context. Tier C remains
+  unmanifested; the exact Windows 25H2 host pin remains unvalidated because
+  this machine runs 26H2.
 - **Phase 3**: minimal Qt/KF6 `kaos-session` plus four helper packages were
   built, signed, installed and gate-checked in WSL. Accessibility markers and a
   German localisation catalogue were validated. No ISO or full native desktop

@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "note": "Signed Tier B manifest for the first downloadable KAOS AI model. Source metadata was read from the pinned Hugging Face repository revision.",
+  "models": [
+    {
+      "id": "qwen2.5-14b-instruct-q4-k-m",
+      "tier": "B",
+      "filename": "qwen2.5-14b-instruct-q4_k_m.gguf",
+      "sha256": "e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008",
+      "licence": "Apache-2.0",
+      "source_url": "https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF/resolve/05244aa5d871c661c80082a15d3bce44714d068d/Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "context_length": 8192,
+      "licence_review": true,
+      "size_bytes": 8988110976,
+      "status": "signed",
+      "revision": "05244aa5d871c661c80082a15d3bce44714d068d",
+      "reviewer": "KAOS PoC maintainer",
+      "signed_at": "2026-11-29"
+    }
+  ]
+}
