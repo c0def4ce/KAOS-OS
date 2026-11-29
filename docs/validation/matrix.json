@@ -234,8 +234,8 @@
       "id": "updates-in-place",
       "dimension": "Updates",
       "case": "In-place userspace update",
-      "status": "planned",
-      "evidence": "Signed apt repo PoC installed one package; full update flow not exercised."
+      "status": "validated",
+      "evidence": "In kaos-build all five signed desktop packages were downgraded to 0.1.0 from their signed repository, a user config marker was written, apt upgraded them in place to 0.1.2 from the signed 0.1.2 repository, the marker survived, and an offscreen kaos-session stayed alive with --print-status reporting 'KAOS session is running'."
     },
     {
       "id": "updates-rollback",

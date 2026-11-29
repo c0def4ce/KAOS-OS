@@ -130,10 +130,10 @@ py tools/ci/verify_externals.py --require-wsl
   German localisation catalogue were validated. No ISO or full native desktop
   session has been booted.
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
-  Signed package and WSL image rollback/uninstall, including Windows Terminal
-  profile cleanup with data retention, passed and are exposed as
-  dry-run-by-default `kaos update` commands. Native image flows and the security
-  contact remain open, so public rollout is blocked.
+  Signed in-place updates plus package and WSL image rollback/uninstall,
+  including Windows Terminal profile cleanup with data retention, passed and
+  are exposed as dry-run-by-default `kaos update` commands. Native image flows
+  and the security contact remain open, so public rollout is blocked.
 
 ## Important limitations
 

@@ -61,7 +61,12 @@ The underlying operations were performed on real WSL in `kaos-build`: signed
 apt versions 0.1.0 and 0.1.1 were upgraded and downgraded with
 `apt --allow-downgrades`; `apt purge` retained a config marker; two GPG-signed
 `.wsl` artifacts were imported, rolled back and unregistered while a Windows-side
-data marker survived. See `docs/validation/matrix.json` for the recorded cases.
+data marker survived. A full in-place update was then exercised across all five
+signed desktop packages: 0.1.0 was pinned from its signed repository, a user
+config marker was written, `apt upgrade` moved every package to 0.1.2 from the
+signed 0.1.2 repository, the marker survived, and the offscreen session stayed
+alive with `--print-status` reporting `KAOS session is running`. See
+`docs/validation/matrix.json` for the recorded cases.
 
 The CLI itself was smoke-tested in `kaos-build` against those real signed repos
 and images: `check`, a pinned `rollback` dry run and an `--image` rollback dry
