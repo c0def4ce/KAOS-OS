@@ -151,9 +151,13 @@ def validate_document(
     if not isinstance(stability, dict):
         issues.append("stability must be an object")
         stability = {}
-    for name in ("unit_tests", "ci", "diff", "validation_matrix"):
+    for name in ("local_poc", "public_rollout", "unit_tests", "ci", "diff", "validation_matrix"):
         if not str(stability.get(name, "")).strip():
             issues.append(f"stability.{name} is required")
+    if stability.get("local_poc") != "stable":
+        issues.append("stability.local_poc must be 'stable' for this milestone")
+    if stability.get("public_rollout") != "blocked" and not ready:
+        issues.append("stability.public_rollout must be 'blocked' while release_ready is false")
 
     try:
         matrix = load_matrix(root / "docs" / "validation" / "matrix.json")

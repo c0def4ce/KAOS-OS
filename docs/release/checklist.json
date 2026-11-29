@@ -123,6 +123,8 @@
     "kaos.wsl": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507"
   },
   "stability": {
+    "local_poc": "stable",
+    "public_rollout": "blocked",
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
     "diff": "git diff --check is clean at the committed milestone",

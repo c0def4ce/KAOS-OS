@@ -13,9 +13,10 @@ It is also part of `py tools/ci/validate.py` as the `release-gate` check.
 ## Current decision
 
 The local PoC is stable: unit tests, offline CI checks, the validation matrix,
-signed manifests and the committed working tree are consistent. The release
-gate is still **blocked** and `release_ready` remains `false`. No public rollout
-is authorised.
+signed manifests and the committed working tree are consistent. The checklist
+encodes this as `stability.local_poc = stable` and
+`stability.public_rollout = blocked`. The release gate is still **blocked** and
+`release_ready` remains `false`. No public rollout is authorised.
 
 The audit cross-checks:
 
