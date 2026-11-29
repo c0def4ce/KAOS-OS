@@ -8,6 +8,62 @@
       "kind": "wsl-image",
       "local_only": true,
       "notes": "Built from the pinned Ubuntu 26.04.1 rootfs and imported locally. CI skips the binary check when this file is absent; release_ready=true requires the exact file to be present."
+    },
+    {
+      "path": "dist/test-release/kaos.wsl",
+      "sha256": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507",
+      "kind": "wsl-image",
+      "local_only": true,
+      "notes": "Copy in the Phase 4 local test bundle. Identical to the verified root image."
+    },
+    {
+      "path": "dist/test-release/manifest.json",
+      "sha256": "05b19ac262ebb573ce29f43ada1beec71158759b6ffacd223e0ede880999eb76",
+      "kind": "wsl-manifest",
+      "local_only": true,
+      "notes": "Generated ModernDistributions template; the example.invalid URL is not used by wsl --install --from-file."
+    },
+    {
+      "path": "dist/test-release/KAOS-OS-ab65f2b-source.tar.gz",
+      "sha256": "2e4482aa40fd8b338323eb26c64536dca5602ea7f6c1e3a7d607baae85d40e97",
+      "kind": "source-archive",
+      "local_only": true,
+      "notes": "git archive of commit ab65f2b; excludes ignored large artifacts."
+    },
+    {
+      "path": "dist/test-release/BUILD-INFO.json",
+      "sha256": "fefe3c65712c7420997ef79b2f4a68ef07cdf3e5e23c58b71cc538d44df427b9",
+      "kind": "build-metadata",
+      "local_only": true,
+      "notes": "Machine-readable identity, gate status and artifact hashes for the local test bundle."
+    },
+    {
+      "path": "dist/test-release/TEST-RELEASE.md",
+      "sha256": "fc0d84f47e307425e47e41bbd2ba3bd629681feeac96bc7ede2f9a98f5fce952",
+      "kind": "release-notes",
+      "local_only": true,
+      "notes": "TEST-only install and verification instructions; public rollout remains blocked."
+    },
+    {
+      "path": "dist/test-release/SHA256SUMS",
+      "sha256": "d5a9ed942e3d0c46f7dbc2aca8ec788f846958dc83817effe912f2517e54710a",
+      "kind": "checksum-manifest",
+      "local_only": true,
+      "notes": "Signed checksum manifest for the five primary bundle files."
+    },
+    {
+      "path": "dist/test-release/SHA256SUMS.asc",
+      "sha256": "fd0d94466ba9b181080601f4eae3ca8c738e7a59724b227fe217dd6d91e50a94",
+      "kind": "detached-signature",
+      "local_only": true,
+      "notes": "Detached Ed25519 signature by fingerprint 352901E34C06FFE50887DDD5CE8861E5F6EB0141."
+    },
+    {
+      "path": "dist/test-release/kaos-release-keyring.gpg",
+      "sha256": "1fbf40ea3e65749667abd444aef899a946e651f623704d3f44a3203c66f32ce3",
+      "kind": "keyring",
+      "local_only": true,
+      "notes": "Pinned public keyring for verifying this TEST bundle only."
     }
   ]
 }

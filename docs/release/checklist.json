@@ -132,7 +132,7 @@
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
     "docs/validation/matrix.json": "44b30566a8aadf4285f613aa157d1ff9ff49befa72f521c0bd0f343a1f433a12",
     "docs/support/policy.json": "44d3994e133b901cd32f498936570e271114a2b143903495a291276471253688",
-    "docs/release/local-artifacts.json": "4e62010b7641bc8f3778e71d562543ba22093b7ccb650e695449c700f8345b74"
+    "docs/release/local-artifacts.json": "a63f93651dcc41591ed4ba80c6d3a9c6788808fb42f48853b44e8fdef617eed0"
   },
   "stability": {
     "local_poc": "stable",

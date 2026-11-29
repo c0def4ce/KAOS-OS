@@ -12,3 +12,6 @@ manifest.json
 secrets.json
 agent-audit.jsonl
 agent-policy.json
+
+# Local signed test-release bundles
+dist/

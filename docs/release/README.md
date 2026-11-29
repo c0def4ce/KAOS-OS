@@ -10,6 +10,16 @@ py tools/ci/release_gate.py --json
 
 It is also part of `py tools/ci/validate.py` as the `release-gate` check.
 
+## Local test bundle
+
+A signed Phase 4 PoC bundle for live testing is built outside git at
+`dist/test-release/`. It contains `kaos.wsl`, the generated `manifest.json`,
+a source archive of the pinned commit, `BUILD-INFO.json`, `TEST-RELEASE.md`,
+`SHA256SUMS`, its detached signature and a pinned public keyring. Exact hashes
+are recorded in `local-artifacts.json` and verified by
+`py tools/ci/local_artifacts.py` when the files are present. The bundle is
+TEST-only; it does not change `release_ready` or close any blocker.
+
 ## Current decision
 
 The local PoC is stable: unit tests, offline CI checks, the validation matrix,
