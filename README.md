@@ -115,8 +115,9 @@ py tools/ci/verify_externals.py --require-wsl
   CPU and ROCm/HIP. HIP used ROCm 7.2.4/ROCDXG 1.2.0 on `gfx1200`; the pinned
   ROCm 10.2.0 stack is not yet validated.
 - **Phase 3**: minimal Qt/KF6 `kaos-session` plus four helper packages were
-  built, signed, installed and gate-checked in WSL. No ISO or full native
-  desktop session has been booted.
+  built, signed, installed and gate-checked in WSL. Accessibility markers and a
+  German localisation catalogue were validated. No ISO or full native desktop
+  session has been booted.
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
   Signed package and WSL image rollback/uninstall, including Windows Terminal
   profile cleanup with data retention, passed and are exposed as

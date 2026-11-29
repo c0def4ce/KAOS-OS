@@ -12,6 +12,8 @@
 *.js text eol=lf
 *.html text eol=lf
 *.cmake text eol=lf
+*.po text eol=lf
+*.pot text eol=lf
 CMakeLists.txt text eol=lf
 tools/desktop/bin/* text eol=lf
 

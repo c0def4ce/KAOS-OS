@@ -10,8 +10,11 @@ are linked dynamically, consistent with ADR-0007.
 ```bash
 sudo apt-get install -y build-essential cmake qt6-base-dev \
   libkf6config-dev libkf6i18n-dev libkf6windowsystem-dev \
-  kf6-breeze-icon-theme dpkg-dev apt-utils gnupg curl findutils
+  kf6-breeze-icon-theme dpkg-dev apt-utils gnupg curl findutils gettext
 ```
+
+`gettext` supplies `msgfmt`; if it is absent the build still succeeds but
+ships no translated catalogues.
 
 ## Build and sign
 
@@ -51,6 +54,17 @@ LGPL-3.0-or-later first-party code and LGPL Qt/KF6 dependencies. The packages
 do not include GPL-only Plasma or KWin source and do not mix commercial Qt into
 the Community build.
 
+## Accessibility and localisation
+
+`kaos-session` exposes accessible names and descriptions on its central label,
+uses a normal main-window layout with a status bar, and supports `Ctrl+Q` to
+exit. All user-facing strings go through KI18n. Translation sources live in
+`kaos-session/po/`; CMake compiles them with `msgfmt` and installs the resulting
+gettext catalogues under `share/locale/<lang>/LC_MESSAGES/kaos-session.mo`.
+`kaos-session --print-status` prints the localized default greeting and exits,
+which makes locale selection testable without a display. The CI harness checks
+the accessibility markers and translation catalogue via `desktop-a11y`.
+
 ## PoC record (2026-11-29)
 
 In `kaos-build`, the five packages were built from this tree with Qt 6.10.2 and
@@ -64,4 +78,7 @@ upgraded to 0.1.1 and exactly rolled back to 0.1.0 with
 `apt --allow-downgrades`; `apt purge` removed them while retaining a marker in
 `~/.config/kaossessionrc`, after which the signed 0.1.1 packages were
 reinstalled. The shipped `docs/desktop/packages.json` remains
-`release_ready: false`; no native ISO was built or booted.
+`release_ready: false`; no native ISO was built or booted. Version 0.1.2 then
+added accessibility markers, a Ctrl+Q shortcut and the German catalogue; the
+signed packages were reinstalled, `--print-status` returned the localized
+greeting, and the offscreen session still ran until timeout.

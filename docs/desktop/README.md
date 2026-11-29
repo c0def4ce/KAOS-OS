@@ -49,5 +49,8 @@ built from `tools/desktop/`, published to a GPG-signed apt repository, installed
 in WSL, and accepted by `kaos desktop packages` when the manifest was
 temporarily marked with signed statuses. The Qt/KF6 session ran offscreen, and
 a tampered copy of the repository was rejected by apt with a hash-sum mismatch.
-`release_ready` remains false because no native ISO or full desktop session was
-booted, and no Qt or KDE source packages were downloaded or rebuilt.
+Version 0.1.2 added accessible labels/descriptions, a Ctrl+Q shortcut and a
+German gettext catalogue; `--print-status` returned the localized greeting under
+`de_DE.UTF-8`. `release_ready` remains false because no native ISO or full
+desktop session was booted, and no Qt or KDE source packages were downloaded or
+rebuilt.

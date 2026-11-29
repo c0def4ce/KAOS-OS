@@ -154,6 +154,20 @@
       "evidence": "Five KAOS desktop .debs were built from checked-in sources, published to a GPG-signed apt repo (key 7AE87465E99B391953B81FE0896B3EA7D5161CE4), installed in WSL, and accepted by the package gate with signed statuses."
     },
     {
+      "id": "desktop-accessibility",
+      "dimension": "Desktop",
+      "case": "Desktop accessibility basics",
+      "status": "validated",
+      "evidence": "kaos-session 0.1.2 sets accessible name and description on its central label, uses a main-window status bar, supports Ctrl+Q, and the CI harness checks those markers. The offscreen session stayed alive until timeout."
+    },
+    {
+      "id": "desktop-localisation",
+      "dimension": "Desktop",
+      "case": "Desktop localisation catalogue",
+      "status": "validated",
+      "evidence": "A German gettext catalogue compiled with msgfmt was installed at /usr/share/locale/de/LC_MESSAGES/kaos-session.mo; --print-status returned 'KAOS session is running' under C and 'KAOS-Sitzung läuft' under de_DE.UTF-8."
+    },
+    {
       "id": "ai-tier-a",
       "dimension": "AI",
       "case": "Tier A licensed model",

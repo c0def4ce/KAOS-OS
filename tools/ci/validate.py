@@ -282,6 +282,30 @@ def check_wsl_config(root: Path = ROOT) -> Check:
     return result
 
 
+def check_desktop_accessibility(root: Path = ROOT) -> Check:
+    result = Check("desktop-a11y")
+    source = root / "tools" / "desktop" / "kaos-session" / "main.cpp"
+    if not source.is_file():
+        result.error(f"missing {source.relative_to(root)}")
+        return result
+    text = source.read_text(encoding="utf-8")
+    for marker in (
+        "setAccessibleName",
+        "setAccessibleDescription",
+        "QShortcut",
+        "QKeySequence::Quit",
+        "i18n(",
+    ):
+        if marker not in text:
+            result.error(f"kaos-session is missing accessibility/i18n marker: {marker}")
+    translation = root / "tools" / "desktop" / "kaos-session" / "po" / "de.po"
+    if not translation.is_file():
+        result.error("missing German translation catalogue for kaos-session")
+    elif "msgstr" not in translation.read_text(encoding="utf-8"):
+        result.error("German translation catalogue has no translations")
+    return result
+
+
 def check_ai_build(root: Path = ROOT) -> Check:
     result = Check("ai-build")
     script = root / "tools" / "ai" / "build-llama.sh"
@@ -310,6 +334,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_python_sources(root),
         check_shell_scripts(root),
         check_wsl_config(root),
+        check_desktop_accessibility(root),
         check_ai_build(root),
     ]
 

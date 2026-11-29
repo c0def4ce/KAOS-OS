@@ -13,6 +13,7 @@ from tools.ci.validate import (
     bash_script_path,
     check_adr_index,
     check_ai_build,
+    check_desktop_accessibility,
     check_desktop_manifest,
     check_licences,
     check_openapi,
@@ -105,6 +106,17 @@ class TestValidation(unittest.TestCase):
         )
         errors = check_desktop_manifest(self.root).errors
         self.assertTrue(any("no package declared" in error for error in errors))
+
+    def test_shipped_desktop_accessibility_passes(self):
+        self.assertEqual(check_desktop_accessibility().errors, [])
+
+    def test_desktop_accessibility_detects_missing_marker(self):
+        session = self.root / "tools" / "desktop" / "kaos-session"
+        session.mkdir(parents=True)
+        (session / "main.cpp").write_text("int main() { return 0; }\n", encoding="utf-8")
+        errors = check_desktop_accessibility(self.root).errors
+        self.assertTrue(any("setAccessibleName" in error for error in errors))
+        self.assertTrue(any("German translation" in error for error in errors))
 
     def test_ai_build_check_detects_missing_pin(self):
         ai_dir = self.root / "tools" / "ai"
