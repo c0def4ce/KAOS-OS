@@ -46,6 +46,11 @@
       "evidence": "The headless profile's service was exposed, listed, fetched and withdrawn through the loopback API with no firewall or systemd change."
     },
     {
+      "id": "wsl-developer-profile",
+      "status": "validated",
+      "evidence": "All ten declared tools are present and rootless Podman 5.7.0 ran a real alpine container payload; HIP headers were validated separately in kaos-rocm."
+    },
+    {
       "id": "ci-and-tests",
       "status": "validated",
       "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check is clean at each committed milestone."
@@ -84,8 +89,8 @@
     },
     {
       "id": "developer-toolchain",
-      "status": "open",
-      "detail": "ninja, pkg-config and containers are absent from the WSL Developer probe."
+      "status": "closed",
+      "detail": "ninja 1.13.2, pkg-config 2.5.1 and rootless Podman 5.7.0 are installed and validated with a real alpine container run; HIP headers were validated separately in kaos-rocm."
     },
     {
       "id": "older-wsl-builds",
@@ -118,8 +123,8 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/validation/matrix.json": "152a5a78a88cff4975ffcb5747b370e299d3081103206162c45c1a8f78762f2b",
-    "docs/support/policy.json": "0a05069dcf1f3f1b051e184098b2656e91ad8a7e4dea38c6d09256d77e9b2b19",
+    "docs/validation/matrix.json": "3ff220c2f27bb69b43c01090c2640fe32d829af06726f11ce1e2646e0d031e58",
+    "docs/support/policy.json": "ac18ecccaafc69b18eb00dab3c7cfefeb831bdb72cfae826d2f95ae4946cb866",
     "kaos.wsl": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507"
   },
   "stability": {
@@ -128,6 +133,6 @@
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
     "diff": "git diff --check is clean at the committed milestone",
-    "validation_matrix": "39 cases, 25 validated, 7 partial, 7 planned"
+    "validation_matrix": "39 cases, 26 validated, 6 partial, 7 planned"
   }
 }

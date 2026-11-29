@@ -32,10 +32,11 @@ The audit cross-checks:
 
 Spec/ADRs, frozen Platform API v0, signed Tier A/B/C model manifests, pinned
 ROCm 10.2.0 inference, signed Qt/KF6 desktop packages, dry-run lifecycle
-commands, ADR-0005 one-owner Connect behaviour, default NAT, and the WSL Server
-service lifecycle are recorded as validated. Mirrored networking also passed in
-both directions with `firewall=true`, then returned to default NAT. The matrix
-and support policy are marked partial because the explicit firewall rule,
+commands, ADR-0005 one-owner Connect behaviour, default NAT, the WSL Server
+service lifecycle and the WSL Developer profile with a real rootless Podman
+container are recorded as validated. Mirrored networking also passed in both
+directions with `firewall=true`, then returned to default NAT. The matrix and
+support policy are marked partial because the explicit firewall rule,
 host-specific and native cases remain open.
 
 ## Open blockers
@@ -45,9 +46,8 @@ host-specific and native cases remain open.
 3. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
 4. Mirrored mode with `firewall=true` is validated, but the explicit per-port
    firewall rule needs an elevated run, and VPN/proxy variants remain open.
-5. The Developer profile still lacks `ninja`, `pkg-config` and containers.
-6. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
-7. GitHub Pages enablement and repository visibility must be verified. Read-only
+5. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
+6. GitHub Pages enablement and repository visibility must be verified. Read-only
    checks show `gh` is unauthenticated and both the repository URL and
    `https://c0def4ce.github.io/KAOS-OS/` return 404; nothing was enabled.
 

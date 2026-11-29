@@ -155,14 +155,14 @@ from kaos.profiles import get_profile
 
 developer = get_profile("wsl", "developer")
 assert developer is not None
-for tool in ("python3", "gcc", "g++", "cmake", "git", "curl", "make"):
-    if shutil.which(tool) is None:
-        raise SystemExit(f"developer tool missing: {tool}")
-print("DEVELOPER_TOOLCHAIN_OK python3 gcc g++ cmake git curl make")
+tools = (
+    "python3", "gcc", "g++", "cmake", "git", "curl", "make",
+    "ninja", "pkg-config", "podman",
+)
+missing = [tool for tool in tools if shutil.which(tool) is None]
+if missing:
+    raise SystemExit(f"developer tools missing: {', '.join(missing)}")
+print("DEVELOPER_TOOLCHAIN_OK " + " ".join(tools))
 PY
-printf 'developer extras: ninja=%s pkg-config=%s containers=%s\n' \
-    "$(command -v ninja || echo missing)" \
-    "$(command -v pkg-config || echo missing)" \
-    "$(command -v docker || echo missing)"
 
 echo "PASS: WSL server service lifecycle and developer toolchain probe validated"

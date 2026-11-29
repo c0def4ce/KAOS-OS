@@ -9,6 +9,8 @@
 | `doctor/kaos_doctor.py` | Platform/driver preflight, replaceable by a Platform API client. |
 | `connect/validate-filesystem.sh` | Real Windows/WSL managed-lock, mixed-write and NAT loopback stress validation. |
 | `connect/validate-server-profile.sh` | WSL Server service lifecycle and developer toolchain probe. |
+| `connect/setup-developer-tools.sh` | Install ninja, pkg-config and rootless Podman in the disposable distro. |
+| `connect/validate-developer-tools.sh` | Verify all Developer tools and run a real rootless container. |
 | `connect/windows/validate-mirrored.ps1` | Temporary mirrored-mode run with automatic `.wslconfig` restore. |
 | `connect/validate-mirrored.sh` | WSL-side mirrored networking probe called by the Windows harness. |
 | `connect/windows/*.ps1` | Windows-side helpers used by the Connect validation. |

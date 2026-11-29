@@ -122,8 +122,8 @@
       "id": "target-wsl-developer",
       "dimension": "Targets",
       "case": "WSL Developer profile",
-      "status": "partial",
-      "evidence": "The wsl/developer profile declares gpu-dev, and python3, gcc, g++, cmake, git, curl and make are present in kaos-build with HIP development headers validated separately in kaos-rocm. ninja, pkg-config and containers are absent, so the full toolchain matrix remains open."
+      "status": "validated",
+      "evidence": "The wsl/developer profile declares developer, gpu-dev and containers. All ten declared tools (python3, gcc, g++, cmake, git, curl, make, ninja, pkg-config, podman) are present in kaos-build; HIP development headers were validated separately in kaos-rocm. Rootless Podman 5.7.0 pulled docker.io/library/alpine:latest and ran KAOS_CONTAINER_OK as kaosdev."
     },
     {
       "id": "target-native-desktop",

@@ -53,11 +53,23 @@ firewall change`. A LAN-bound request was also recorded and immediately
 withdrawn; its only effect was the note
 `WSL mirrored networking + Hyper-V firewall rule (not applied in PoC)`.
 
-The developer probe confirmed `python3`, `gcc`, `g++`, `cmake`, `git`, `curl`
-and `make` in `kaos-build`, with HIP development headers already validated in
-`kaos-rocm`. `ninja`, `pkg-config` and containers are absent, so that profile
-remains partial. Evidence is in
+The server-profile probe now checks all ten tools declared by `wsl/developer`:
+`python3`, `gcc`, `g++`, `cmake`, `git`, `curl`, `make`, `ninja`, `pkg-config`
+and `podman`. HIP development headers were validated separately in
+`kaos-rocm`. Evidence is in
 `C:\Users\321\AppData\Local\Temp\opencode\server-profile-evidence\validate.log`.
+
+[`tools/connect/setup-developer-tools.sh`](../../tools/connect/setup-developer-tools.sh)
+prepared the disposable distro: it installed `ninja-build`, `pkg-config` and
+`podman`, disabled two stale local apt sources whose `/tmp` trees no longer
+exist, and created the rootless `kaosdev` user with subuid/subgid ranges.
+[`tools/connect/validate-developer-tools.sh`](../../tools/connect/validate-developer-tools.sh)
+then confirmed `ROOTLESS_OK user=kaosdev`, pulled
+`docker.io/library/alpine:latest` and ran a real `KAOS_CONTAINER_OK` payload.
+Podman logged a harmless warning that `/` is not a shared mount; the container
+still executed successfully. Evidence is in
+`C:\Users\321\AppData\Local\Temp\opencode\developer-evidence\validate.log`.
+This marks `target-wsl-developer` validated.
 
 ## Mirrored networking
 
