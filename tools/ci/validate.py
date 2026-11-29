@@ -158,6 +158,14 @@ def check_support_policy(root: Path = ROOT) -> Check:
     return result
 
 
+def check_release_gate(root: Path = ROOT) -> Check:
+    result = Check("release-gate")
+    from tools.ci.release_gate import validate_file as validate_release_gate
+
+    result.errors.extend(validate_release_gate(root=root))
+    return result
+
+
 def check_externals(root: Path = ROOT) -> Check:
     result = Check("externals")
     directory = root / "externals"
@@ -209,6 +217,7 @@ def check_shell_scripts(root: Path = ROOT) -> Check:
         + list((root / "tools" / "ai").glob("*.sh"))
         + list((root / "tools" / "desktop").glob("*.sh"))
         + list((root / "tools" / "desktop" / "bin").glob("*"))
+        + list((root / "tools" / "connect").glob("*.sh"))
     )
     if not scripts:
         result.error("no shell scripts found")
@@ -330,6 +339,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_desktop_manifest(root),
         check_validation_matrix(root),
         check_support_policy(root),
+        check_release_gate(root),
         check_externals(root),
         check_python_sources(root),
         check_shell_scripts(root),

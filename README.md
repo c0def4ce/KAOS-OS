@@ -18,6 +18,7 @@ The authoritative specification has been moved to
 | `docs/validation/` | Machine-checkable validation matrix and evidence notes. |
 | `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
+| `docs/release/` | Release-gate checklist and stability audit. |
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
 | `tools/packaging/` | GPG-signed apt repository builder. |
@@ -113,6 +114,7 @@ py -m unittest discover -s tests -q
 py tools/ci/validate.py
 py tools/ci/validation_matrix.py
 py tools/ci/support_policy.py
+py tools/ci/release_gate.py
 py tools/ci/verify_externals.py --require-wsl
 ```
 
@@ -141,8 +143,11 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
   Signed in-place updates plus package and WSL image rollback/uninstall,
   including Windows Terminal profile cleanup with data retention, passed and
-  are exposed as dry-run-by-default `kaos update` commands. Native image flows
-  and the security contact remain open, so public rollout is blocked.
+  are exposed as dry-run-by-default `kaos update` commands. Connect ownership,
+  mixed cross-OS writes, default NAT and the WSL Server service lifecycle are
+  validated. A machine-checked release gate audits blockers and artifact
+  checksums; native image flows and the security contact remain open, so public
+  rollout is blocked.
 
 ## Important limitations
 

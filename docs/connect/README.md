@@ -42,6 +42,23 @@ with the API log and raw translation responses beside it. These results mark
 `filesystem-mnt-c`, `filesystem-managed` and `networking-nat` validated in
 `docs/validation/matrix.json`.
 
+## Server and developer profiles
+
+[`tools/connect/validate-server-profile.sh`](../../tools/connect/validate-server-profile.sh)
+exercises the WSL Server profile without host network changes. It listed the
+`wsl/server` and `wsl/developer` profiles, confirmed the headless server's
+`services` domain, and exposed, listed, fetched and withdrew a loopback
+transient service. The adapter reported `WSL localhost forwarding (NAT); no
+firewall change`. A LAN-bound request was also recorded and immediately
+withdrawn; its only effect was the note
+`WSL mirrored networking + Hyper-V firewall rule (not applied in PoC)`.
+
+The developer probe confirmed `python3`, `gcc`, `g++`, `cmake`, `git`, `curl`
+and `make` in `kaos-build`, with HIP development headers already validated in
+`kaos-rocm`. `ninja`, `pkg-config` and containers are absent, so that profile
+remains partial. Evidence is in
+`C:\Users\321\AppData\Local\Temp\opencode\server-profile-evidence\validate.log`.
+
 ## Limits
 
 - The lock is advisory. A process can ignore it by writing directly outside

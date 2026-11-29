@@ -8,11 +8,13 @@
 | `build/assets/kaos.ico.b64` | Base64 of the minimal Start-menu icon for the PoC. |
 | `doctor/kaos_doctor.py` | Platform/driver preflight, replaceable by a Platform API client. |
 | `connect/validate-filesystem.sh` | Real Windows/WSL managed-lock, mixed-write and NAT loopback stress validation. |
+| `connect/validate-server-profile.sh` | WSL Server service lifecycle and developer toolchain probe. |
 | `connect/windows/*.ps1` | Windows-side helpers used by the Connect validation. |
 | `packaging/build-apt-repo.sh` | Build a GPG-signed apt repository from `.deb` files. |
 | `ai/build-llama.sh` | Build pinned llama.cpp/llama-server for CPU or ROCm/HIP. |
 | `desktop/build-desktop.sh` | Build minimal Qt/KF6 KAOS desktop `.deb` packages and optionally sign an apt repo. |
 | `ci/validate.py` | Offline validation for specs, sources, shell scripts and pins. |
+| `ci/release_gate.py` | Machine-checked release blockers and artifact checksum audit. |
 | `../tests/test_kaos_doctor.py` | Stdlib unit tests for the doctor checks. |
 
 These are proof-of-concept scripts for Phase 0. They validate the decisions

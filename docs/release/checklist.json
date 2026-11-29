@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "milestone": "Phase 4 hardening / 1.0 readiness",
+  "status": "blocked",
+  "release_ready": false,
+  "summary": "The source-only PoC is stable for local validation. Public release remains blocked by host-specific and native-image evidence gaps, plus a real security contact.",
+  "required_checks": [
+    {
+      "id": "spec-and-adrs",
+      "status": "validated",
+      "evidence": "KAOS.txt v0.2 is authoritative and ADR-0001 through ADR-0008 are indexed and enforced by tools/ci/validate.py."
+    },
+    {
+      "id": "platform-api-v0",
+      "status": "validated",
+      "evidence": "Eight operations are frozen in docs/api/openapi.yaml; the server binds 127.0.0.1:7610 and clients call /v0/capabilities first."
+    },
+    {
+      "id": "signed-model-manifests",
+      "status": "validated",
+      "evidence": "Tier A, B and C manifests pin exact revisions, SHA256, size, licence and reviewer, and carry detached GPG signatures verified with kaos-model-keyring.gpg."
+    },
+    {
+      "id": "rocm-10-2-inference",
+      "status": "validated",
+      "evidence": "AMD-signed ROCm 10.2.0 on gfx1200 served real GPU OK, TIER B OK and TIER C OK completions with the pinned llama.cpp commit."
+    },
+    {
+      "id": "desktop-packages",
+      "status": "validated",
+      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; shipped packages stay release_ready=false."
+    },
+    {
+      "id": "signed-lifecycle",
+      "status": "validated",
+      "evidence": "Dry-run-by-default kaos update check, rollback and uninstall were exercised on signed apt packages and signed WSL images with data retention."
+    },
+    {
+      "id": "connect-ownership-and-nat",
+      "status": "validated",
+      "evidence": "ADR-0005 one-owner locks, mixed Windows/Linux writes, case behaviour, UNC access and host-to-WSL NAT loopback passed in real WSL."
+    },
+    {
+      "id": "wsl-server-profile",
+      "status": "validated",
+      "evidence": "The headless profile's service was exposed, listed, fetched and withdrawn through the loopback API with no firewall or systemd change."
+    },
+    {
+      "id": "ci-and-tests",
+      "status": "validated",
+      "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check is clean at each committed milestone."
+    },
+    {
+      "id": "validation-matrix",
+      "status": "partial",
+      "evidence": "39 cases are tracked; host-specific, native and network-variant cases remain open by design."
+    },
+    {
+      "id": "support-policy",
+      "status": "partial",
+      "evidence": "The policy is a draft with release_ready=false and a placeholder security contact."
+    }
+  ],
+  "blockers": [
+    {
+      "id": "security-contact",
+      "status": "open",
+      "detail": "docs/support/policy.json still has 'Configure before public release' as security_contact."
+    },
+    {
+      "id": "native-image-flows",
+      "status": "open",
+      "detail": "Native ISO boot, install, rollback and uninstall have not been exercised; native image cases remain planned or partial."
+    },
+    {
+      "id": "windows-25h2-pin",
+      "status": "open",
+      "detail": "The recorded host is Windows 26H2 build 26300.9974, not the pinned Windows 11 25H2 contract."
+    },
+    {
+      "id": "network-variants",
+      "status": "open",
+      "detail": "Mirrored mode with an explicit firewall rule and VPN/proxy variations have not been applied."
+    },
+    {
+      "id": "developer-toolchain",
+      "status": "open",
+      "detail": "ninja, pkg-config and containers are absent from the WSL Developer probe."
+    },
+    {
+      "id": "older-wsl-builds",
+      "status": "open",
+      "detail": "WSL Store minimum and Windows 22H2/24H2 variants cannot be reproduced on this host."
+    },
+    {
+      "id": "pages-enablement",
+      "status": "open",
+      "detail": "The GitHub Pages workflow is pushed, but repository visibility and Pages source selection are not verified here."
+    }
+  ],
+  "evidence": {
+    "spec": ".future_features/KAOS.txt",
+    "matrix": "docs/validation/matrix.json",
+    "validation_notes": "docs/validation/README.md",
+    "connect_notes": "docs/connect/README.md",
+    "support_policy": "docs/support/policy.json",
+    "desktop_manifest": "docs/desktop/packages.json",
+    "desktop_licences": "docs/desktop/licenses.json",
+    "wsl_image": "kaos.wsl"
+  },
+  "artifact_checksums": {
+    "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
+    "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
+    "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",
+    "docs/ai/qwen2.5-14b-instruct-q4-k-m.sig": "792293b1020e3a7395bbf7a8f9ea4610f35e305d35c6f3e5297404e68cce20c1",
+    "docs/ai/qwen2.5-32b-instruct-iq3-xs.json": "0f17d1fd04a4d09f937d900a4ab5b1dfd2ce35c7377119f6d83accd064135fa3",
+    "docs/ai/qwen2.5-32b-instruct-iq3-xs.sig": "0e5578852fb1018883f4ad342cd4493482413e57c6e909385080a67dd11c097d",
+    "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
+    "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
+    "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
+    "docs/validation/matrix.json": "0e8d8b14390b64cc37b14575d18a4e13f5e0c551b3d465326bb81afa0b700432",
+    "docs/support/policy.json": "d502cab278aa176e1b043bbfead9b623e9189adfe9d391e5ee371fe8d4b76f38",
+    "kaos.wsl": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507"
+  },
+  "stability": {
+    "unit_tests": "py -m unittest discover -s tests -q passes",
+    "ci": "py tools/ci/validate.py passes",
+    "diff": "git diff --check is clean at the committed milestone",
+    "validation_matrix": "39 cases, 25 validated, 7 partial, 7 planned"
+  }
+}

@@ -12,23 +12,26 @@ Run `py tools/ci/validation_matrix.py` for a summary or
 checks that every required dimension is represented, ids are unique and
 non-validated statuses are not silently marked as complete.
 
-The shipped PoC records 39 cases: 24 validated, 5 partial and 10 planned. The
+The shipped PoC records 39 cases: 25 validated, 7 partial and 7 planned. The
 validated cases cover the recorded Windows/WSL host, clean install/OOBE, WSLg
 display access, the real CPU and HIP inference runs, the signed model manifest
 gate, the installed Tier A and downloadable Tier B and Tier C licensed models,
 the signed desktop package build/install and in-place update paths, desktop
 accessibility and German localisation, signed package rollback/uninstall with
 data retention, signed WSL image rollback/uninstall, Windows Terminal profile
-cleanup, and the filesystem/network stress run: ext4 and `/mnt/c` case
-behaviour, one-owner managed locks across PowerShell and WSL, mixed cross-OS
-writes, and host-to-WSL NAT loopback after the capabilities call. The earlier
-HIP run used ROCm 7.2.4 with ROCDXG 1.2.0; the pinned ROCm 10.2.0 stack was then
-installed from AMD's signed `ubuntu2604` apt repository and served a real
-`GPU OK` completion on `gfx1200` with the pinned llama.cpp commit. The full
-pinned contract is still partial because the host is Windows 26H2 rather than
-25H2; native images, native ext4, mirrored/VPN networking and a real security
+cleanup, the filesystem/network stress run, and the WSL Server service
+lifecycle. The stress run covered ext4 and `/mnt/c` case behaviour, one-owner
+managed locks across PowerShell and WSL, mixed cross-OS writes, and host-to-WSL
+NAT loopback after the capabilities call. The earlier HIP run used ROCm 7.2.4
+with ROCDXG 1.2.0; the pinned ROCm 10.2.0 stack was then installed from AMD's
+signed `ubuntu2604` apt repository and served a real `GPU OK` completion on
+`gfx1200` with the pinned llama.cpp commit. The full pinned contract is still
+partial because the host is Windows 26H2 rather than 25H2; native images,
+native ext4, full developer/mirrored/VPN networking cases and a real security
 contact also remain open.
 
-The cross-OS checks are reproducible with
-[`tools/connect/validate-filesystem.sh`](../../tools/connect/validate-filesystem.sh);
+The cross-OS and profile checks are reproducible with
+[`tools/connect/validate-filesystem.sh`](../../tools/connect/validate-filesystem.sh)
+and
+[`tools/connect/validate-server-profile.sh`](../../tools/connect/validate-server-profile.sh);
 see [`docs/connect/README.md`](../connect/README.md) for the recorded evidence.

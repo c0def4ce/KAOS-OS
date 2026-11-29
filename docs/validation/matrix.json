@@ -66,8 +66,8 @@
       "id": "networking-mirrored",
       "dimension": "Networking",
       "case": "Mirrored mode with explicit firewall rule",
-      "status": "planned",
-      "evidence": "Server profile documents the requirement; no mirrored-mode run recorded."
+      "status": "partial",
+      "evidence": "The WSL adapter now visibly reports 'mirrored networking + Hyper-V firewall rule (not applied in PoC)' for LAN-bound services, and the LAN expose call was withdrawn after recording the note. No mirrored-mode WSL run or firewall rule was applied."
     },
     {
       "id": "networking-vpn-proxy",
@@ -115,15 +115,15 @@
       "id": "target-wsl-server",
       "dimension": "Targets",
       "case": "WSL Server profile",
-      "status": "planned",
-      "evidence": "Declarative profile exists; service lifecycle not run in this PoC."
+      "status": "validated",
+      "evidence": "The headless wsl/server profile was listed, the Platform API reported services in capabilities, and a loopback transient service was exposed, listed, fetched and withdrawn with the NAT note and no firewall change. A LAN-bound request only produced the documented mirrored/Hyper-V note and was withdrawn without applying a rule."
     },
     {
       "id": "target-wsl-developer",
       "dimension": "Targets",
       "case": "WSL Developer profile",
-      "status": "planned",
-      "evidence": "Declarative profile exists; toolchain matrix not run in this PoC."
+      "status": "partial",
+      "evidence": "The wsl/developer profile declares gpu-dev, and python3, gcc, g++, cmake, git, curl and make are present in kaos-build with HIP development headers validated separately in kaos-rocm. ninja, pkg-config and containers are absent, so the full toolchain matrix remains open."
     },
     {
       "id": "target-native-desktop",

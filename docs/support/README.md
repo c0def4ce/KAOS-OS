@@ -39,3 +39,7 @@ check it.
 The policy is a draft with `release_ready: false`. It cannot become `published`
 until native image flows and a real security contact are validated. No public
 rollout is authorised by this PoC.
+
+The machine-checkable blockers and artifact checksum audit are in
+[`docs/release/`](../release/README.md) and enforced by
+`py tools/ci/release_gate.py`.
