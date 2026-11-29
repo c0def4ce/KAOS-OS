@@ -35,20 +35,22 @@ ROCm 10.2.0 inference, signed Qt/KF6 desktop packages, dry-run lifecycle
 commands, ADR-0005 one-owner Connect behaviour, default NAT, the app-level WSL
 Desktop contract, the WSL Server service lifecycle and the WSL Developer profile
 with a real rootless Podman container are recorded as validated. Mirrored networking also passed in both
-directions with `firewall=true`, then returned to default NAT. The matrix and
-support policy are marked partial because the explicit firewall rule,
-host-specific and native cases remain open.
+directions with `firewall=true` and an explicit elevated per-port rule, then
+returned to default NAT with the rule removed. The matrix and support policy
+are marked partial because host-specific, native and VPN/proxy cases remain
+open.
 
 ## Open blockers
 
 1. Native ISO boot, install, rollback and uninstall must be validated.
 2. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
-3. Mirrored mode with `firewall=true` is validated, but the explicit per-port
-   firewall rule needs an elevated run, and VPN/proxy variants remain open.
+3. VPN/proxy networking variants remain untested. Mirrored mode and its explicit
+   elevated firewall rule passed and were cleaned up.
 4. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
-5. GitHub Pages enablement must be verified. The repository is now public;
-   `https://c0def4ce.github.io/KAOS-OS/` still returned 404 at the last check,
-   and no Pages source change was made here.
+
+GitHub private vulnerability reporting is configured, and the public site is
+live at `https://c0def4ce.github.io/KAOS-OS/` from `web/` with both Actions
+workflows passing; those earlier blockers are closed.
 
 Closing a blocker requires updating its evidence and the matrix, then
 recomputing `artifact_checksums` and `stability.validation_matrix` in

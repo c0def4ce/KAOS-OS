@@ -18,8 +18,8 @@ through the `github-pages` environment on pushes to `main` or manual
 `workflow_dispatch`. It requests only `contents: read`, `pages: write` and
 `id-token: write`.
 
-The repository is public and Pages is enabled. The workflow must keep
-`source: ./web`; the GitHub sample default of `./` publishes the repository
+The repository is public, Pages is enabled and `https://c0def4ce.github.io/KAOS-OS/`
+serves this site. The workflow must keep `source: ./web`; the GitHub sample default of `./` publishes the repository
 README instead of the KAOS site. `py tools/ci/pages_workflow.py` rejects both a
 wrong source and a second deploy workflow.
 

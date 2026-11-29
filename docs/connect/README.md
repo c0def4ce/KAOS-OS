@@ -13,7 +13,9 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 It only writes under `/tmp/kaos-fs-stress*`,
 `/mnt/c/Users/321/AppData/Local/Temp/opencode/kaos-fs-stress` and the evidence
 directory. It starts the Platform API on `127.0.0.1:7610`, stops it on exit and
-does not change `.wslconfig`, firewall rules or any production distro.
+does not change production WSL configuration, firewall rules or any production
+distro. The elevated mirrored probe temporarily adds one inbound TCP rule and
+removes it during cleanup.
 
 ## Observed evidence
 
@@ -51,7 +53,8 @@ exercises the WSL Server profile without host network changes. It listed the
 transient service. The adapter reported `WSL localhost forwarding (NAT); no
 firewall change`. A LAN-bound request was also recorded and immediately
 withdrawn; its only effect was the note
-`WSL mirrored networking + Hyper-V firewall rule (not applied in PoC)`.
+`WSL mirrored networking + Hyper-V firewall rule (applied only by the elevated
+probe, then removed)`.
 
 The server-profile probe now checks all ten tools declared by `wsl/developer`:
 `python3`, `gcc`, `g++`, `cmake`, `git`, `curl`, `make`, `ninja`, `pkg-config`
@@ -96,16 +99,18 @@ In mirrored mode:
   Firewall, while the mirrored localhost route worked);
 - the Windows host reached the WSL API with
   `HOST_API_OK adapter=wsl mode=mirrored translated=/mnt/c/Users/321/Desktop/KAOS-OS`;
-- the explicit per-port firewall helper reported
-  `FIREWALL_RULE_SKIPPED reason=not-elevated`, so only the `firewall=true`
-  integration setting was active.
+- an elevated orchestrator run added an explicit inbound TCP 17620 rule with
+  `FIREWALL_RULE_ADDED name="KAOS PoC mirrored probe" port=17620`, then both
+  directions passed and cleanup removed the rule.
 
-After restoration, `validate-filesystem.sh` passed again with
-`mode=default-nat`. Evidence is in
+After restoration the rule was absent, no listener remained on 17620,
+`.wslconfig` was absent, and the host API check passed again with
+`HOST_API_OK adapter=wsl mode=default-nat translated=/mnt/c/Users/321/Desktop/KAOS-OS`.
+Evidence is in
 `C:\Users\321\AppData\Local\Temp\opencode\mirrored-evidence\validate.log` and
-`orchestrator.log`. This advances `networking-mirrored` to a stronger partial
-case; an elevated run with the explicit rule, plus VPN/proxy variations, is
-still required.
+`C:\Users\321\AppData\Local\Temp\opencode\firewall-evidence\validate.log` plus
+its `orchestrator.log`. This marks `networking-mirrored` validated; VPN/proxy
+variations remain planned.
 
 ## Limits
 
@@ -113,8 +118,8 @@ still required.
   KAOS; v1 does not provide mandatory locking, conflict resolution or sync.
 - Windows-facing aliases are disabled unless a managed directory is created
   with `--case-insensitive`; the drvfs test used that explicit setting.
-- Native internal ext4, an elevated run with the explicit per-port firewall
-  rule, and VPN/proxy variations remain separate open cases.
+- Native internal ext4 and VPN/proxy variations remain separate open cases.
+  The elevated per-port firewall probe was applied and removed successfully.
 - `validate-filesystem.sh` and `validate-server-profile.sh` apply no firewall,
   systemd or `.wslconfig` change. Only the dedicated mirrored harness writes a
   temporary `.wslconfig`, and it restores the original state in `finally`.

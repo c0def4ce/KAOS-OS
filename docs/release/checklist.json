@@ -3,7 +3,7 @@
   "milestone": "Phase 4 hardening / 1.0 readiness",
   "status": "blocked",
   "release_ready": false,
-  "summary": "The source-only PoC is stable for local validation. Public release remains blocked by host-specific, native-image and network-variant evidence gaps; security reporting now uses GitHub private vulnerability reporting.",
+  "summary": "The source-only PoC is stable for local validation. GitHub private vulnerability reporting and the public web/ Pages site are live; public release remains blocked by host-specific, native-image and VPN/proxy evidence gaps.",
   "required_checks": [
     {
       "id": "spec-and-adrs",
@@ -90,7 +90,7 @@
     {
       "id": "network-variants",
       "status": "open",
-      "detail": "Mirrored mode passed in both directions with firewall=true and was restored to default NAT. The explicit per-port firewall rule needs elevation, and VPN/proxy variations have not been applied."
+      "detail": "Mirrored mode passed in both directions with firewall=true and an elevated inbound TCP 17620 rule; the rule was removed and default NAT was re-confirmed. VPN/proxy variations have not been applied."
     },
     {
       "id": "developer-toolchain",
@@ -104,8 +104,8 @@
     },
     {
       "id": "pages-enablement",
-      "status": "open",
-      "detail": "The Pages workflow is statically checked, but gh is not authenticated and unauthenticated requests to the repository and https://c0def4ce.github.io/KAOS-OS/ both return 404. Repository visibility and Pages source selection still need owner action; no change was attempted."
+      "status": "closed",
+      "detail": "The canonical workflow builds source ./web; both Actions jobs passed at commit 31e27e1 and https://c0def4ce.github.io/KAOS-OS/ serves the KAOS site instead of the repository README."
     }
   ],
   "evidence": {
@@ -130,8 +130,8 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/validation/matrix.json": "fb0857982c7abdeb93d67223a921c496349d05a152f8f9a1539e4dcd9da8a859",
-    "docs/support/policy.json": "80074b69ad6dacf275e3ed71529579797ddb3398c2c4a09be76b8f1d3e0a325e",
+    "docs/validation/matrix.json": "44b30566a8aadf4285f613aa157d1ff9ff49befa72f521c0bd0f343a1f433a12",
+    "docs/support/policy.json": "44d3994e133b901cd32f498936570e271114a2b143903495a291276471253688",
     "docs/release/local-artifacts.json": "4e62010b7641bc8f3778e71d562543ba22093b7ccb650e695449c700f8345b74"
   },
   "stability": {
@@ -140,6 +140,6 @@
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
     "diff": "git diff --check is clean at the committed milestone",
-    "validation_matrix": "39 cases, 27 validated, 5 partial, 7 planned"
+    "validation_matrix": "39 cases, 28 validated, 4 partial, 7 planned"
   }
 }

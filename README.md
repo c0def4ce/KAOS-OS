@@ -148,12 +148,11 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   are exposed as dry-run-by-default `kaos update` commands. Connect ownership,
   mixed cross-OS writes, default NAT, the app-level WSL Desktop contract, the
   WSL Server and Developer profiles (including a real rootless Podman
-  container), and mirrored-mode connectivity
-  in both directions are validated. The mirrored run was restored to default
-  NAT; its explicit firewall rule needs elevation. A
-  machine-checked release gate audits blockers and artifact checksums; native
-  image flows and remaining host/network variants stay open, so public rollout
-  is blocked.
+  container), and mirrored-mode connectivity with an explicit elevated
+  firewall rule in both directions are validated. The mirrored run was restored
+  to default NAT and the temporary rule was removed. A machine-checked release
+  gate audits blockers and artifact checksums; native image flows and remaining
+  host/network variants stay open, so public rollout is blocked.
 
 ## Important limitations
 

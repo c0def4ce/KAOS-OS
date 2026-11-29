@@ -66,8 +66,8 @@
       "id": "networking-mirrored",
       "dimension": "Networking",
       "case": "Mirrored mode with explicit firewall rule",
-      "status": "partial",
-      "evidence": "A temporary .wslconfig with networkingMode=mirrored and firewall=true was applied, WSL was restarted, and both directions passed: WSL reached a Windows listener via 127.0.0.1:17620 and the Windows host called the WSL Platform API with mode=mirrored. The config and distro state were restored to default NAT, and the NAT harness was re-run. The explicit per-port firewall rule was skipped because the shell is not elevated, so full firewall-rule evidence remains open."
+      "status": "validated",
+      "evidence": "A temporary .wslconfig with networkingMode=mirrored and firewall=true was applied, WSL was restarted, and both directions passed: WSL reached a Windows listener via 127.0.0.1:17620 and the Windows host called the WSL Platform API with mode=mirrored. An elevated run added an explicit inbound TCP 17620 rule (FIREWALL_RULE_ADDED); cleanup removed it, left no listener, restored an absent .wslconfig and re-confirmed default NAT with HOST_API_OK mode=default-nat."
     },
     {
       "id": "networking-vpn-proxy",

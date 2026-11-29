@@ -12,7 +12,7 @@ Run `py tools/ci/validation_matrix.py` for a summary or
 checks that every required dimension is represented, ids are unique and
 non-validated statuses are not silently marked as complete.
 
-The shipped PoC records 39 cases: 27 validated, 5 partial and 7 planned. The
+The shipped PoC records 39 cases: 28 validated, 4 partial and 7 planned. The
 validated cases cover the recorded Windows/WSL host, clean install/OOBE, WSLg
 display access and the app-level WSL Desktop contract, the real CPU and HIP
 inference runs, the signed model manifest gate, the installed Tier A and
@@ -20,19 +20,18 @@ downloadable Tier B and Tier C licensed models, the signed desktop package
 build/install and in-place update paths, desktop accessibility and German
 localisation, signed package rollback/uninstall with data retention, signed WSL
 image rollback/uninstall, Windows Terminal profile cleanup, the filesystem/network
-stress run, the WSL Server service lifecycle, and the WSL Developer profile with
-a real rootless Podman container. The stress
+stress run, mirrored networking with an explicit elevated firewall rule, the WSL
+Server service lifecycle, and the WSL Developer profile with a real rootless
+Podman container. The stress
 run covered ext4 and `/mnt/c` case behaviour, one-owner managed locks across
 PowerShell and WSL, mixed cross-OS writes, and host-to-WSL NAT loopback after
 the capabilities call. The earlier HIP run used ROCm 7.2.4 with ROCDXG 1.2.0;
 the pinned ROCm 10.2.0 stack was then installed from AMD's signed `ubuntu2604`
 apt repository and served a real `GPU OK` completion on `gfx1200` with the
 pinned llama.cpp commit. The full pinned contract is still partial because the
-host is Windows 26H2 rather than 25H2; native images, native ext4, the elevated
-firewall-rule and VPN/proxy networking cases, and a real security contact also
-remain open. Mirrored networking was exercised in both directions with
-`firewall=true`, but the explicit per-port rule could not be added without
-elevation.
+host is Windows 26H2 rather than 25H2; native images, native ext4 and VPN/proxy
+networking also remain open. Security reporting now uses GitHub private
+vulnerability reporting.
 
 The cross-OS and profile checks are reproducible with
 [`tools/connect/validate-filesystem.sh`](../../tools/connect/validate-filesystem.sh)
