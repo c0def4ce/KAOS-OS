@@ -33,16 +33,18 @@ The audit cross-checks:
 Spec/ADRs, frozen Platform API v0, signed Tier A/B/C model manifests, pinned
 ROCm 10.2.0 inference, signed Qt/KF6 desktop packages, dry-run lifecycle
 commands, ADR-0005 one-owner Connect behaviour, default NAT, and the WSL Server
-service lifecycle are recorded as validated. The matrix and support policy are
-marked partial because host-specific and native cases remain open.
+service lifecycle are recorded as validated. Mirrored networking also passed in
+both directions with `firewall=true`, then returned to default NAT. The matrix
+and support policy are marked partial because the explicit firewall rule,
+host-specific and native cases remain open.
 
 ## Open blockers
 
 1. A real `security_contact` must replace the placeholder.
 2. Native ISO boot, install, rollback and uninstall must be validated.
 3. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
-4. Mirrored networking with an explicit firewall rule and VPN/proxy variants
-   must be validated.
+4. Mirrored mode with `firewall=true` is validated, but the explicit per-port
+   firewall rule needs an elevated run, and VPN/proxy variants remain open.
 5. The Developer profile still lacks `ninja`, `pkg-config` and containers.
 6. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
 7. GitHub Pages enablement and repository visibility must be verified.

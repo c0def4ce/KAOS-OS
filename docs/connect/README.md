@@ -59,12 +59,50 @@ and `make` in `kaos-build`, with HIP development headers already validated in
 remains partial. Evidence is in
 `C:\Users\321\AppData\Local\Temp\opencode\server-profile-evidence\validate.log`.
 
+## Mirrored networking
+
+[`tools/connect/windows/validate-mirrored.ps1`](../../tools/connect/windows/validate-mirrored.ps1)
+temporarily writes `%USERPROFILE%\.wslconfig` with:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+firewall=true
+```
+
+It shuts WSL down, warms `kaos-build`, runs
+[`tools/connect/validate-mirrored.sh`](../../tools/connect/validate-mirrored.sh),
+then restores the original configuration (or removes `.wslconfig` when none
+existed), shuts WSL down again and re-warms `kaos-build`. The final run restored
+a clean, absent `.wslconfig` and left no listener on port 17620.
+
+In mirrored mode:
+
+- the Platform API started on `127.0.0.1:7610` and reported `adapter=wsl`;
+- WSL reached a Windows `http.server` listener through `127.0.0.1:17620` and
+  read `KAOS_MIRROR_HOST_OK` (the direct host IP was blocked by Windows
+  Firewall, while the mirrored localhost route worked);
+- the Windows host reached the WSL API with
+  `HOST_API_OK adapter=wsl mode=mirrored translated=/mnt/c/Users/321/Desktop/KAOS-OS`;
+- the explicit per-port firewall helper reported
+  `FIREWALL_RULE_SKIPPED reason=not-elevated`, so only the `firewall=true`
+  integration setting was active.
+
+After restoration, `validate-filesystem.sh` passed again with
+`mode=default-nat`. Evidence is in
+`C:\Users\321\AppData\Local\Temp\opencode\mirrored-evidence\validate.log` and
+`orchestrator.log`. This advances `networking-mirrored` to a stronger partial
+case; an elevated run with the explicit rule, plus VPN/proxy variations, is
+still required.
+
 ## Limits
 
 - The lock is advisory. A process can ignore it by writing directly outside
   KAOS; v1 does not provide mandatory locking, conflict resolution or sync.
 - Windows-facing aliases are disabled unless a managed directory is created
   with `--case-insensitive`; the drvfs test used that explicit setting.
-- Native internal ext4, mirrored networking with a firewall rule, and
-  VPN/proxy variations remain separate open cases.
-- No firewall, systemd or `.wslconfig` change was applied by this validation.
+- Native internal ext4, an elevated run with the explicit per-port firewall
+  rule, and VPN/proxy variations remain separate open cases.
+- `validate-filesystem.sh` and `validate-server-profile.sh` apply no firewall,
+  systemd or `.wslconfig` change. Only the dedicated mirrored harness writes a
+  temporary `.wslconfig`, and it restores the original state in `finally`.

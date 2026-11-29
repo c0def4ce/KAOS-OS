@@ -67,7 +67,7 @@
       "dimension": "Networking",
       "case": "Mirrored mode with explicit firewall rule",
       "status": "partial",
-      "evidence": "The WSL adapter now visibly reports 'mirrored networking + Hyper-V firewall rule (not applied in PoC)' for LAN-bound services, and the LAN expose call was withdrawn after recording the note. No mirrored-mode WSL run or firewall rule was applied."
+      "evidence": "A temporary .wslconfig with networkingMode=mirrored and firewall=true was applied, WSL was restarted, and both directions passed: WSL reached a Windows listener via 127.0.0.1:17620 and the Windows host called the WSL Platform API with mode=mirrored. The config and distro state were restored to default NAT, and the NAT harness was re-run. The explicit per-port firewall rule was skipped because the shell is not elevated, so full firewall-rule evidence remains open."
     },
     {
       "id": "networking-vpn-proxy",

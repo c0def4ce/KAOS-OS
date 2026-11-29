@@ -144,10 +144,12 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   Signed in-place updates plus package and WSL image rollback/uninstall,
   including Windows Terminal profile cleanup with data retention, passed and
   are exposed as dry-run-by-default `kaos update` commands. Connect ownership,
-  mixed cross-OS writes, default NAT and the WSL Server service lifecycle are
-  validated. A machine-checked release gate audits blockers and artifact
-  checksums; native image flows and the security contact remain open, so public
-  rollout is blocked.
+  mixed cross-OS writes, default NAT, the WSL Server service lifecycle and
+  mirrored-mode connectivity in both directions are validated. The mirrored run
+  was restored to default NAT; its explicit firewall rule needs elevation. A
+  machine-checked release gate audits blockers and artifact checksums; native
+  image flows and the security contact remain open, so public rollout is
+  blocked.
 
 ## Important limitations
 

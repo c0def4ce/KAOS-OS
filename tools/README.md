@@ -9,6 +9,8 @@
 | `doctor/kaos_doctor.py` | Platform/driver preflight, replaceable by a Platform API client. |
 | `connect/validate-filesystem.sh` | Real Windows/WSL managed-lock, mixed-write and NAT loopback stress validation. |
 | `connect/validate-server-profile.sh` | WSL Server service lifecycle and developer toolchain probe. |
+| `connect/windows/validate-mirrored.ps1` | Temporary mirrored-mode run with automatic `.wslconfig` restore. |
+| `connect/validate-mirrored.sh` | WSL-side mirrored networking probe called by the Windows harness. |
 | `connect/windows/*.ps1` | Windows-side helpers used by the Connect validation. |
 | `packaging/build-apt-repo.sh` | Build a GPG-signed apt repository from `.deb` files. |
 | `ai/build-llama.sh` | Build pinned llama.cpp/llama-server for CPU or ROCm/HIP. |

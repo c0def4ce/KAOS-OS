@@ -80,7 +80,7 @@
     {
       "id": "network-variants",
       "status": "open",
-      "detail": "Mirrored mode with an explicit firewall rule and VPN/proxy variations have not been applied."
+      "detail": "Mirrored mode passed in both directions with firewall=true and was restored to default NAT. The explicit per-port firewall rule needs elevation, and VPN/proxy variations have not been applied."
     },
     {
       "id": "developer-toolchain",
@@ -118,8 +118,8 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/validation/matrix.json": "0e8d8b14390b64cc37b14575d18a4e13f5e0c551b3d465326bb81afa0b700432",
-    "docs/support/policy.json": "d502cab278aa176e1b043bbfead9b623e9189adfe9d391e5ee371fe8d4b76f38",
+    "docs/validation/matrix.json": "152a5a78a88cff4975ffcb5747b370e299d3081103206162c45c1a8f78762f2b",
+    "docs/support/policy.json": "0a05069dcf1f3f1b051e184098b2656e91ad8a7e4dea38c6d09256d77e9b2b19",
     "kaos.wsl": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507"
   },
   "stability": {

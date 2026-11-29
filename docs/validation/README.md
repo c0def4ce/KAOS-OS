@@ -27,11 +27,15 @@ with ROCDXG 1.2.0; the pinned ROCm 10.2.0 stack was then installed from AMD's
 signed `ubuntu2604` apt repository and served a real `GPU OK` completion on
 `gfx1200` with the pinned llama.cpp commit. The full pinned contract is still
 partial because the host is Windows 26H2 rather than 25H2; native images,
-native ext4, full developer/mirrored/VPN networking cases and a real security
-contact also remain open.
+native ext4, the elevated firewall-rule and VPN/proxy networking cases, the full
+developer toolchain and a real security contact also remain open. Mirrored
+networking was exercised in both directions with `firewall=true`, but the
+explicit per-port rule could not be added without elevation.
 
 The cross-OS and profile checks are reproducible with
 [`tools/connect/validate-filesystem.sh`](../../tools/connect/validate-filesystem.sh)
 and
-[`tools/connect/validate-server-profile.sh`](../../tools/connect/validate-server-profile.sh);
+[`tools/connect/validate-server-profile.sh`](../../tools/connect/validate-server-profile.sh).
+The temporary mirrored-mode run is reproducible with
+[`tools/connect/windows/validate-mirrored.ps1`](../../tools/connect/windows/validate-mirrored.ps1);
 see [`docs/connect/README.md`](../connect/README.md) for the recorded evidence.
