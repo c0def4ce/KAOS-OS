@@ -24,6 +24,10 @@ from tools.ci.validation_matrix import (  # noqa: E402
     summary as matrix_summary,
     validate_document as validate_matrix_document,
 )
+from tools.ci.local_artifacts import (  # noqa: E402
+    inspect_document as inspect_local_artifacts,
+    load as load_local_artifacts,
+)
 
 VALID_CHECKLIST_STATUSES = ("blocked", "ready", "published")
 VALID_CHECK_STATUSES = ("validated", "partial", "planned")
@@ -179,6 +183,17 @@ def validate_document(
             issues.extend(f"policy: {item}" for item in validate_policy(policy))
     except (OSError, ValueError, json.JSONDecodeError) as error:
         issues.append(f"cannot check support policy: {error}")
+
+    try:
+        local_artifacts = load_local_artifacts(
+            root / "docs" / "release" / "local-artifacts.json"
+        )
+        artifact_issues, _ = inspect_local_artifacts(
+            local_artifacts, root, require_present=ready
+        )
+        issues.extend(f"local artifact: {item}" for item in artifact_issues)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        issues.append(f"cannot check local artifacts: {error}")
 
     return issues
 

@@ -32,13 +32,14 @@ check it.
   (`docs/update/`).
 - Native image flows and the full update matrix remain unvalidated.
 - Telemetry is disabled by default.
-- A real security contact must be configured before publication.
+- Security reports go through GitHub private vulnerability reporting at
+  `https://github.com/c0def4ce/KAOS-OS/security/advisories/new`.
 
 ## Release gate
 
 The policy is a draft with `release_ready: false`. It cannot become `published`
-until native image flows and a real security contact are validated. No public
-rollout is authorised by this PoC.
+until native image flows and the remaining host/network variants are validated.
+No public rollout is authorised by this PoC.
 
 The machine-checkable blockers and artifact checksum audit are in
 [`docs/release/`](../release/README.md) and enforced by

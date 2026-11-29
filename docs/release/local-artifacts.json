@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "policy": "Source-only repository. Large signed artifacts stay outside git; their exact SHA256 values are recorded here and verified when present.",
+  "artifacts": [
+    {
+      "path": "kaos.wsl",
+      "sha256": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507",
+      "kind": "wsl-image",
+      "local_only": true,
+      "notes": "Built from the pinned Ubuntu 26.04.1 rootfs and imported locally. CI skips the binary check when this file is absent; release_ready=true requires the exact file to be present."
+    }
+  ]
+}

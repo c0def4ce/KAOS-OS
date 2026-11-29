@@ -27,6 +27,6 @@
   "telemetry": {
     "enabled_by_default": false
   },
-  "security_contact": "Configure before public release",
-  "notes": "Draft PoC policy. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container) and mirrored-mode connectivity in both directions are also validated. Mirrored mode was restored to default NAT; the explicit firewall rule still needs elevation. Public release remains blocked until native image flows, VPN/proxy and elevated firewall-rule variants, the exact Windows 25H2 pin and a real security contact are validated."
+  "security_contact": "https://github.com/c0def4ce/KAOS-OS/security/advisories/new",
+  "notes": "Draft PoC policy. Security reports use GitHub private vulnerability reporting. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container) and mirrored-mode connectivity in both directions are also validated. Mirrored mode was restored to default NAT; the explicit firewall rule still needs elevation. Public release remains blocked until native image flows, VPN/proxy and elevated firewall-rule variants and the exact Windows 25H2 pin are validated."
 }

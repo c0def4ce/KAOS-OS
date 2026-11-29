@@ -152,8 +152,8 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   in both directions are validated. The mirrored run was restored to default
   NAT; its explicit firewall rule needs elevation. A
   machine-checked release gate audits blockers and artifact checksums; native
-  image flows and the security contact remain open, so public rollout is
-  blocked.
+  image flows and remaining host/network variants stay open, so public rollout
+  is blocked.
 
 ## Important limitations
 
@@ -163,7 +163,7 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   changes but do not apply firewalls or systemd units.
 - MCP tools are deny-by-default and require explicit approval; filesystem scope
   comes only from local configuration.
-- The support policy is a draft: the security contact is not configured and
-  `release_ready` is false.
+- The support policy is a draft: security reports use GitHub private
+  vulnerability reporting and `release_ready` is false.
 - Deliveries are committed and pushed to `origin/main`; the release gate remains
   closed and no public rollout is authorised.

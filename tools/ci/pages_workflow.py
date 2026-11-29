@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the GitHub Pages deployment workflow for the KAOS website."""
+"""Check the single GitHub Pages deployment workflow for the KAOS website."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_WORKFLOW = (
-    ROOT / ".github" / "workflows" / "pages.yml"
+    ROOT / ".github" / "workflows" / "jekyll-gh-pages.yml"
 )
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -49,14 +49,6 @@ def validate_document(document: dict[str, Any]) -> list[str]:
             branches = push.get("branches")
             if not isinstance(branches, list) or "main" not in branches:
                 issues.append("on.push.branches must include 'main'")
-            paths = push.get("paths")
-            if not isinstance(paths, list) or "web/**" not in paths:
-                issues.append("on.push.paths must include 'web/**'")
-            if (
-                not isinstance(paths, list)
-                or ".github/workflows/pages.yml" not in paths
-            ):
-                issues.append("on.push.paths must include the workflow file")
         if "workflow_dispatch" not in triggers:
             issues.append("on.workflow_dispatch should be available for manual runs")
         for unsafe in ("pull_request_target", "schedule"):
@@ -92,39 +84,38 @@ def validate_document(document: dict[str, Any]) -> list[str]:
     if not isinstance(steps, list):
         issues.append("jobs.build.steps must be a list")
     else:
-        uses = [
-            step.get("uses", "")
-            for step in steps
-            if isinstance(step, dict)
-        ]
+        uses = [step.get("uses", "") for step in steps if isinstance(step, dict)]
         for action in (
             "actions/checkout@v4",
             "actions/configure-pages@v5",
+            "actions/jekyll-build-pages@v1",
             "actions/upload-pages-artifact@v3",
         ):
             if action not in uses:
                 issues.append(f"jobs.build must use {action}")
-        upload = next(
+        jekyll = next(
             (
                 step
                 for step in steps
                 if isinstance(step, dict)
-                and step.get("uses") == "actions/upload-pages-artifact@v3"
+                and step.get("uses") == "actions/jekyll-build-pages@v1"
             ),
             None,
         )
-        if upload is not None:
-            with_block = upload.get("with")
-            if not isinstance(with_block, dict) or with_block.get("path") != "web":
-                issues.append("upload-pages-artifact path must be 'web'")
+        if jekyll is not None:
+            with_block = jekyll.get("with")
+            if not isinstance(with_block, dict) or with_block.get("source") != "./web":
+                issues.append("jekyll-build-pages source must be './web'")
+            if not isinstance(with_block, dict) or with_block.get("destination") != "./_site":
+                issues.append("jekyll-build-pages destination must be './_site'")
 
     deploy_steps = deploy.get("steps")
     if not isinstance(deploy_steps, list) or not any(
         isinstance(step, dict)
-        and step.get("uses") == "actions/deploy-pages@v4"
+        and step.get("uses") == "actions/deploy-pages@v5"
         for step in deploy_steps
     ):
-        issues.append("jobs.deploy must use actions/deploy-pages@v4")
+        issues.append("jobs.deploy must use actions/deploy-pages@v5")
 
     return issues
 
@@ -136,12 +127,35 @@ def validate_file(path: Path | str | None = None) -> list[str]:
         return [str(error)]
 
 
+def validate_workflow_set(root: Path | str | None = None) -> list[str]:
+    """Exactly one workflow may deploy Pages, or deployments will race."""
+    base = Path(root or ROOT) / ".github" / "workflows"
+    if not base.is_dir():
+        return [f"missing workflow directory: {base}"]
+    deployers = [
+        path
+        for path in sorted(base.glob("*.y*ml"))
+        if "actions/deploy-pages@" in path.read_text(encoding="utf-8")
+    ]
+    issues: list[str] = []
+    expected = base / "jekyll-gh-pages.yml"
+    if deployers != [expected]:
+        issues.append(
+            "expected exactly one Pages deployer, "
+            + expected.name
+            + f"; found {[path.name for path in deployers]}"
+        )
+    return issues
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check the KAOS Pages workflow")
-    parser.add_argument("--path", help="path to pages.yml")
+    parser.add_argument("--path", help="path to jekyll-gh-pages.yml")
     parser.add_argument("--json", action="store_true", help="emit a JSON report")
     args = parser.parse_args(argv)
     issues = validate_file(args.path)
+    if args.path is None:
+        issues.extend(validate_workflow_set())
     if args.json:
         import json
 

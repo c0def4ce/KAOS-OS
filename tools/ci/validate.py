@@ -331,20 +331,31 @@ def check_ai_build(root: Path = ROOT) -> Check:
     return result
 
 
+def check_local_artifacts(root: Path = ROOT) -> Check:
+    result = Check("local-artifacts")
+    from tools.ci.local_artifacts import inspect
+
+    issues, skipped = inspect(root=root)
+    result.errors.extend(issues)
+    result.skipped.extend(skipped)
+    return result
+
+
 def check_pages_workflow(root: Path = ROOT) -> Check:
     result = Check("pages-workflow")
-    path = root / ".github" / "workflows" / "pages.yml"
+    path = root / ".github" / "workflows" / "jekyll-gh-pages.yml"
     if not path.is_file():
-        result.error("missing .github/workflows/pages.yml")
+        result.error("missing .github/workflows/jekyll-gh-pages.yml")
         return result
     try:
         import yaml
     except ImportError:
         result.skip("PyYAML not installed; skipping Pages workflow parse")
         return result
-    from tools.ci.pages_workflow import validate_file
+    from tools.ci.pages_workflow import validate_file, validate_workflow_set
 
     result.errors.extend(validate_file(path))
+    result.errors.extend(validate_workflow_set(root))
     return result
 
 
@@ -363,6 +374,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_wsl_config(root),
         check_desktop_accessibility(root),
         check_ai_build(root),
+        check_local_artifacts(root),
         check_pages_workflow(root),
     ]
 

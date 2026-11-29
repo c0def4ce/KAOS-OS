@@ -3,7 +3,7 @@
   "milestone": "Phase 4 hardening / 1.0 readiness",
   "status": "blocked",
   "release_ready": false,
-  "summary": "The source-only PoC is stable for local validation. Public release remains blocked by host-specific and native-image evidence gaps, plus a real security contact.",
+  "summary": "The source-only PoC is stable for local validation. Public release remains blocked by host-specific, native-image and network-variant evidence gaps; security reporting now uses GitHub private vulnerability reporting.",
   "required_checks": [
     {
       "id": "spec-and-adrs",
@@ -68,14 +68,14 @@
     {
       "id": "support-policy",
       "status": "partial",
-      "evidence": "The policy is a draft with release_ready=false and a placeholder security contact."
+      "evidence": "The policy is a draft with release_ready=false and GitHub private vulnerability reporting as the security contact."
     }
   ],
   "blockers": [
     {
       "id": "security-contact",
-      "status": "open",
-      "detail": "docs/support/policy.json still has 'Configure before public release' as security_contact."
+      "status": "closed",
+      "detail": "docs/support/policy.json now points to GitHub private vulnerability reporting at https://github.com/c0def4ce/KAOS-OS/security/advisories/new."
     },
     {
       "id": "native-image-flows",
@@ -117,8 +117,8 @@
     "desktop_manifest": "docs/desktop/packages.json",
     "desktop_licences": "docs/desktop/licenses.json",
     "website_notes": "web/README.md",
-    "pages_workflow": ".github/workflows/pages.yml",
-    "wsl_image": "kaos.wsl"
+    "pages_workflow": ".github/workflows/jekyll-gh-pages.yml",
+    "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
@@ -131,8 +131,8 @@
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
     "docs/validation/matrix.json": "fb0857982c7abdeb93d67223a921c496349d05a152f8f9a1539e4dcd9da8a859",
-    "docs/support/policy.json": "53c8a51dad5eb9b65bcd4d0f389b1b8b36ee0b8479aa03a0ae25b97202b074c8",
-    "kaos.wsl": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507"
+    "docs/support/policy.json": "80074b69ad6dacf275e3ed71529579797ddb3398c2c4a09be76b8f1d3e0a325e",
+    "docs/release/local-artifacts.json": "4e62010b7641bc8f3778e71d562543ba22093b7ccb650e695449c700f8345b74"
   },
   "stability": {
     "local_poc": "stable",

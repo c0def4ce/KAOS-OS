@@ -41,15 +41,14 @@ host-specific and native cases remain open.
 
 ## Open blockers
 
-1. A real `security_contact` must replace the placeholder.
-2. Native ISO boot, install, rollback and uninstall must be validated.
-3. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
-4. Mirrored mode with `firewall=true` is validated, but the explicit per-port
+1. Native ISO boot, install, rollback and uninstall must be validated.
+2. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
+3. Mirrored mode with `firewall=true` is validated, but the explicit per-port
    firewall rule needs an elevated run, and VPN/proxy variants remain open.
-5. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
-6. GitHub Pages enablement and repository visibility must be verified. Read-only
-   checks show `gh` is unauthenticated and both the repository URL and
-   `https://c0def4ce.github.io/KAOS-OS/` return 404; nothing was enabled.
+4. Older WSL Store and Windows 22H2/24H2 variants cannot be reproduced here.
+5. GitHub Pages enablement must be verified. The repository is now public;
+   `https://c0def4ce.github.io/KAOS-OS/` still returned 404 at the last check,
+   and no Pages source change was made here.
 
 Closing a blocker requires updating its evidence and the matrix, then
 recomputing `artifact_checksums` and `stability.validation_matrix` in

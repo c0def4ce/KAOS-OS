@@ -11,20 +11,17 @@ python3 -m http.server 8000
 
 ## Deployment
 
-`.github/workflows/pages.yml` uploads this directory to GitHub Pages on pushes
-to `main` that touch `web/**` or the workflow, and supports manual
+`.github/workflows/jekyll-gh-pages.yml` is the single Pages deployment workflow.
+It builds this directory with `actions/jekyll-build-pages@v1`
+(`source: ./web`, `destination: ./_site`), uploads the artifact and deploys it
+through the `github-pages` environment on pushes to `main` or manual
 `workflow_dispatch`. It requests only `contents: read`, `pages: write` and
-`id-token: write`, and deploys through the `github-pages` environment.
+`id-token: write`.
 
-Before the site is public, the repository owner must:
-
-1. confirm the repository visibility (unauthenticated checks currently return
-   404);
-2. enable GitHub Pages with **GitHub Actions** as the source;
-3. allow the `github-pages` environment deployment if the repository requires
-   manual approval.
-
-No visibility or Pages setting was changed by the PoC validation.
+The repository is public and Pages is enabled. The workflow must keep
+`source: ./web`; the GitHub sample default of `./` publishes the repository
+README instead of the KAOS site. `py tools/ci/pages_workflow.py` rejects both a
+wrong source and a second deploy workflow.
 
 ## Accuracy notes
 
