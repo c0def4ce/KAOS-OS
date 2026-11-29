@@ -1,0 +1,227 @@
+{
+  "version": "1.0",
+  "profile": "KAOS PoC v0.2",
+  "host": {
+    "windows": "26H2 (26300.9974)",
+    "wsl": "3.0.5.0",
+    "kernel": "6.18.58.1-1",
+    "gpu": "AMD Radeon RX 9060 XT 16 GB"
+  },
+  "statuses": {
+    "validated": "Observed on the recorded host with reproducible evidence.",
+    "partial": "Some evidence exists; the full case remains open.",
+    "planned": "Defined in the spec but not yet exercised."
+  },
+  "cases": [
+    {
+      "id": "windows-26h2",
+      "dimension": "Windows",
+      "case": "Windows 26H2 (26300.9974)",
+      "status": "validated",
+      "evidence": "Host reported build 26300.9974."
+    },
+    {
+      "id": "windows-22h2",
+      "dimension": "Windows",
+      "case": "Windows 11 22H2",
+      "status": "planned",
+      "evidence": "Minimum Windows build documented; not available on this host."
+    },
+    {
+      "id": "windows-24h2",
+      "dimension": "Windows",
+      "case": "Windows 11 24H2",
+      "status": "planned",
+      "evidence": "Compatibility case defined; not available on this host."
+    },
+    {
+      "id": "windows-25h2",
+      "dimension": "Windows",
+      "case": "Windows 11 25H2",
+      "status": "planned",
+      "evidence": "Compatibility case defined; not available on this host."
+    },
+    {
+      "id": "wsl-current",
+      "dimension": "WSL",
+      "case": "Current stable WSL 3.0.5.0",
+      "status": "validated",
+      "evidence": "wsl.exe reported 3.0.5.0 with kernel 6.18.58.1-1."
+    },
+    {
+      "id": "wsl-store-minimum",
+      "dimension": "WSL",
+      "case": "Store builds 2.4.4+",
+      "status": "planned",
+      "evidence": "Minimum version documented; no older Store build available on this host."
+    },
+    {
+      "id": "networking-nat",
+      "dimension": "Networking",
+      "case": "Default NAT mode",
+      "status": "partial",
+      "evidence": "WSL validation used default NAT; proxy/VPN combinations not exercised."
+    },
+    {
+      "id": "networking-mirrored",
+      "dimension": "Networking",
+      "case": "Mirrored mode with explicit firewall rule",
+      "status": "planned",
+      "evidence": "Server profile documents the requirement; no mirrored-mode run recorded."
+    },
+    {
+      "id": "networking-vpn-proxy",
+      "dimension": "Networking",
+      "case": "VPN/proxy configurations",
+      "status": "planned",
+      "evidence": "Case defined; no host network variation recorded."
+    },
+    {
+      "id": "gpu-rx9060xt",
+      "dimension": "GPU",
+      "case": "RX 9060 XT 16 GB on the pinned ROCm stack",
+      "status": "partial",
+      "evidence": "rocminfo reported gfx1200 via ROCm 7.2.4/ROCDXG 1.2.0 and HIP inference worked, but the pinned ROCm 10.2.0 stack remains unvalidated."
+    },
+    {
+      "id": "gpu-rocm-7-2-4",
+      "dimension": "GPU",
+      "case": "RX 9060 XT 16 GB on ROCm 7.2.4 with ROCDXG 1.2.0",
+      "status": "validated",
+      "evidence": "rocminfo reported gfx1200; the pinned llama.cpp HIP build served /v1/chat/completions with layer 0 assigned to ROCm0."
+    },
+    {
+      "id": "gpu-cpu-fallback",
+      "dimension": "GPU",
+      "case": "Explicit CPU fallback",
+      "status": "validated",
+      "evidence": "Real Qwen2.5-0.5B GGUF served /v1/health, /v1/models and /v1/chat/completions with the pinned CPU llama-server build."
+    },
+    {
+      "id": "target-wsl-desktop",
+      "dimension": "Targets",
+      "case": "WSL Desktop profile (app-level integration)",
+      "status": "partial",
+      "evidence": "WSLg app display validated; full shell is intentionally unsupported per ADR-0001."
+    },
+    {
+      "id": "target-wsl-server",
+      "dimension": "Targets",
+      "case": "WSL Server profile",
+      "status": "planned",
+      "evidence": "Declarative profile exists; service lifecycle not run in this PoC."
+    },
+    {
+      "id": "target-wsl-developer",
+      "dimension": "Targets",
+      "case": "WSL Developer profile",
+      "status": "planned",
+      "evidence": "Declarative profile exists; toolchain matrix not run in this PoC."
+    },
+    {
+      "id": "target-native-desktop",
+      "dimension": "Targets",
+      "case": "Native Desktop profile",
+      "status": "planned",
+      "evidence": "No native ISO or shell build recorded."
+    },
+    {
+      "id": "target-native-server",
+      "dimension": "Targets",
+      "case": "Native Server profile",
+      "status": "planned",
+      "evidence": "Declarative profile exists; no native image boot recorded."
+    },
+    {
+      "id": "desktop-wslg",
+      "dimension": "Desktop",
+      "case": "WSLg app integration",
+      "status": "validated",
+      "evidence": "DISPLAY and WAYLAND_DISPLAY present; xdpyinfo connected to X.Org 24.1.12."
+    },
+    {
+      "id": "desktop-native-shell",
+      "dimension": "Desktop",
+      "case": "Native KAOS Qt shell session",
+      "status": "planned",
+      "evidence": "ADR-0007 gate and package manifest exist; shell is not implemented."
+    },
+    {
+      "id": "ai-tier-a",
+      "dimension": "AI",
+      "case": "Tier A licensed model",
+      "status": "validated",
+      "evidence": "Signed Apache-2.0 Qwen2.5-0.5B-Instruct-GGUF at pinned revision 9217f5db passed GPG and SHA256 verification; CPU and HIP endpoints returned real completions."
+    },
+    {
+      "id": "ai-signed-manifest",
+      "dimension": "AI",
+      "case": "GPG-signed model manifest gate",
+      "status": "validated",
+      "evidence": "Exact source revision, blob SHA256, licence and reviewer are pinned in a detached GPG-signed manifest with an exported public keyring."
+    },
+    {
+      "id": "ai-tier-b",
+      "dimension": "AI",
+      "case": "Tier B downloadable model",
+      "status": "planned",
+      "evidence": "Placeholder catalogue entry exists; no signed download manifest."
+    },
+    {
+      "id": "ai-tier-c",
+      "dimension": "AI",
+      "case": "Tier C long-context model",
+      "status": "planned",
+      "evidence": "Placeholder catalogue entries exist; no signed download manifest."
+    },
+    {
+      "id": "filesystem-ext4",
+      "dimension": "Filesystems",
+      "case": "ext4 internal root",
+      "status": "partial",
+      "evidence": "WSL rootfs is ext4; native internal ext4 install not exercised."
+    },
+    {
+      "id": "filesystem-mnt-c",
+      "dimension": "Filesystems",
+      "case": "/mnt/c NTFS access",
+      "status": "partial",
+      "evidence": "Repository files were read from /mnt/c during WSL validation; mixed-write stress not run."
+    },
+    {
+      "id": "filesystem-managed",
+      "dimension": "Filesystems",
+      "case": "Managed shared directories",
+      "status": "partial",
+      "evidence": "Ownership rules are implemented; simultaneous Windows/Linux writes not fuzzed."
+    },
+    {
+      "id": "updates-clean-install",
+      "dimension": "Updates",
+      "case": "Clean install from signed .wsl",
+      "status": "validated",
+      "evidence": "wsl --install --from-file registered kaos.wsl and OOBE created a usable user."
+    },
+    {
+      "id": "updates-in-place",
+      "dimension": "Updates",
+      "case": "In-place userspace update",
+      "status": "planned",
+      "evidence": "Signed apt repo PoC installed one package; full update flow not exercised."
+    },
+    {
+      "id": "updates-rollback",
+      "dimension": "Updates",
+      "case": "Rollback to previous signed artifact",
+      "status": "planned",
+      "evidence": "Procedure documented; no automated rollback run recorded."
+    },
+    {
+      "id": "updates-uninstall",
+      "dimension": "Updates",
+      "case": "Uninstall with data retention",
+      "status": "planned",
+      "evidence": "Procedure documented; no clean uninstall run recorded."
+    }
+  ]
+}

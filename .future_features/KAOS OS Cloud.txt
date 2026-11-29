@@ -1,0 +1,6 @@
+KAOS OS Cloud
+
+A network between connected KAOS OS account filesystems, either locally or remotely. 
+Handles file transfers on-the-fly, files are not uploaded and held in the cloud - instead they are directly uploaded to the specified device / file directory in one sitting and not being held by a man-in-the-middle service eliminating the need for high bandwidth servers etc to achieve the cloud network file transfer.
+
+-Easily upload / download file transfers directly between devices, no holding in "cloud" storage.

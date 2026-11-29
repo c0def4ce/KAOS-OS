@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Cached external images and generated build artefacts
+externals/*.wsl
+externals/*.iso
+*.wsl
+*.iso
+manifest.json
+secrets.json
+agent-audit.jsonl
+agent-policy.json

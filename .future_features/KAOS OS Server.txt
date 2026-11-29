@@ -1,0 +1,12 @@
+KAOS OS Server
+An all in one hub where users can setup and host their own servers and allocate system resources. 
+
+For example: 
+if a user wants FTP and SQL, KAOS OS Server will enable FTP and SQL server under one dashboard/menu.
+Further example: 
+if a user wants HTTP, FTP, SQL and a Linux server, KAOS OS Server will enable all under one dashboard/menu.
+
+-All common / modern day services included.
+-Simple to use but full-featured.
+-Easy to access dashboard for enabled / active service(s) including file manager with drag and drop capability.
+-Cross compatible with Windows 11 for fully seamless integration between filesystems guest/host. 

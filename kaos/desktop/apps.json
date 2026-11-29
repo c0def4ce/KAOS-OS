@@ -1,0 +1,41 @@
+{
+  "version": "0.1.0",
+  "apps": [
+    {
+      "id": "kaos-settings",
+      "name": "KAOS Settings",
+      "command": ["kaos-settings"],
+      "wslg_supported": true,
+      "notes": "Settings window appears in the Windows Start menu under WSLg"
+    },
+    {
+      "id": "kaos-ai-chat",
+      "name": "KAOS AI Chat",
+      "command": ["kaos-ai-chat"],
+      "wslg_supported": true,
+      "notes": "Uses the local OpenAI-compatible endpoint on 127.0.0.1:7612"
+    },
+    {
+      "id": "kaos-terminal",
+      "name": "KAOS Terminal",
+      "command": ["kaos-terminal"],
+      "wslg_supported": true,
+      "notes": "Windows Terminal profile is provided by the WSL distro config"
+    },
+    {
+      "id": "kaos-files",
+      "name": "KAOS Files",
+      "command": ["kaos-files"],
+      "wslg_supported": true,
+      "notes": "Managed shared directories are marked in the file manager"
+    },
+    {
+      "id": "kaos-session",
+      "name": "KAOS Shell Session",
+      "command": ["kaos-session"],
+      "wslg_supported": false,
+      "full_session": true,
+      "notes": "Full Qt/KDE session; native target only (ADR-0001)"
+    }
+  ]
+}

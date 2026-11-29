@@ -1,0 +1,549 @@
+KAOS
+KINETIC AI ORCHESTRATION SYSTEM
+Unified platform — Technical Specification v0.2
+Reviewed: 2026-11-29
+
+This revision incorporates verified platform constraints. Changes from v0.1:
+- Deployment targets and deployment profiles are separated.
+- "WSL 2.0" is corrected to "WSL 2 (Store build 2.4.4 or newer)".
+- Ubuntu 26.04.1 LTS is the build base; image sizes are corrected.
+- WSL packaging requirements are made explicit.
+- WSLg is scoped to individual applications, not a full desktop session.
+- The Platform API is defined, not merely asserted.
+- AI is specified as a model lifecycle, not only as model sizes.
+- Security, updates, validation and a roadmap are added.
+
+
+1. Product definition
+
+Foundation:	Ubuntu 26.04.1 LTS "Resolute Raccoon"
+Primary target:	Windows 11 25H2 (GPU AI path); Windows 11 22H2+ (non-GPU path)
+Subsystem:	WSL 2, Microsoft Store build 2.4.4 or newer
+Desktop:	Custom Qt-based KAOS shell (native), app-level KDE integration (WSL)
+Interop:	KAOS Connect
+Filesystem:	Linux-owned ext4 inside the distro; Windows-owned NTFS via /mnt/c;
+		managed shared directories with explicit ownership and locking
+Development:	Full developer environment
+Server:		Headless deployment profile on either target
+AI:		Modular subsystem with bundled, on-demand and advanced model tiers
+
+1.1 Modules
+
+KAOS Core       OS management, configuration, packages, services and updates.
+KAOS Desktop    Custom Qt/KDE-powered graphical environment (native target).
+KAOS Connect    Windows/Linux interoperability and shared-directory management.
+KAOS AI         Providers, model registry, runtimes and agent orchestration.
+KAOS Developer  Languages, SDKs, toolchains and development tools.
+KAOS Server     Containers, networking, monitoring and remote administration.
+
+
+2. Verified foundation
+
+2.1 Ubuntu 26.04.1 LTS
+
+Ubuntu 26.04 LTS was released on 23 April 2026; the 26.04.1 point release
+was published in August 2026. Codename: Resolute Raccoon.
+Standard security maintenance runs to May 2031; Expanded Security
+Maintenance (Ubuntu Pro) extends this to May 2036.
+
+Build against 26.04.1, not the original 26.04 media: AMD's ROCm 10.2.0
+compatibility matrix names Ubuntu 26.04.1 explicitly for the target GPU.
+The official 26.04.1 WSL image was downloaded to externals/ and verified
+against SHA256SUMS. Its /etc/os-release reports VERSION_ID="26.04", because
+Ubuntu point-release images keep the LTS base identifier; the point release
+is established from the image name and manifest, not VERSION_ID.
+
+Reference image sizes:
+  Desktop ISO   6.1 G
+  Server ISO    2.7 G
+  WSL rootfs    396 M
+
+2.2 Hardware and driver baseline (AI path)
+
+ROCm 10.2.0 supports RX 9060 XT (gfx1200) under WSL2 when the following
+combination is used:
+  Ubuntu   26.04.1
+  Windows  11 25H2
+  Driver   Adrenalin 26.11.2
+  WSL      WSL 2 with ROCm/HIP support
+
+This is a pinned compatibility contract. A generic "Windows 11" claim is
+not sufficient; the installer must check and report these versions.
+
+
+3. Deployment architecture
+
+3.1 Targets and profiles
+
+TARGET                     PROFILES
+WSL 2 on Windows 11        Desktop (app-integrated), Server, Developer
+Native Ubuntu 26.04.1      Desktop (KAOS shell), Server, Developer
+
+"Server" is a deployment profile, not a deployment target. "WSL 2" is a
+subsystem version, not a distribution.
+
+3.2 Shared platform, separate adapters
+
+                     KAOS PLATFORM
+                           |
+                 +---------+---------+
+                 |                   |
+              KAOS Core          KAOS Packages
+                 |                   |
+                 +---------+---------+
+                           |
+                     Platform API v0
+                           |
+                 +---------+---------+
+                 |                   |
+             WSL Adapter         Native Adapter
+                 |                   |
+             WSL 2 / WSLg        Linux kernel
+             Windows interop     Display server / KAOS shell
+             DrvFs / 9P          ext4 / native networking
+             NAT or mirrored     systemd + firewall
+             networking
+
+The adapter boundary is mandatory: KAOS Core must never assume that WSL
+and native Linux have identical networking, service lifecycle, display or
+filesystem behaviour.
+
+3.3 WSL distribution packaging
+
+The .wsl package is a gzip-compressed tar of the root filesystem, renamed
+with a .wsl extension. It requires WSL 2.4.4 or newer and must contain:
+
+  /etc/wsl-distribution.conf
+    [oobe]
+    command = /etc/kaos-oobe.sh
+    defaultUid = 1000
+    defaultName = KAOS
+    [shortcut]
+    enabled = true
+    icon = /usr/lib/wsl/kaos.ico       (.ico, <= 10 MB)
+    [windowsterminal]
+    enabled = true
+    ProfileTemplate = /usr/lib/wsl/kaos-terminal-profile.json
+
+  /etc/wsl.conf
+    [boot]
+    systemd = true
+
+  Rules:
+    - root:root ownership, 0644 for both config files
+    - OOBE creates UID 1000 interactively on first launch
+    - no kernel or initramfs inside the archive
+    - no /etc/resolv.conf inside the archive
+    - no password hashes in /etc/shadow
+    - gzip is the compression format for compatibility
+
+  Distribution manifest:
+    - ModernDistributions entry with Name, FriendlyName, Default,
+      Amd64Url/Arm64Url and SHA256.
+    - Inclusion in `wsl --list --online` requires a pull request to the
+      WSL repository and meeting distro security membership criteria.
+    - Enterprise groups can override the manifest via
+      HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Lxss
+      (DistributionListUrl / DistributionListUrlAppend).
+
+  Note: `wsl --update` updates WSL itself, not the KAOS userspace. KAOS
+  userspace updates go through KAOS Core (section 11).
+
+3.4 Native packaging
+
+ An Ubuntu-based live ISO is produced from the same KAOS platform packages.
+ Because the Ubuntu desktop ISO is already 6.1 G, the bundled 4B AI model
+ increases the master to roughly 8.5–9 G. Verify that the ISO master uses
+ UDF (or split the GGUF across files): plain ISO9660 caps individual files
+ at 4 GiB. Models above 4B are downloaded after install, not baked in.
+
+
+4. Platform API v0
+
+Frozen machine-readable contract: docs/api/openapi.yaml (v0.1.0, 2026-11-29).
+
+4.1 Principles
+
+- Versioned, capability-negotiated, adapter-implemented.
+- KAOS components call the API; they never probe WSL or native internals.
+- Every operation has a defined error model and an adapter capability flag.
+- Stable v0 surface is small; new capabilities are opt-in.
+
+4.2 Surface
+
+GET   /v0/capabilities
+      Returns platform version, adapter id, available domains, limits.
+
+GET   /v0/system/info
+      OS release, kernel, WSL build (if any), desktop session type.
+
+POST  /v0/services/expose
+      { name, port, protocol, bind: "loopback" | "lan", lifetime }
+      Returns service id, effective address and adapter notes.
+
+GET   /v0/services/{id}
+DELETE /v0/services/{id}
+
+POST  /v0/paths/translate
+      { path, direction: "win32->posix" | "posix->win32" }
+      Wraps wslpath on WSL; identity mapping on native.
+
+GET   /v0/gpu
+      Backend, device list, VRAM free/total, driver versions.
+
+GET   /v0/secrets/{name}
+POST  /v0/secrets/{name}
+      Backed by Windows Credential Manager via Connect on WSL;
+      by the desktop keyring on native.
+
+POST  /v0/telemetry/events
+      Opt-in only; no events are emitted when telemetry is disabled.
+
+4.3 Adapter behaviour matrix
+
+Domain        WSL adapter                          Native adapter
+Services      localhost forwarding (NAT) or       systemd socket/unit + ufw
+              mirrored mode + Hyper-V firewall
+Lifecycle     systemd units do NOT keep the WSL   normal boot/shutdown
+              instance alive; documented in UI
+Paths         /mnt/c, \\wsl$, wslpath, WSLENV     POSIX absolute paths
+Display       individual X11/Wayland apps via     full KAOS Qt session
+              WSLg; no full desktop session
+GPU           ROCm/HIP through WDDM; version-     amdgpu + ROCm
+              pinned
+Filesystems   DrvFs for NTFS, 9P for \\wsl$       ext4, optional NTFS3 mounts
+
+
+5. KAOS Core
+
+Responsibilities:
+- Rootfs image builds (WSL .wsl and native ISO) from the same package set.
+- OOBE: user creation, licence acceptance, hardware check, AI tier choice.
+- Signed .deb repository and signed package metadata.
+- Service registry backed by the Platform API.
+- kaos CLI: status, config, service, update, connect, ai, doctor.
+- Update orchestration; rollback of the previous userspace snapshot where
+  supported.
+- Health checks and `kaos doctor` output for driver/WSL/network mismatches.
+
+
+6. KAOS Desktop
+
+6.1 Native target
+
+A custom Qt-based shell using KDE Frameworks, integrated with selected
+Plasma functionality. Licensing must be reviewed before any closed-source
+distribution: Qt is LGPL/commercial, KDE Frameworks are largely LGPL/GPL,
+and Plasma components carry their own terms.
+
+MVP: Qt shell providing panel, launcher, notifications, settings and
+session management; reuse KWin/Plasma components where licensing permits.
+Deferred: a fork or replacement of KWin/Plasma itself.
+
+6.2 WSL target
+
+WSLg integrates individual Linux GUI applications into the Windows desktop:
+Start menu entries, taskbar pinning, alt-tab and shared clipboard. Microsoft
+explicitly states that WSLg does not provide a full desktop experience.
+Therefore the WSL profile ships KAOS apps, not a KAOS desktop session.
+A full session requires an explicit external display path (RDP/VNC/X server)
+and is out of scope for v1.
+
+
+7. KAOS Connect
+
+Scope for v1:
+- Start-menu shortcuts and Windows Terminal profile template.
+- Clipboard sharing through WSLg.
+- Path translation and WSLENV integration.
+- `explorer.exe .`, `\\wsl$` access and file/URI handlers.
+- Managed shared directories (see below).
+- Local-only service publishing through the Platform API.
+- GPU/driver version reporting to KAOS Core.
+
+7.1 Shared-directory contract
+
+Ownership rules:
+  /home/<user>              Linux-owned ext4; authoritative for Linux files.
+  /mnt/c/...                Windows-owned NTFS; authoritative for Windows files.
+  /home/<user>/Shared       Managed shared directory; bidirectional.
+
+Managed directory rules:
+- One side is declared owner per directory; the other side is a client.
+- File locking via flock/advisory locks; never simultaneous writes.
+- Case-sensitivity policy is explicit per directory (default: Linux
+  case-sensitive, Windows-facing aliases disabled).
+- Symlinks are Linux-native inside the shared dir; Windows shortcuts use
+  .lnk and are not followed by Linux tools.
+- Metadata (permissions, timestamps) is preserved in a sidecar manifest.
+- Cross-OS writes outside managed directories are warned against in the UI,
+  following Microsoft's performance and consistency guidance.
+
+7.2 Networking
+
+Default: loopback-only binding; NAT forwarding for Windows clients.
+Opt-in: mirrored networking mode on Windows 11 22H2+, with a Hyper-V
+firewall rule created through the Platform API. LAN exposure is never the
+default and requires explicit user confirmation.
+
+
+8. KAOS AI
+
+8.1 Architecture
+
+- Provider abstraction: local GGUF runtime first; remote providers optional.
+- Local runtime: llama.cpp/llama-server with ROCm/HIP on WSL and native Linux;
+  DirectML/ONNX Runtime is evaluated for Windows-native fallback.
+- OpenAI-compatible local HTTP endpoint on 127.0.0.1 by default.
+- Model registry with GGUF checksums, licence metadata, revision pinning and
+  resumable downloads.
+- Agent orchestrator with explicit tool permissions and a sandbox boundary.
+- No telemetry or prompt logging unless the user opts in.
+
+8.2 Model tiers
+
+Tier A — bundled assistant
+  4B–8B, Q4_K_M, ~2.5–5.2 GB. Baked into the ISO / WSL image.
+  Total native image ≈ 8.5–9 G; fits a 16 GB USB stick.
+  Only this tier is redistributed in the image, after licence review.
+
+Tier B — quality upgrade
+  14B, Q4_K_M, ~8.5–9.0 GB. Downloaded on demand after install.
+  16 GB VRAM allows roughly 7 GB for KV cache, compute buffers and
+  fragmentation; long-context presets must be validated, not assumed.
+
+Tier C — advanced optional
+  27B–35B, IQ3_XXS / IQ4_XS ~13.5–16 GB, or Q4_K_M ~17–21 GB with
+  layer offload to system RAM. Downloaded on demand. IQ3 trades quality
+  for fit; Q4_K_M requires offload and reduced throughput.
+
+8.3 Model lifecycle
+
+- Licence check before any model is bundled or redistributed.
+- Signed model manifest; SHA256 verification before registration.
+- Resumable downloader with progress, cancel and retry.
+- VRAM preflight through GET /v0/gpu; refuse to load a model that cannot
+  fit the configured context.
+- CPU fallback with a clear performance warning.
+- Versioned model registry; old revisions remain selectable until removed
+  by the user.
+
+8.4 Agent safety
+
+- Tools are deny-by-default; each capability requires explicit approval.
+- Filesystem access is confined to declared directories.
+- Prompt-injection boundary between retrieved content and instructions.
+- Audit log of tool calls, local and opt-in for export.
+
+
+9. KAOS Developer
+
+- Compilers and SDKs: GCC/Clang, Python, Node.js, Go, Rust, Java.
+- Editor integration: VS Code Remote-WSL and native launch paths.
+- Containers: Docker/Podman with WSL-aware storage layout.
+- GPU development: ROCm HIP tooling on the pinned stack from section 2.2.
+- Debugging: gdb/lldb, `kaos doctor`, structured logs.
+- Shared-directory guidance for mixed Windows/Linux repositories.
+
+
+10. KAOS Server
+
+- Headless profile on both targets.
+- systemd service units, with the WSL caveat that services do not keep the
+  instance alive; document this in the UI and use an always-on Windows-side
+  task when a persistent service is required.
+- Containers, networking, monitoring and remote administration via the
+  Platform API.
+- LAN exposure requires mirrored mode plus an explicit firewall rule.
+- No desktop shell is installed in this profile.
+
+
+11. Security, updates and support
+
+11.1 Security
+
+- Signed .wsl images and SHA256 manifest entries.
+- GPG-signed apt repository; package metadata verified on install.
+- No password hashes in shipped rootfs; OOBE creates UID 1000.
+- Default loopback binding; LAN binding is opt-in and firewalled.
+- Secrets in Windows Credential Manager (WSL) or desktop keyring (native).
+- Telemetry disabled by default.
+- Native target: Secure Boot-compatible bootloader; no unsigned kernel
+  modules in the default image.
+
+11.2 Updates
+
+- `wsl --update` maintains WSL itself; KAOS Core maintains the userspace.
+- Apt repo provides KAOS packages; signed model manifests provide AI assets.
+- Point releases track Ubuntu 26.04.x; ESM decision recorded before 2031.
+- Uninstall and backup procedures are documented; user data lives outside
+  the package-managed root where possible.
+
+11.3 Support model
+
+- Standard security maintenance to May 2031 (Ubuntu LTS).
+- ESM to May 2036 is an explicit project decision, not an assumption.
+
+
+12. Validation matrix
+
+Dimension          Cases
+Windows           11 22H2, 24H2, 25H2
+WSL               Store builds 2.4.4+, current stable
+Networking        NAT, mirrored mode, VPN/proxy configurations
+GPU               RX 9060 XT 16 GB on pinned stack; CPU-only fallback
+Targets           WSL Desktop/Server/Developer; native Desktop/Server
+Desktop           WSLg app integration; native KAOS shell session
+AI                Tier A bundled, Tier B/C download, long-context presets
+Filesystems       ext4 internal, /mnt/c NTFS, managed shared dirs
+Updates           clean install, in-place update, rollback, uninstall
+
+Validated on this host: Windows 26H2 (26300.9974), WSL 3.0.5.0 and the
+cached Ubuntu 26.04.1 rootfs. tools/build/build-wsl.sh produced kaos.wsl,
+`wsl --install --from-file` registered it, OOBE created a user with a usable
+password, and `kaos doctor` reported 4 PASS / 6 WARN / 0 FAIL. The official
+SHA256SUMS signature was also verified against Ubuntu CD Image Automatic
+Signing Key (2012). WSLg display access was validated. The pinned llama.cpp
+CPU build and ROCm/HIP build served real completions from a signed Apache-2.0
+Qwen2.5-0.5B GGUF; rocminfo reported gfx1200 via ROCm 7.2.4 with ROCDXG 1.2.0
+and the HIP server log assigned layer 0 to ROCm0. The pinned ROCm 10.2.0
+stack, KDE app clipboard/alt-tab behaviour and the ISO build remain untested.
+
+
+13. Phased roadmap
+
+Phase 0 — Decisions and proof of concept (4–6 weeks) [artefacts delivered]
+  - ADRs: docs/adr/0001–0006 (desktop scope, model licences, package format,
+    inference backend, shared directories, base release/ESM).
+  - Platform API v0 frozen: docs/api/openapi.yaml (v0.1.0).
+  - Image build PoC: tools/build/build-wsl.sh, tools/build/build-iso.sh,
+    tools/build/config/ and tools/build/assets/.
+  - Preflight: tools/doctor/kaos_doctor.py and tests/test_kaos_doctor.py
+    (10 passing unit tests).
+  - Cached input: externals/ubuntu-26.04.1-wsl-amd64.wsl (399 MiB), verified
+    against the official SHA256SUMS; tools/ci/verify_externals.py rechecks it.
+  - Real-WSL validation: the build PoC produced kaos.wsl from the cached
+    Ubuntu 26.04.1 rootfs; the image installed with
+    `wsl --install --from-file`, OOBE completed, and `kaos doctor` passed.
+  - Remaining: validate the ISO build and record the full hardware matrix.
+
+Phase 1 — Core and Connect MVP (8–12 weeks) [PoC scaffold delivered]
+  - Platform API v0 server: kaos/platform_api/ (router, WSL/native adapters,
+    service registry, secret store, licence gate).
+  - CLI: kaos/core/cli.py (`python -m kaos`), with status, doctor, service,
+    connect, config, ai and update commands.
+  - Connect: kaos/connect/paths.py and kaos/connect/shared_dirs.py.
+  - Config: kaos/core/config.py.
+  - At Phase 1 completion: 95 unit tests in tests/ (all passing); API
+    smoke-tested end to end.
+  - OOBE and Windows Terminal profile integration were validated on real WSL
+    (3.0.5.0), including first-boot user creation and `kaos doctor`.
+  - WSLg was confirmed live in the installed distro (`DISPLAY=:0`,
+    `WAYLAND_DISPLAY=wayland-0`, X11/Wayland sockets, `xdpyinfo` connected).
+    The Platform API reports `desktop_session: wslg-app` from those sockets
+    and `kaos desktop probe` exposes the result.
+  - Signed apt-repo PoC: tools/packaging/build-apt-repo.sh produced a GPG-signed
+    repo from a real `.deb`; apt installed it and rejected a tampered index.
+  - Remaining: production signing-key management, the full KAOS package set
+    and the WSL Desktop/Server profiles.
+
+Phase 2 — AI MVP (8–12 weeks) [PoC scaffold delivered]
+  - Model lifecycle: kaos/ai/models.py, downloader.py (resumable HTTPS +
+    SHA256), catalog.json / catalog.py (Tier A/B/C placeholders and a
+    detached GPG manifest gate requiring revision and reviewer metadata).
+  - `kaos ai manifest-sign|manifest-verify` exposes the signing path; a pinned
+    keyring can be supplied with KAOS_MODEL_MANIFEST_KEYRING.
+  - Runtime: kaos/ai/runtime.py wraps llama-server with VRAM preflight and an
+    explicit --device cpu fallback that passes --device none.
+  - tools/ai/build-llama.sh pins llama.cpp to
+    b80ec40d090c71399d9eb42eed17f4575ddef97c and builds CPU or ROCm/HIP
+    binaries without caching external source or binaries in this repository.
+  - Endpoint: kaos/ai/api.py and server.py expose /v1/models,
+    /v1/chat/completions and /v1/completions on 127.0.0.1:7612.
+  - Agent safety: kaos/ai/agent.py implements deny-by-default tool
+    approvals, filesystem confinement, retrieved-content boundary and a
+    local JSONL audit log; `kaos agent` manages them.
+  - ADR-0008 and kaos/ai/mcp.py add stdio JSON-RPC MCP bindings. MCP tools are
+    namespaced `mcp.<server>.<tool>`, require explicit approval, take
+    filesystem scope only from local config, and are barred from retrieved
+    content. `kaos agent mcp-probe` checks configured servers.
+  - Profiles: kaos/profiles.py declares WSL/native Desktop, Server and
+    Developer profiles (`kaos profile list|show`).
+  - WSL CPU-path smoke test: the endpoint served /v1/health, /v1/models and
+    /v1/chat/completions through `kaos ai serve --device cpu`.
+  - Signed manifest: docs/ai/ pins the Apache-2.0 Qwen2.5-0.5B-Instruct-GGUF
+    revision 9217f5db, blob SHA256, licence reviewer and detached GPG
+    signature. `kaos ai install --catalog-id ...` verifies the signature and
+    checksum before registering the weights; no weights are bundled in-repo.
+  - Real runtime validation: the pinned CPU and HIP llama.cpp builds served
+    completions from the signed model. HIP used ROCm 7.2.4/ROCDXG 1.2.0 on the
+    RX 9060 XT (gfx1200); the pinned ROCm 10.2.0 stack remains unvalidated.
+  - WSL MCP smoke test: a local fake MCP server was probed, approved, bound,
+    executed and denied from untrusted context; both decisions were audited.
+  - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
+  - Remaining: GPU inference validation on the pinned ROCm 10.2.0 stack.
+
+Phase 3 — Native desktop (12–16 weeks) [planning scaffold delivered]
+  - ADR-0007: Qt Community Edition under LGPL-3.0 only, LGPL/MIT KDE
+    Frameworks, no GPL-only Plasma/KWin source in the shell package.
+  - SPDX gate: docs/desktop/licenses.json and kaos/desktop/licensing.py
+    (`kaos desktop licenses` rejects missing or disallowed SPDX expressions).
+  - Package gate: docs/desktop/packages.json and kaos/desktop/packaging.py
+    map every catalogued app to one package, cross-check component and SPDX
+    metadata, and refuse to mark a release ready while any package is unsigned
+    (`kaos desktop packages|validate`).
+  - App catalog and session contract: kaos/desktop/session.py and apps.json;
+    WSLg launches individual apps only, the full shell is native-only
+    (`kaos desktop apps|launch`). Launch plans reject malformed argv, and
+    execution requires a resolvable executable. Native shell execution also
+    requires a signed release-ready package.
+  - Native Desktop/Server and Developer profiles are declarative in
+    kaos/profiles.py.
+  - WSL gate smoke test: the full desktop gate passed in dry-run mode while
+    `--execute` for kaos-session was blocked with an actionable unsigned-package
+    error. No Qt or KDE packages were downloaded or built.
+  - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
+  - Remaining: implement the Qt shell itself, build and sign Qt/KDE packages
+    with recorded SPDX metadata, and validate WSLg integration on real hardware.
+
+Phase 4 — Hardening and 1.0 [matrix and policy checks delivered]
+  - tools/ci/validate.py checks the OpenAPI contract, ADR index consistency,
+    the ADR-0007 SPDX and desktop package gates, the validation matrix, the
+    draft support policy, WSL config, the llama.cpp pin and Python/shell
+    syntax; .github/workflows/ci.yml runs it plus all unit tests on
+    ubuntu-latest.
+  - docs/validation/matrix.json records 30 cases: 8 validated, 6 partial and
+    16 planned, with evidence for the real WSL, WSLg, CPU/HIP and signed-model
+    runs. docs/support/policy.json is a draft with release_ready=false.
+  - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
+  - Remaining: pinned-stack hardware runs, real signed desktop packages,
+    accessibility and localisation, validated rollback/uninstall and a
+    published rollout/support policy.
+
+
+14. Decisions
+
+The six former open decisions are closed in docs/adr/, along with the
+Phase 2 and Phase 3 implementation decisions:
+  0001 WSL desktop scope — app-level only; full shell native-only
+  0002 Model licensing — no weights bundled until licence review passes
+  0003 Package format — signed apt/deb repository; no snaps in v1
+  0004 Inference backend — llama.cpp + HIP first; DirectML deferred
+  0005 Shared directories — one authoritative owner; no silent sync
+  0006 Base release — Ubuntu 26.04.1; migrate before May 2031, no assumed ESM
+  0007 Desktop licensing — Qt Community Edition/LGPL-3.0; LGPL/MIT KDE
+       Frameworks; no GPL-only Plasma/KWin source in the KAOS shell
+  0008 MCP bindings — stdio JSON-RPC; explicit tool rules and approvals;
+       no filesystem scope or untrusted-content access from MCP metadata
+
+
+15. References
+
+Ubuntu releases: https://releases.ubuntu.com/26.04/
+Ubuntu release cycle: https://ubuntu.com/about/release-cycle
+Build a custom WSL distro: https://learn.microsoft.com/en-us/windows/wsl/build-custom-distro
+WSL GUI apps: https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps
+WSL networking: https://learn.microsoft.com/en-us/windows/wsl/networking
+WSL systemd: https://learn.microsoft.com/en-us/windows/wsl/systemd
+WSL filesystems: https://learn.microsoft.com/en-us/windows/wsl/filesystems
+ROCm 10.2 compatibility: https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html

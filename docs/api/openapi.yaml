@@ -1,0 +1,547 @@
+openapi: 3.1.0
+info:
+  title: KAOS Platform API
+  version: 0.1.0
+  summary: Versioned, capability-negotiated interface between KAOS modules and platform adapters.
+  description: |
+    The Platform API is the only supported way for KAOS modules to interact
+    with platform-specific behaviour. Implementations exist as a WSL adapter
+    and a native Linux adapter. Clients must call GET /v0/capabilities before
+    using a domain and must honour capability_unavailable responses.
+
+    In v0 the server binds to 127.0.0.1 only. LAN exposure of a *managed
+    service* is a separate, explicitly confirmed operation through
+    POST /v0/services/expose; the API itself is never LAN-bound.
+  license:
+    name: KAOS project
+servers:
+  - url: http://127.0.0.1:7610
+    description: Loopback-only listener. Never bind the API server to 0.0.0.0.
+tags:
+  - name: capabilities
+    description: Version and adapter discovery.
+  - name: system
+    description: Read-only platform information.
+  - name: services
+    description: Service publication and lifecycle.
+  - name: paths
+    description: Windows/Linux path translation.
+  - name: gpu
+    description: Graphics and inference capability reporting.
+  - name: secrets
+    description: Credential storage.
+  - name: telemetry
+    description: Opt-in event submission.
+
+paths:
+  /v0/capabilities:
+    get:
+      tags: [capabilities]
+      operationId: getCapabilities
+      summary: Return API version, adapter identity and supported domains.
+      description: |
+        Mandatory first call for every client. A domain that is absent from
+        the response must not be used.
+      responses:
+        '200':
+          description: Capability document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capabilities'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/system/info:
+    get:
+      tags: [system]
+      operationId: getSystemInfo
+      summary: Return OS, kernel, WSL and desktop-session information.
+      responses:
+        '200':
+          description: System information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemInfo'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/services/expose:
+    post:
+      tags: [services]
+      operationId: exposeService
+      summary: Publish a local service through the platform adapter.
+      description: |
+        WSL adapter: creates a localhost forwarding rule under NAT, or uses
+        mirrored networking plus a Hyper-V firewall rule when bind is "lan".
+        Native adapter: creates a systemd socket/unit and a ufw rule when
+        bind is "lan".
+
+        A "lan" bind requires explicit user confirmation upstream; the API
+        does not infer consent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceExposeRequest'
+      responses:
+        '200':
+          description: Published service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '409':
+          description: Port or name conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/services/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ServiceId'
+    get:
+      tags: [services]
+      operationId: getService
+      summary: Return a published service.
+      responses:
+        '200':
+          description: Published service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '404':
+          description: Unknown service id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [services]
+      operationId: withdrawService
+      summary: Withdraw a published service and its adapter rules.
+      responses:
+        '204':
+          description: Service withdrawn.
+        '404':
+          description: Unknown service id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/paths/translate:
+    post:
+      tags: [paths]
+      operationId: translatePath
+      summary: Translate a path between Win32 and POSIX form.
+      description: |
+        WSL adapter wraps wslpath. Native adapter returns an absolute POSIX
+        path for either direction and reports the identity mapping in
+        adapter_notes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PathTranslateRequest'
+      responses:
+        '200':
+          description: Translated path.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PathTranslateResponse'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/gpu:
+    get:
+      tags: [gpu]
+      operationId: getGpu
+      summary: Return backend, devices, VRAM and driver versions.
+      description: |
+        Callers must use this before loading a model. A supported=false
+        response means local inference is unavailable; see notes.
+      responses:
+        '200':
+          description: GPU capability document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GpuInfo'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/secrets/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: Secret identifier.
+        schema:
+          type: string
+          pattern: '^[a-zA-Z0-9._-]{1,128}$'
+    get:
+      tags: [secrets]
+      operationId: getSecret
+      summary: Read a secret.
+      description: |
+        WSL adapter uses Windows Credential Manager via KAOS Connect.
+        Native adapter uses the desktop keyring.
+      responses:
+        '200':
+          description: Secret value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Secret'
+        '404':
+          description: Unknown secret.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [secrets]
+      operationId: putSecret
+      summary: Create or replace a secret.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Secret'
+      responses:
+        '204':
+          description: Secret stored.
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [secrets]
+      operationId: deleteSecret
+      summary: Delete a secret.
+      responses:
+        '204':
+          description: Secret deleted.
+        '404':
+          description: Unknown secret.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /v0/telemetry/events:
+    post:
+      tags: [telemetry]
+      operationId: submitTelemetryEvent
+      summary: Submit one opt-in telemetry event.
+      description: |
+        Returns telemetry_disabled when the user has not opted in. No event
+        is buffered or retried when disabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryEvent'
+      responses:
+        '202':
+          description: Event accepted.
+        '403':
+          description: Telemetry is disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+
+components:
+  parameters:
+    ServiceId:
+      name: id
+      in: path
+      required: true
+      description: Identifier returned by POST /v0/services/expose.
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Capabilities:
+      type: object
+      additionalProperties: false
+      required: [api_version, adapter]
+      properties:
+        api_version:
+          type: string
+          example: 0.1.0
+        adapter:
+          $ref: '#/components/schemas/Adapter'
+        domains:
+          type: array
+          description: Domains this adapter implements.
+          items:
+            type: string
+            enum: [system, services, paths, gpu, secrets, telemetry]
+        limits:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+          description: Adapter-specific limits, keyed by domain.
+        notes:
+          type: string
+          description: Human-readable adapter notes.
+
+    Adapter:
+      type: object
+      additionalProperties: false
+      required: [id, kind]
+      properties:
+        id:
+          type: string
+          example: wsl
+        kind:
+          type: string
+          enum: [wsl, native]
+        wsl_build:
+          type: [string, 'null']
+          description: WSL build number when kind is wsl.
+          example: 2.4.4
+        windows_build:
+          type: [string, 'null']
+          description: Windows build when kind is wsl.
+          example: 25H2
+        host_os_release:
+          type: [string, 'null']
+          description: Ubuntu release of the distro or native host.
+          example: 26.04.1
+
+    SystemInfo:
+      type: object
+      additionalProperties: false
+      required: [os_release, kernel_release, adapter_kind]
+      properties:
+        os_release:
+          type: string
+          example: 26.04.1
+        kernel_release:
+          type: string
+          example: 7.0.0-generic
+        adapter_kind:
+          type: string
+          enum: [wsl, native]
+        wsl_build:
+          type: [string, 'null']
+        windows_build:
+          type: [string, 'null']
+        desktop_session:
+          type: [string, 'null']
+          description: |
+            wslg-app on WSL, kaos-shell on native, or null on a headless
+            Server profile.
+
+    ServiceExposeRequest:
+      type: object
+      additionalProperties: false
+      required: [name, port, protocol, bind, lifetime]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,63}$'
+          example: kaos-ai
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+        protocol:
+          type: string
+          enum: [tcp, udp]
+        bind:
+          type: string
+          enum: [loopback, lan]
+          description: |
+            loopback is the default and the only safe value without explicit
+            user confirmation.
+        lifetime:
+          type: string
+          enum: [transient, persistent]
+
+    Service:
+      type: object
+      additionalProperties: false
+      required: [id, name, port, protocol, bind, address, adapter_notes]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        port:
+          type: integer
+        protocol:
+          type: string
+          enum: [tcp, udp]
+        bind:
+          type: string
+          enum: [loopback, lan]
+        address:
+          type: string
+          description: Effective address clients should use.
+          example: 127.0.0.1:7611
+        adapter_notes:
+          type: string
+          description: |
+            WSL reports NAT forwarding or mirrored mode and Hyper-V firewall
+            state. Native reports the systemd unit and ufw rule.
+
+    PathTranslateRequest:
+      type: object
+      additionalProperties: false
+      required: [path, direction]
+      properties:
+        path:
+          type: string
+        direction:
+          type: string
+          enum: ['win32->posix', 'posix->win32']
+
+    PathTranslateResponse:
+      type: object
+      additionalProperties: false
+      required: [path, adapter_notes]
+      properties:
+        path:
+          type: string
+        adapter_notes:
+          type: string
+          example: wslpath translation
+
+    GpuDevice:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Radeon RX 9060 XT
+        architecture:
+          type: [string, 'null']
+          description: LLVM target when available.
+          example: gfx1200
+        vram_total_bytes:
+          type: [integer, 'null']
+
+    GpuInfo:
+      type: object
+      additionalProperties: false
+      required: [adapter_kind, backend, devices, supported, notes]
+      properties:
+        adapter_kind:
+          type: string
+          enum: [wsl, native]
+        backend:
+          type: string
+          enum: [hip, directml, cpu, none]
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/GpuDevice'
+        vram_free_bytes:
+          type: [integer, 'null']
+        vram_total_bytes:
+          type: [integer, 'null']
+        driver_versions:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            rocm: 10.2.0
+            adrenalin: 26.11.2
+        supported:
+          type: boolean
+          description: |
+            True only when the full pinned stack is present: Ubuntu 26.04.1,
+            Windows 11 25H2, Adrenalin 26.11.2, ROCm 10.2.0 on WSL.
+        notes:
+          type: string
+          description: Actionable explanation when supported is false.
+
+    Secret:
+      type: object
+      additionalProperties: false
+      required: [name, value]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9._-]{1,128}$'
+        value:
+          type: string
+          description: Secret value; never logged by the API server.
+
+    TelemetryEvent:
+      type: object
+      additionalProperties: false
+      required: [name, timestamp]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-z][a-z0-9._-]{1,63}$'
+        timestamp:
+          type: string
+          format: date-time
+        properties:
+          type: object
+          additionalProperties:
+            type: string
+
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - capability_unavailable
+            - invalid_request
+            - not_found
+            - conflict
+            - precondition_failed
+            - adapter_error
+            - telemetry_disabled
+        message:
+          type: string
+          description: Human-readable description.
+        hint:
+          type: [string, 'null']
+          description: Actionable next step for the user or calling module.
+        adapter:
+          type: [string, 'null']
+          description: Adapter that produced the error, if known.
+
+  responses:
+    Error:
+      description: Standard KAOS error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

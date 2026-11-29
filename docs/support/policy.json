@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "product": "KAOS",
+  "status": "draft",
+  "release_ready": false,
+  "baseline": "Ubuntu 26.04.1 LTS",
+  "standard_support_until": "2031-05-31",
+  "esm_decision_deadline": "2031-01-31",
+  "esm_assumed": false,
+  "update_channels": ["stable", "candidate"],
+  "rollback": {
+    "supported": true,
+    "validated": false,
+    "method": "Retain the previous signed apt package versions and signed WSL image; restore by reinstalling that exact signed artifact."
+  },
+  "uninstall": {
+    "supported": true,
+    "validated": false,
+    "method": "wsl --unregister <distro>, remove the Windows Terminal profile, and retain user data under declared managed directories."
+  },
+  "backup": {
+    "user_data_outside_managed_root": true,
+    "method": "Copy declared managed shared directories before in-place update or uninstall."
+  },
+  "telemetry": {
+    "enabled_by_default": false
+  },
+  "security_contact": "Configure before public release",
+  "notes": "Draft PoC policy. No public release is authorised until rollback, uninstall and security contact are validated."
+}

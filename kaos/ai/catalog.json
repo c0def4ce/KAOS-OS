@@ -1,0 +1,58 @@
+{
+  "version": "0.1.0",
+  "note": "Placeholder catalogue from KAOS.txt section 8.2. Real source URLs, checksums and licence reviews must be supplied by a signed manifest before any model is installable.",
+  "models": [
+    {
+      "id": "kaos-assistant-4b",
+      "tier": "A",
+      "filename": "kaos-assistant-4b-Q4_K_M.gguf",
+      "sha256": "",
+      "licence": "",
+      "source_url": "",
+      "quantization": "Q4_K_M",
+      "context_length": 8192,
+      "licence_review": false,
+      "size_bytes": 5000000000,
+      "status": "placeholder"
+    },
+    {
+      "id": "kaos-assistant-14b",
+      "tier": "B",
+      "filename": "kaos-assistant-14b-Q4_K_M.gguf",
+      "sha256": "",
+      "licence": "",
+      "source_url": "",
+      "quantization": "Q4_K_M",
+      "context_length": 8192,
+      "licence_review": false,
+      "size_bytes": 8800000000,
+      "status": "placeholder"
+    },
+    {
+      "id": "kaos-assistant-27b-iq3",
+      "tier": "C",
+      "filename": "kaos-assistant-27b-IQ3_XXS.gguf",
+      "sha256": "",
+      "licence": "",
+      "source_url": "",
+      "quantization": "IQ3_XXS",
+      "context_length": 8192,
+      "licence_review": false,
+      "size_bytes": 14000000000,
+      "status": "placeholder"
+    },
+    {
+      "id": "kaos-assistant-27b-q4",
+      "tier": "C",
+      "filename": "kaos-assistant-27b-Q4_K_M.gguf",
+      "sha256": "",
+      "licence": "",
+      "source_url": "",
+      "quantization": "Q4_K_M",
+      "context_length": 8192,
+      "licence_review": false,
+      "size_bytes": 19000000000,
+      "status": "placeholder"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": "0.1.0",
+  "policy": "ADR-0007",
+  "components_ref": "licenses.json",
+  "release_ready": false,
+  "packages": [
+    {
+      "name": "kaos-settings",
+      "app_id": "kaos-settings",
+      "component": "KAOS shell",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": "kaos/desktop",
+      "notes": "Settings UI built from the shared KAOS shell library."
+    },
+    {
+      "name": "kaos-ai-chat",
+      "app_id": "kaos-ai-chat",
+      "component": "KAOS shell",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": "kaos/ai",
+      "notes": "Client for the loopback OpenAI-compatible endpoint."
+    },
+    {
+      "name": "kaos-terminal",
+      "app_id": "kaos-terminal",
+      "component": "KAOS shell",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": "kaos/desktop",
+      "notes": "Terminal wrapper; Windows Terminal profile is provided for WSL."
+    },
+    {
+      "name": "kaos-files",
+      "app_id": "kaos-files",
+      "component": "KAOS shell",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": "kaos/connect",
+      "notes": "File manager with managed shared-directory markers."
+    },
+    {
+      "name": "kaos-session",
+      "app_id": "kaos-session",
+      "component": "KAOS shell",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": "kaos/desktop",
+      "requires": [
+        "Qt Community Edition",
+        "KConfig",
+        "KI18n",
+        "KWindowSystem",
+        "Breeze Icons"
+      ],
+      "notes": "Full Qt/KDE shell; GPL-only Plasma/KWin source is excluded."
+    }
+  ]
+}

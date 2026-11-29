@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "policy": "ADR-0007",
+  "components": [
+    {
+      "name": "Qt Community Edition",
+      "version": "6.x",
+      "spdx": "LGPL-3.0-only",
+      "usage": "unmodified dynamic library"
+    },
+    {
+      "name": "KAOS shell",
+      "version": "0.1.0",
+      "spdx": "LGPL-3.0-or-later",
+      "usage": "first-party source published with build instructions"
+    },
+    {
+      "name": "KConfig",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library"
+    },
+    {
+      "name": "KI18n",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library"
+    },
+    {
+      "name": "KWindowSystem",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library"
+    },
+    {
+      "name": "Breeze Icons",
+      "version": "6.x",
+      "spdx": "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "icon theme assets"
+    }
+  ]
+}

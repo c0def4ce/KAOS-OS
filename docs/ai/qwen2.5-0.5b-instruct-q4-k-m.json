@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "note": "Signed PoC manifest for the first licensed KAOS AI model. Source metadata was read from the pinned Hugging Face repository revision.",
+  "models": [
+    {
+      "id": "qwen2.5-0.5b-instruct-q4-k-m",
+      "tier": "A",
+      "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "licence": "Apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "context_length": 8192,
+      "licence_review": true,
+      "size_bytes": 491400032,
+      "status": "signed",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "reviewer": "KAOS PoC maintainer",
+      "signed_at": "2026-11-29"
+    }
+  ]
+}
