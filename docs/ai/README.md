@@ -26,3 +26,8 @@ python3 -m kaos ai install \
 ```
 
 The signed manifest supplies the exact URL, revision, checksum, licence and reviewer. A tampered manifest fails GPG verification before any download starts.
+
+This exact blob was used for the CPU, ROCm 7.2.4 and pinned ROCm 10.2.0
+inference runs; no model bytes or signing material changed between them. See
+[`tools/ai/README.md`](../../tools/ai/README.md) for the runtime record and
+[`docs/validation/matrix.json`](../validation/matrix.json) for case status.

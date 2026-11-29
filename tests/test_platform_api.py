@@ -129,6 +129,25 @@ class TestPlatformAPI(unittest.TestCase):
         self.assertIsInstance(payload["supported"], bool)
         self.assertIn("driver_versions", payload)
 
+    def test_gpu_document_detects_pinned_rocm(self):
+        with (
+            patch.dict(os.environ, {"KAOS_ADRENALIN_VERSION": "26.11.2"}),
+            patch(
+                "kaos.platform_api.adapters.base.detect_rocm_version",
+                return_value="10.2.0",
+            ),
+            patch(
+                "kaos.platform_api.adapters.base.detect_gpu_arch",
+                return_value="gfx1200",
+            ),
+        ):
+            status, payload = self.api.handle("GET", "/v0/gpu")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["backend"], "hip")
+        self.assertEqual(payload["driver_versions"]["rocm"], "10.2.0")
+        self.assertEqual(payload["devices"][0]["architecture"], "gfx1200")
+        self.assertTrue(payload["supported"])
+
     def test_licence_gate(self):
         model_dir = Path(self.temp.name) / "models"
         model_dir.mkdir()

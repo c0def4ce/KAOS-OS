@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
+from kaos.gpu import detect_gpu_arch, detect_rocm_version
 from kaos.platform import detect_adapter, kernel_release, read_os_release
 from kaos.versions import version_at_least
 
@@ -119,26 +119,9 @@ class PlatformAdapter(ABC):
         return {"path": translated, "adapter_notes": notes}
 
     def gpu_info(self) -> dict[str, Any]:
-        rocm = os.environ.get("KAOS_ROCM_VERSION", "")
+        rocm = detect_rocm_version(run_cmd)
         adrenalin = os.environ.get("KAOS_ADRENALIN_VERSION", "")
-        arch = os.environ.get("KAOS_GPU_ARCH", "")
-
-        info = run_cmd(["rocminfo"]) if shutil.which("rocminfo") else ""
-        if not arch and info:
-            import re
-
-            match = re.search(r"gfx[0-9a-fA-F]+", info)
-            arch = match.group(0) if match else ""
-        if not rocm:
-            for candidate in ("/opt/rocm/.info/version", "/opt/rocm/version"):
-                path = Path(candidate)
-                if path.exists():
-                    import re
-
-                    match = re.search(r"\b\d+\.\d+\.\d+\b", path.read_text(errors="ignore"))
-                    if match:
-                        rocm = match.group(0)
-                        break
+        arch = os.environ.get("KAOS_GPU_ARCH", "") or detect_gpu_arch(run_cmd)
 
         supported = (
             version_at_least(rocm, "10.2.0")

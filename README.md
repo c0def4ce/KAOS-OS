@@ -20,7 +20,7 @@ The authoritative specification has been moved to
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
 | `tools/packaging/` | GPG-signed apt repository builder. |
-| `tools/ai/` | Pinned llama.cpp CPU/HIP build script. |
+| `tools/ai/` | Pinned llama.cpp CPU/HIP build and ROCm validation scripts. |
 | `tools/desktop/` | Minimal Qt/KF6 KAOS desktop package build. |
 | `tools/doctor/` | Platform/driver preflight (`kaos doctor`). |
 | `tools/ci/` | Offline checks for specs, manifests, matrix and sources. |
@@ -62,15 +62,19 @@ python3 -m kaos ai install \
 python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m --device cpu
 ```
 
-For GPU inference, build the pinned HIP runtime and start the Platform API so
-VRAM preflight can read `/v0/gpu`:
+For GPU inference on the pinned AMD-signed ROCm 10.2.0 stack, build the pinned
+HIP runtime and start the Platform API so VRAM preflight can read `/v0/gpu`:
 
 ```bash
-GPU_TARGETS=gfx1200 ./tools/ai/build-llama.sh /opt/kaos/llama-hip hip
-export KAOS_LLAMA_SERVER=/opt/kaos/llama-hip/bin/llama-server
+GPU_TARGETS=gfx1200 ./tools/ai/build-llama.sh /opt/kaos/llama-hip-10.2 hip
+export KAOS_LLAMA_SERVER=/opt/kaos/llama-hip-10.2/bin/llama-server
+export HSA_ENABLE_DXG_DETECTION=1
 python3 -m kaos.platform_api.server
-python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m
+python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m --device auto
 ```
+
+See [`tools/ai/README.md`](tools/ai/README.md) for the signed apt repository
+setup and the recorded `gfx1200` completion.
 
 ## Desktop packages
 
@@ -112,8 +116,9 @@ py tools/ci/verify_externals.py --require-wsl
 - **Phase 1**: WSLg, signed apt repository, signed `.deb` install and tamper
   rejection passed.
 - **Phase 2**: signed Apache-2.0 Qwen2.5-0.5B GGUF served real completions via
-  CPU and ROCm/HIP. HIP used ROCm 7.2.4/ROCDXG 1.2.0 on `gfx1200`; the pinned
-  ROCm 10.2.0 stack is not yet validated.
+  CPU and ROCm/HIP on `gfx1200`. The pinned AMD-signed ROCm 10.2.0 stack served
+  `GPU OK` with the pinned llama.cpp commit; the exact Windows 25H2 host pin
+  remains unvalidated because this machine runs 26H2.
 - **Phase 3**: minimal Qt/KF6 `kaos-session` plus four helper packages were
   built, signed, installed and gate-checked in WSL. Accessibility markers and a
   German localisation catalogue were validated. No ISO or full native desktop
@@ -134,4 +139,5 @@ py tools/ci/verify_externals.py --require-wsl
   comes only from local configuration.
 - The support policy is a draft: the security contact is not configured and
   `release_ready` is false.
-- No changes have been committed or pushed by the PoC work.
+- Deliveries are committed and pushed to `origin/main`; the release gate remains
+  closed and no public rollout is authorised.

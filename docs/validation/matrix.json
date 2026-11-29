@@ -81,7 +81,14 @@
       "dimension": "GPU",
       "case": "RX 9060 XT 16 GB on the pinned ROCm stack",
       "status": "partial",
-      "evidence": "rocminfo reported gfx1200 via ROCm 7.2.4/ROCDXG 1.2.0 and HIP inference worked, but the pinned ROCm 10.2.0 stack remains unvalidated."
+      "evidence": "ROCm 10.2.0 now reports gfx1200 and serves GPU inference; the full pinned contract remains partial because this host is Windows 26H2 rather than 25H2 (case windows-25h2)."
+    },
+    {
+      "id": "gpu-rocm-10-2-0",
+      "dimension": "GPU",
+      "case": "RX 9060 XT 16 GB on AMD-signed ROCm 10.2.0",
+      "status": "validated",
+      "evidence": "AMD's signed ubuntu2604 repo installed amdrocm10.2-gfx1200 10.2.0-2; /opt/rocm/core-10.2/.info/version=10.2.0; rocminfo saw gfx1200; the pinned llama.cpp commit b80ec40d served a real 'GPU OK' completion with layer 0 on ROCm0; Platform API reported backend=hip, rocm=10.2.0 and adrenalin=26.11.2 with supported=true. llama.cpp disabled Flash Attention because HIP support is missing."
     },
     {
       "id": "gpu-rocm-7-2-4",

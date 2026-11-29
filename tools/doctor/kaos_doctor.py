@@ -19,12 +19,17 @@ import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from kaos.gpu import detect_gpu_arch, detect_rocm_version  # noqa: E402
 
 EXPECTED = {
     "os_release": "26.04.1",
@@ -142,24 +147,9 @@ def detect_windows_build() -> str:
 
 
 def detect_gpu() -> dict[str, Any]:
-    rocm = os.environ.get("KAOS_ROCM_VERSION", "")
+    rocm = detect_rocm_version(run_cmd)
     adrenalin = os.environ.get("KAOS_ADRENALIN_VERSION", "")
-    arch = os.environ.get("KAOS_GPU_ARCH", "")
-
-    info = run_cmd(["rocminfo"]) if shutil.which("rocminfo") else ""
-    if not arch:
-        match = re.search(r"gfx[0-9a-fA-F]+", info)
-        arch = match.group(0) if match else ""
-
-    if not rocm:
-        for candidate in ("/opt/rocm/.info/version", "/opt/rocm/version"):
-            path = Path(candidate)
-            if not path.exists():
-                continue
-            match = re.search(r"\b\d+\.\d+\.\d+\b", path.read_text(errors="ignore"))
-            if match:
-                rocm = match.group(0)
-                break
+    arch = os.environ.get("KAOS_GPU_ARCH", "") or detect_gpu_arch(run_cmd)
 
     return {
         "rocm_version": rocm,
