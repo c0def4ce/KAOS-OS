@@ -41,6 +41,14 @@ class TestSharedDirectories(unittest.TestCase):
         unknown.mkdir()
         self.assertFalse(self.manager.check_write(unknown))
 
+    def test_actor_must_match_declared_owner(self):
+        target = Path(self.temp.name) / "WindowsOwned"
+        self.manager.create(target, owner="windows")
+        self.assertFalse(self.manager.check_write(target, actor="linux"))
+        self.assertTrue(self.manager.check_write(target, actor="windows"))
+        self.assertFalse(self.manager.release(target, actor="linux"))
+        self.assertTrue(self.manager.release(target, actor="windows"))
+
 
 if __name__ == "__main__":
     unittest.main()

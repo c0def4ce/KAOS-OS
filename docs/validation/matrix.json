@@ -59,8 +59,8 @@
       "id": "networking-nat",
       "dimension": "Networking",
       "case": "Default NAT mode",
-      "status": "partial",
-      "evidence": "WSL validation used default NAT; proxy/VPN combinations not exercised."
+      "status": "validated",
+      "evidence": "With no .wslconfig networkingMode override, the Windows host called GET /v0/capabilities and POST /v0/paths/translate against the WSL loopback API at 127.0.0.1:7610 over NAT; both win32->posix and posix->win32 translations returned the pinned paths. Earlier model downloads also traversed this NAT path."
     },
     {
       "id": "networking-mirrored",
@@ -207,21 +207,21 @@
       "dimension": "Filesystems",
       "case": "ext4 internal root",
       "status": "partial",
-      "evidence": "WSL rootfs is ext4; native internal ext4 install not exercised."
+      "evidence": "The disposable WSL rootfs is ext4 and a managed ext4 directory preserved distinct Case.txt and case.txt files during the stress run; Windows also read Case.txt through the \\\\wsl$\\\\kaos-build UNC path. Native internal ext4 installation remains unexercised."
     },
     {
       "id": "filesystem-mnt-c",
       "dimension": "Filesystems",
       "case": "/mnt/c NTFS access",
-      "status": "partial",
-      "evidence": "Repository files were read from /mnt/c during WSL validation; mixed-write stress not run."
+      "status": "validated",
+      "evidence": "The drvfs 9p view of C: was used for real bidirectional writes: PowerShell wrote a UTF-8 payload that WSL read byte-exactly, WSL wrote a payload that PowerShell read byte-exactly, and MixedCase.TXT was visible from Linux as mixedcase.txt."
     },
     {
       "id": "filesystem-managed",
       "dimension": "Filesystems",
       "case": "Managed shared directories",
-      "status": "partial",
-      "evidence": "Ownership rules are implemented; simultaneous Windows/Linux writes not fuzzed."
+      "status": "validated",
+      "evidence": "Manifests declared linux/ext4 case-sensitive and windows/drvfs case-insensitive owners. The Linux CLI refused a non-owner actor, a second lock acquisition was blocked, a Windows-held .kaos-lock blocked the Linux CLI until PowerShell released it, and the owner then acquired and released the lock. No bidirectional sync is implied."
     },
     {
       "id": "updates-clean-install",

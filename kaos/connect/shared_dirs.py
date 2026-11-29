@@ -61,23 +61,32 @@ class SharedDirectoryManager:
                 return SharedDirectory(**entry)
         return None
 
-    def check_write(self, path: str | Path) -> bool:
-        """Acquire the advisory write lock; False means another side holds it."""
+    def check_write(self, path: str | Path, actor: str | None = None) -> bool:
+        """Acquire the advisory write lock; False means it is held or disallowed.
+
+        ``actor`` is the side requesting the write. When supplied it must match
+        the declared owner; this prevents a client on the other OS from
+        acquiring the owner's lock from the KAOS CLI.
+        """
         record = self.find(path)
         if record is None:
+            return False
+        if actor is not None and actor != record.owner:
             return False
         lock = Path(record.path) / ".kaos-lock"
         try:
             descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            os.write(descriptor, record.owner.encode("utf-8"))
+            os.write(descriptor, (actor or record.owner).encode("utf-8"))
             os.close(descriptor)
             return True
         except OSError:
             return False
 
-    def release(self, path: str | Path) -> bool:
+    def release(self, path: str | Path, actor: str | None = None) -> bool:
         record = self.find(path)
         if record is None:
+            return False
+        if actor is not None and actor != record.owner:
             return False
         lock = Path(record.path) / ".kaos-lock"
         try:

@@ -1,0 +1,53 @@
+# KAOS Connect filesystem and NAT validation (Phase 4 PoC)
+
+This directory records the real cross-OS checks for ADR-0005 and the default
+WSL networking path. The repeatable harness is
+[`tools/connect/validate-filesystem.sh`](../../tools/connect/validate-filesystem.sh).
+
+Run it inside the disposable `kaos-build` distro with this repository mounted:
+
+```bash
+bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
+```
+
+It only writes under `/tmp/kaos-fs-stress*`,
+`/mnt/c/Users/321/AppData/Local/Temp/opencode/kaos-fs-stress` and the evidence
+directory. It starts the Platform API on `127.0.0.1:7610`, stops it on exit and
+does not change `.wslconfig`, firewall rules or any production distro.
+
+## Observed evidence
+
+- Rootfs is ext4; `/mnt/c` is the `9p`/drvfs view of the NTFS C: drive.
+- Managed manifests declared `linux` with case-sensitive ext4 and `windows`
+  with case-insensitive drvfs. The new `--actor` option on
+  `kaos connect dirs check|release` refused `linux` on the Windows-owned
+  directory; a second owner lock and a lock held by PowerShell both blocked the
+  Linux CLI until `release` removed `.kaos-lock`.
+- PowerShell wrote `windows-to-linux payload 42`, which WSL read byte-exactly;
+  WSL wrote `linux-to-windows payload 7`, which PowerShell read byte-exactly.
+- `MixedCase.TXT` on drvfs was visible from WSL as `mixedcase.txt`, while ext4
+  kept distinct `Case.txt` and `case.txt`. Windows also read the ext4 file
+  through `\\wsl$\kaos-build\tmp\kaos-fs-stress\managed-linux\Case.txt`.
+- The WSL-side client called `GET /v0/capabilities` before both path
+  translations, as the API contract requires. `win32->posix` and
+  `posix->win32` returned the pinned repository paths.
+- With no `networkingMode` override (`mode=default-nat`), the Windows host
+  reached the same loopback API at `127.0.0.1:7610` and received
+  `adapter=wsl` plus the translated POSIX path. Earlier signed model downloads
+  also traversed this NAT path.
+
+The full log is persisted at
+`C:\Users\321\AppData\Local\Temp\opencode\filesystem-evidence\validate.log`,
+with the API log and raw translation responses beside it. These results mark
+`filesystem-mnt-c`, `filesystem-managed` and `networking-nat` validated in
+`docs/validation/matrix.json`.
+
+## Limits
+
+- The lock is advisory. A process can ignore it by writing directly outside
+  KAOS; v1 does not provide mandatory locking, conflict resolution or sync.
+- Windows-facing aliases are disabled unless a managed directory is created
+  with `--case-insensitive`; the drvfs test used that explicit setting.
+- Native internal ext4, mirrored networking with a firewall rule, and
+  VPN/proxy variations remain separate open cases.
+- No firewall, systemd or `.wslconfig` change was applied by this validation.

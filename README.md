@@ -16,6 +16,7 @@ The authoritative specification has been moved to
 | `docs/desktop/` | Qt/KDE licence manifest, package manifest and session contract. |
 | `docs/ai/` | Signed PoC model manifest, public keyring and licence review. |
 | `docs/validation/` | Machine-checkable validation matrix and evidence notes. |
+| `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
@@ -23,6 +24,7 @@ The authoritative specification has been moved to
 | `tools/ai/` | Pinned llama.cpp CPU/HIP build and ROCm validation scripts. |
 | `tools/desktop/` | Minimal Qt/KF6 KAOS desktop package build. |
 | `tools/doctor/` | Platform/driver preflight (`kaos doctor`). |
+| `tools/connect/` | Cross-OS filesystem lock, mixed-write and NAT validation. |
 | `tools/ci/` | Offline checks for specs, manifests, matrix and sources. |
 | `kaos/` | Platform API, CLI, Connect, AI runtime, agent and desktop modules. |
 | `tests/` | Stdlib unit tests. |
@@ -114,11 +116,18 @@ py tools/ci/support_policy.py
 py tools/ci/verify_externals.py --require-wsl
 ```
 
+Inside `kaos-build`, the cross-OS stress case is reproducible with:
+
+```bash
+bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
+```
+
 ## Current status
 
 - **Phase 0**: real WSL image build, install, OOBE and doctor validation passed.
 - **Phase 1**: WSLg, signed apt repository, signed `.deb` install and tamper
-  rejection passed.
+  rejection passed. Managed one-owner locks, mixed Windows/Linux writes and
+  default NAT loopback also passed.
 - **Phase 2**: signed Apache-2.0 Qwen2.5-0.5B GGUF served real completions via
   CPU and ROCm/HIP on `gfx1200`. The pinned AMD-signed ROCm 10.2.0 stack served
   `GPU OK` with the pinned llama.cpp commit. Signed Tier B Qwen2.5-14B and

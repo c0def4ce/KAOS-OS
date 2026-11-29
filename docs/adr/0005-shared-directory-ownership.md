@@ -72,3 +72,6 @@ that the Platform API can enforce.
 - A file created with mixed case is treated consistently from both sides.
 - `\\wsl$` access works from File Explorer; `/mnt/c` access works from WSL.
 - Documentation warns about unmanaged cross-OS writes.
+
+The Phase 4 PoC results for these checks are recorded in
+[`docs/connect/README.md`](../connect/README.md).

@@ -7,6 +7,8 @@
 | `build/config/` | WSL distribution config, OOBE script and Windows Terminal profile. |
 | `build/assets/kaos.ico.b64` | Base64 of the minimal Start-menu icon for the PoC. |
 | `doctor/kaos_doctor.py` | Platform/driver preflight, replaceable by a Platform API client. |
+| `connect/validate-filesystem.sh` | Real Windows/WSL managed-lock, mixed-write and NAT loopback stress validation. |
+| `connect/windows/*.ps1` | Windows-side helpers used by the Connect validation. |
 | `packaging/build-apt-repo.sh` | Build a GPG-signed apt repository from `.deb` files. |
 | `ai/build-llama.sh` | Build pinned llama.cpp/llama-server for CPU or ROCm/HIP. |
 | `desktop/build-desktop.sh` | Build minimal Qt/KF6 KAOS desktop `.deb` packages and optionally sign an apt repo. |

@@ -116,11 +116,12 @@ def cmd_connect(args: argparse.Namespace) -> int:
             print(f"Created managed directory: {entry.path} (owner={entry.owner})")
             return 0
         if args.dirs_action == "check":
-            allowed = manager.check_write(args.path)
+            allowed = manager.check_write(args.path, getattr(args, "actor", None))
             print("write lock acquired" if allowed else "write blocked or unknown directory")
             return 0 if allowed else 1
         if args.dirs_action == "release":
-            print("lock released" if manager.release(args.path) else "no lock held")
+            released = manager.release(args.path, getattr(args, "actor", None))
+            print("lock released" if released else "no lock held")
             return 0
     raise CLIError(f"unknown connect action: {args.connect_action}")
 
@@ -542,6 +543,11 @@ def build_parser() -> argparse.ArgumentParser:
     for action in ("check", "release"):
         action_parser = dirs_actions.add_parser(action, help=f"{action} the write lock")
         action_parser.add_argument("path")
+        action_parser.add_argument(
+            "--actor",
+            choices=["linux", "windows"],
+            help="side requesting the lock; must match the declared owner",
+        )
         action_parser.set_defaults(func=cmd_connect)
 
     config_parser = subparsers.add_parser("config", help="show or set configuration")
