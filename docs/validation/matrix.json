@@ -130,7 +130,7 @@
       "dimension": "Targets",
       "case": "Native Desktop profile",
       "status": "planned",
-      "evidence": "No native ISO or shell build recorded."
+      "evidence": "Expanded Qt/KF6 shell and five signed 0.1.2 packages were built and gate-checked; a non-bootable data ISO was staged, but no native ISO boot or installed profile was recorded."
     },
     {
       "id": "target-native-server",
@@ -151,7 +151,7 @@
       "dimension": "Desktop",
       "case": "Native KAOS Qt shell session",
       "status": "partial",
-      "evidence": "A minimal Qt 6/KF6 kaos-session window built and ran offscreen in WSL; no native ISO boot or full desktop session was recorded."
+      "evidence": "Qt 6/KF6 kaos-session 0.1.2 with panel, launcher, notifications, settings and session menus built, signed and ran offscreen in WSL; restart/shutdown still need a session manager and no native ISO boot or full desktop session was recorded."
     },
     {
       "id": "desktop-signed-packages",

@@ -3,8 +3,9 @@
 # This file is distributed under the same licence as the kaos-session source.
 msgid ""
 msgstr ""
-"Project-Id-Version: kaos-session 0.1.0\n"
+"Project-Id-Version: kaos-session 0.1.2\n"
 "Report-Msgid-Bugs-To: kaos@example.invalid\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
@@ -24,4 +25,85 @@ msgid "Shows the current KAOS session state."
 msgstr ""
 
 msgid "Press Ctrl+Q to exit."
+msgstr ""
+
+msgid "KAOS panel"
+msgstr ""
+
+msgid "KAOS settings"
+msgstr ""
+
+msgid "KAOS AI chat"
+msgstr ""
+
+msgid "KAOS terminal"
+msgstr ""
+
+msgid "KAOS files"
+msgstr ""
+
+msgid "Started %1."
+msgstr ""
+
+msgid "Could not start %1."
+msgstr ""
+
+msgid "Launcher"
+msgstr ""
+
+msgid "Session clock"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "No new notifications"
+msgstr ""
+
+msgid "Test notification"
+msgstr ""
+
+msgid "New KAOS notification."
+msgstr ""
+
+msgid "Notification sent."
+msgstr ""
+
+msgid "Session settings"
+msgstr ""
+
+msgid "Show clock"
+msgstr ""
+
+msgid "Greeting"
+msgstr ""
+
+msgid "Settings updated."
+msgstr ""
+
+msgid "Settings..."
+msgstr ""
+
+msgid "Lock session"
+msgstr ""
+
+msgid "Session locked."
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Restart..."
+msgstr ""
+
+msgid "Restart requires a session manager."
+msgstr ""
+
+msgid "Shut down..."
+msgstr ""
+
+msgid "Shutdown requires a session manager."
+msgstr ""
+
+msgid "Session"
 msgstr ""

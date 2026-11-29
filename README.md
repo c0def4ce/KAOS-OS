@@ -138,10 +138,11 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   Tier C Qwen2.5-32B downloads served `TIER B OK` and `TIER C OK` at their
   declared 8192 and 4096 contexts on the 16 GB card. The exact Windows 25H2
   host pin remains unvalidated because this machine runs 26H2.
-- **Phase 3**: minimal Qt/KF6 `kaos-session` plus four helper packages were
-  built, signed, installed and gate-checked in WSL. Accessibility markers and a
-  German localisation catalogue were validated. No ISO or full native desktop
-  session has been booted.
+- **Phase 3**: Qt/KF6 `kaos-session` plus four helper packages were built,
+  signed, installed and gate-checked in WSL. Accessibility markers, a German
+  localisation catalogue and an expanded panel/launcher/notification/settings
+  shell were validated. A non-bootable data ISO was staged; no ISO or full
+  native desktop session has been booted.
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
   Signed in-place updates plus package and WSL image rollback/uninstall,
   including Windows Terminal profile cleanup with data retention, passed and

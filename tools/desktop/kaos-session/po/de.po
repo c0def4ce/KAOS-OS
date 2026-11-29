@@ -3,8 +3,11 @@
 # This file is distributed under the same licence as the kaos-session source.
 msgid ""
 msgstr ""
-"Project-Id-Version: kaos-session 0.1.0\n"
+"Project-Id-Version: kaos-session 0.1.2\n"
 "Report-Msgid-Bugs-To: kaos@example.invalid\n"
+"PO-Revision-Date: 2026-11-29 20:00+0000\n"
+"Last-Translator: KAOS PoC <kaos@example.invalid>\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,3 +31,84 @@ msgstr "Zeigt den aktuellen KAOS-Sitzungsstatus an."
 
 msgid "Press Ctrl+Q to exit."
 msgstr "Zum Beenden Strg+Q drücken."
+
+msgid "KAOS panel"
+msgstr "KAOS-Leiste"
+
+msgid "KAOS settings"
+msgstr "KAOS-Einstellungen"
+
+msgid "KAOS AI chat"
+msgstr "KAOS-KI-Chat"
+
+msgid "KAOS terminal"
+msgstr "KAOS-Terminal"
+
+msgid "KAOS files"
+msgstr "KAOS-Dateien"
+
+msgid "Started %1."
+msgstr "%1 wurde gestartet."
+
+msgid "Could not start %1."
+msgstr "%1 konnte nicht gestartet werden."
+
+msgid "Launcher"
+msgstr "Starter"
+
+msgid "Session clock"
+msgstr "Sitzungsuhr"
+
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+msgid "No new notifications"
+msgstr "Keine neuen Benachrichtigungen"
+
+msgid "Test notification"
+msgstr "Testbenachrichtigung"
+
+msgid "New KAOS notification."
+msgstr "Neue KAOS-Benachrichtigung."
+
+msgid "Notification sent."
+msgstr "Benachrichtigung gesendet."
+
+msgid "Session settings"
+msgstr "Sitzungseinstellungen"
+
+msgid "Show clock"
+msgstr "Uhr anzeigen"
+
+msgid "Greeting"
+msgstr "Begrüßung"
+
+msgid "Settings updated."
+msgstr "Einstellungen aktualisiert."
+
+msgid "Settings..."
+msgstr "Einstellungen …"
+
+msgid "Lock session"
+msgstr "Sitzung sperren"
+
+msgid "Session locked."
+msgstr "Sitzung gesperrt."
+
+msgid "Log out"
+msgstr "Abmelden"
+
+msgid "Restart..."
+msgstr "Neustart …"
+
+msgid "Restart requires a session manager."
+msgstr "Für einen Neustart ist ein Sitzungsmanager erforderlich."
+
+msgid "Shut down..."
+msgstr "Herunterfahren …"
+
+msgid "Shutdown requires a session manager."
+msgstr "Für das Herunterfahren ist ein Sitzungsmanager erforderlich."
+
+msgid "Session"
+msgstr "Sitzung"

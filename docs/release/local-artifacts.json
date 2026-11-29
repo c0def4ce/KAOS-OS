@@ -64,6 +64,76 @@
       "kind": "keyring",
       "local_only": true,
       "notes": "Pinned public keyring for verifying this TEST bundle only."
+    },
+    {
+      "path": "dist/native-desktop/kaos-26.04.1-data-test.iso",
+      "sha256": "6558e5209cabfc290bf72b7e606bb15f014c9c7f49562dc6d68390c588ac8a53",
+      "kind": "data-iso",
+      "local_only": true,
+      "notes": "Non-bootable data ISO built from a staged WSL rootfs with signed desktop packages; native boot/install remain unvalidated."
+    },
+    {
+      "path": "dist/native-desktop/debs/kaos-session_0.1.2_amd64.deb",
+      "sha256": "4dd67e23523afbf92d5987428ec5134471918601471528c4b865c2e0eea6fd5e",
+      "kind": "signed-desktop-package",
+      "local_only": true,
+      "notes": "Expanded Qt/KF6 shell with panel, launcher, notifications, settings and session menu."
+    },
+    {
+      "path": "dist/native-desktop/debs/kaos-settings_0.1.2_all.deb",
+      "sha256": "7b6f9ae1d37c0884f9e8b921fab783ee6302f5dbc9b4d114092fe589bde5f9a6",
+      "kind": "signed-desktop-package",
+      "local_only": true,
+      "notes": "KAOS settings helper from the signed 0.1.2 repository."
+    },
+    {
+      "path": "dist/native-desktop/debs/kaos-ai-chat_0.1.2_all.deb",
+      "sha256": "c3d325a99cd23e35decea1dbfd840963bfe21a2ecf96da3d71a68fd5c2ee74ff",
+      "kind": "signed-desktop-package",
+      "local_only": true,
+      "notes": "KAOS AI chat helper from the signed 0.1.2 repository."
+    },
+    {
+      "path": "dist/native-desktop/debs/kaos-terminal_0.1.2_all.deb",
+      "sha256": "3abcd389522c3d80721e34a1ca5479a3c20c6b4129fba36d1a9eeaf5679b230f",
+      "kind": "signed-desktop-package",
+      "local_only": true,
+      "notes": "KAOS terminal helper from the signed 0.1.2 repository."
+    },
+    {
+      "path": "dist/native-desktop/debs/kaos-files_0.1.2_all.deb",
+      "sha256": "cf4acd11549554e80106174b474f3183463539d339592df5d5aa33614a1d65ef",
+      "kind": "signed-desktop-package",
+      "local_only": true,
+      "notes": "KAOS files helper from the signed 0.1.2 repository."
+    },
+    {
+      "path": "dist/native-desktop/repo/kaos-archive-keyring.gpg",
+      "sha256": "f79f48cc9cc2655a44ba407de1b5523259eda4c749e31c0caa1f7590e4c6d76d",
+      "kind": "apt-keyring",
+      "local_only": true,
+      "notes": "Pinned native desktop repository key, fingerprint 7A4B33AB11EE13763CC6E5B40F93EBE0C8CD7775."
+    },
+    {
+      "path": "dist/native-desktop/repo/kaos-archive-keyring.asc",
+      "sha256": "cd39afabe78ce3b7ec18ab122a9735c09fd0fa5347a30ccc43a7791bd1ebccb8",
+      "kind": "apt-keyring",
+      "local_only": true,
+      "notes": "ASCII-armored native desktop repository key."
+    },
+    {
+      "path": "dist/native-desktop/repo/dists/resolute/InRelease",
+      "sha256": "cd55b185085cb3fcdfbb71397683db5796a697091c3bd958fab739f69cef16e0",
+      "kind": "signed-apt-metadata",
+      "local_only": true,
+      "notes": "InRelease verified with the exported KAOS Native Desktop PoC keyring."
+    },
+    {
+      "path": "dist/native-desktop/repo/dists/resolute/Release.gpg",
+      "sha256": "4dd743a5c48b47fddc0ccb53335359bbd9353284cb3647f83b3b6e454cb29701",
+      "kind": "detached-signature",
+      "local_only": true,
+      "notes": "Detached signature for signed resolute Release metadata."
     }
   ]
 }

@@ -28,7 +28,7 @@
     {
       "id": "desktop-packages",
       "status": "validated",
-      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; shipped packages stay release_ready=false."
+      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.2 shell was signed and staged into a non-bootable data ISO; shipped packages stay release_ready=false."
     },
     {
       "id": "signed-lifecycle",
@@ -80,7 +80,7 @@
     {
       "id": "native-image-flows",
       "status": "open",
-      "detail": "Native ISO boot, install, rollback and uninstall have not been exercised; native image cases remain planned or partial."
+      "detail": "A signed 0.1.2 desktop set was staged into a non-bootable data ISO, but native ISO boot, install, ext4 filesystem, rollback and uninstall have not been exercised; native image cases remain planned or partial."
     },
     {
       "id": "windows-25h2-pin",
@@ -116,11 +116,13 @@
     "support_policy": "docs/support/policy.json",
     "desktop_manifest": "docs/desktop/packages.json",
     "desktop_licences": "docs/desktop/licenses.json",
+    "native_notes": "docs/native/README.md",
     "website_notes": "web/README.md",
     "pages_workflow": ".github/workflows/jekyll-gh-pages.yml",
     "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
+    "README.md": "1c30e9c5168ca567e3cc9b80c5126fac89c0040ab4a524ab7be7e882f508fd03",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
     "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",
@@ -130,9 +132,16 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/validation/matrix.json": "44b30566a8aadf4285f613aa157d1ff9ff49befa72f521c0bd0f343a1f433a12",
+    "docs/native/README.md": "5ddbdad4c03f094f781a4f2eacb1c6d6ed634acff68631b91dfd54affdf98d9a",
+    "docs/release/README.md": "7ab83de3631eb471c137d192001ec346e7732a9370fd191e05aa1c0156bfd2de",
+    "docs/validation/matrix.json": "49f44e688869b478843474b34d3dfe8410e7eaba64e70f25066aae528d156618",
     "docs/support/policy.json": "44d3994e133b901cd32f498936570e271114a2b143903495a291276471253688",
-    "docs/release/local-artifacts.json": "a63f93651dcc41591ed4ba80c6d3a9c6788808fb42f48853b44e8fdef617eed0"
+    "docs/release/local-artifacts.json": "12ac441df1c39144c70ba4e3eb319f0d6b97753a398bc8bbd2e03fbae1761e0b",
+    "tools/build/build-iso.sh": "9da2a2fe2061f01b15055fbd21d8bc6449c1c8c9a33579f965c3557778fadac4",
+    "tools/desktop/README.md": "d0bb6768b4eeb4ffd6e2d614283a82b030ad2a855487b1be38a319693c190ae1",
+    "tools/desktop/kaos-session/main.cpp": "ff04434189662b147fe1687777fc4af908410c33e2f8b208f2bda47b0dcde03e",
+    "tools/desktop/kaos-session/po/de.po": "7671311e811fb3dd062824994708c2482f5339d5d2b0cd095b4f9aadf48b7b51",
+    "tools/desktop/kaos-session/po/kaos-session.pot": "e9b6164308b19e465071ac83d87b9b3d1bb7918d53b8f6929ea9ee714c039635"
   },
   "stability": {
     "local_poc": "stable",

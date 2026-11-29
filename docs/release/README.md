@@ -20,6 +20,13 @@ are recorded in `local-artifacts.json` and verified by
 `py tools/ci/local_artifacts.py` when the files are present. The bundle is
 TEST-only; it does not change `release_ready` or close any blocker.
 
+## Native work-in-progress artifacts
+
+Signed desktop packages, the signed apt repository and a non-bootable data ISO
+are kept outside git at `dist/native-desktop/`. `docs/native/README.md` records
+the exact hashes and limits; no native boot, install, rollback or uninstall was
+exercised and `native-image-flows` remains open.
+
 ## Current decision
 
 The local PoC is stable: unit tests, offline CI checks, the validation matrix,

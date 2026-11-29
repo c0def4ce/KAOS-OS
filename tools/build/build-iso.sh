@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# KAOS Phase 0 PoC: build a native ISO with UDF support for large model files.
+# KAOS PoC: build a data/live ISO with UDF support for large model files.
 # Usage: build-iso.sh <staging-dir> [output.iso]
 set -euo pipefail
 
@@ -7,9 +7,15 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") <staging-dir> [output.iso]
 
-Builds an ISO from a prepared KAOS staging tree using xorriso.
-UDF is enabled whenever a file exceeds 4 GiB, so a bundled GGUF model does
-not hit the ISO9660 single-file limit.
+Builds an ISO from a prepared KAOS staging tree using xorriso. UDF is enabled
+whenever a file exceeds 4 GiB, so a bundled GGUF model does not hit the ISO9660
+single-file limit.
+
+El Torito boot images are used when a boot/grub/i386-pc/eltorito.img plus
+boot/boot.cat, or an EFI/boot/bootx64.efi, exists in the staging tree. Without
+one of those, the result is a data ISO and is explicitly labelled as
+non-bootable. Paths can be overridden with KAOS_ISO_BOOT_IMAGE,
+KAOS_ISO_BOOT_CATALOG and KAOS_ISO_EFI_IMAGE.
 EOF
 }
 
@@ -17,13 +23,17 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 STAGING="${1:-}"
 OUT="${2:-kaos-26.04.1.iso}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LICENCE_GATE="$SCRIPT_DIR/../ci/model_licence_gate.py"
 
 [[ -n "$STAGING" && -d "$STAGING" ]] || { usage; die "staging directory is required"; }
 command -v xorriso >/dev/null 2>&1 || die "missing required tool: xorriso"
 command -v find >/dev/null 2>&1 || die "missing required tool: find"
+command -v python3 >/dev/null 2>&1 || die "missing required tool: python3"
+[[ -f "$LICENCE_GATE" ]] || die "missing ADR-0002 helper: $LICENCE_GATE"
 
 echo "[1/4] Applying ADR-0002 model licence gate"
-if find "$STAGING" -type f \( -name '*.gguf' -o -name '*.bin' \) -print -quit | grep -q .; then
+if ! python3 "$LICENCE_GATE" "$STAGING" >/dev/null; then
     [[ -f "$STAGING/etc/kaos/model-licence-review" ]] || \
         die "model weights found without etc/kaos/model-licence-review (ADR-0002)"
 fi
@@ -39,10 +49,41 @@ else
     echo "      No file exceeds 4 GiB."
 fi
 
+BOOT_ARGS=()
+BOOT_IMAGE="${KAOS_ISO_BOOT_IMAGE:-}"
+BOOT_CATALOG="${KAOS_ISO_BOOT_CATALOG:-}"
+EFI_IMAGE="${KAOS_ISO_EFI_IMAGE:-}"
+
+if [[ -z "$BOOT_IMAGE" && -f "$STAGING/boot/grub/i386-pc/eltorito.img" ]]; then
+    BOOT_IMAGE="boot/grub/i386-pc/eltorito.img"
+fi
+if [[ -z "$BOOT_CATALOG" && -f "$STAGING/boot/boot.cat" ]]; then
+    BOOT_CATALOG="boot/boot.cat"
+fi
+if [[ -z "$EFI_IMAGE" && -f "$STAGING/EFI/boot/bootx64.efi" ]]; then
+    EFI_IMAGE="EFI/boot/bootx64.efi"
+fi
+
+if [[ -n "$BOOT_IMAGE" ]]; then
+    [[ -n "$BOOT_CATALOG" ]] || die "El Torito boot image needs KAOS_ISO_BOOT_CATALOG"
+    BOOT_ARGS+=(-b "$BOOT_IMAGE" -c "$BOOT_CATALOG" -no-emul-boot -boot-load-size 4 -boot-info-table)
+    echo "      BIOS El Torito image: $BOOT_IMAGE"
+else
+    echo "      No BIOS El Torito image detected."
+fi
+if [[ -n "$EFI_IMAGE" ]]; then
+    BOOT_ARGS+=(-eltorito-alt-boot -e "$EFI_IMAGE" -no-emul-boot)
+    echo "      EFI El Torito image: $EFI_IMAGE"
+fi
+if [[ ${#BOOT_ARGS[@]} -eq 0 ]]; then
+    echo "      WARNING: no boot image detected; output is a data ISO, not bootable."
+fi
+
 echo "[3/4] Building ISO"
 xorriso -as mkisofs \
     -iso-level 3 \
     $UDF_FLAG \
+    "${BOOT_ARGS[@]}" \
     -volid KAOS_26041 \
     -output "$OUT" \
     -rock \

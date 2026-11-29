@@ -58,12 +58,16 @@ the Community build.
 
 `kaos-session` exposes accessible names and descriptions on its central label,
 uses a normal main-window layout with a status bar, and supports `Ctrl+Q` to
-exit. All user-facing strings go through KI18n. Translation sources live in
-`kaos-session/po/`; CMake compiles them with `msgfmt` and installs the resulting
-gettext catalogues under `share/locale/<lang>/LC_MESSAGES/kaos-session.mo`.
-`kaos-session --print-status` prints the localized default greeting and exits,
-which makes locale selection testable without a display. The CI harness checks
-the accessibility markers and translation catalogue via `desktop-a11y`.
+exit. The shell also provides a panel with launcher, clock and notification
+menus, a settings dialog backed by `KSharedConfig`, tray notifications and
+session lock/log out/restart/shutdown entries. Restart and shutdown remain
+advisory until a real session manager is integrated. All user-facing strings go
+through KI18n. Translation sources live in `kaos-session/po/`; CMake compiles
+them with `msgfmt` and installs the resulting gettext catalogues under
+`share/locale/<lang>/LC_MESSAGES/kaos-session.mo`. `kaos-session --print-status`
+prints the localized default greeting and exits, which makes locale selection
+testable without a display. The CI harness checks the accessibility markers and
+translation catalogue via `desktop-a11y`.
 
 ## PoC record (2026-11-29)
 
@@ -78,7 +82,10 @@ upgraded to 0.1.1 and exactly rolled back to 0.1.0 with
 `apt --allow-downgrades`; `apt purge` removed them while retaining a marker in
 `~/.config/kaossessionrc`, after which the signed 0.1.1 packages were
 reinstalled. The shipped `docs/desktop/packages.json` remains
-`release_ready: false`; no native ISO was built or booted. Version 0.1.2 then
+`release_ready: false`; no native ISO was booted. Version 0.1.2 then
 added accessibility markers, a Ctrl+Q shortcut and the German catalogue; the
 signed packages were reinstalled, `--print-status` returned the localized
-greeting, and the offscreen session still ran until timeout.
+greeting, and the offscreen session still ran until timeout. Version 0.1.2 was
+rebuilt with the panel, launcher, notification, settings and session menus, then
+signed with `7A4B33AB11EE13763CC6E5B40F93EBE0C8CD7775`, gate-checked offscreen
+and staged into a non-bootable data ISO. See `docs/native/README.md`.
