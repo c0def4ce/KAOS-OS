@@ -19,6 +19,7 @@ The authoritative specification has been moved to
 | `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
 | `docs/release/` | Release-gate checklist and stability audit. |
+| `web/` | Static public site with GitHub Pages deployment workflow. |
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
 | `tools/packaging/` | GPG-signed apt repository builder. |
@@ -115,6 +116,7 @@ py tools/ci/validate.py
 py tools/ci/validation_matrix.py
 py tools/ci/support_policy.py
 py tools/ci/release_gate.py
+py tools/ci/pages_workflow.py
 py tools/ci/verify_externals.py --require-wsl
 ```
 

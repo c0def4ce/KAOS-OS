@@ -105,7 +105,7 @@
     {
       "id": "pages-enablement",
       "status": "open",
-      "detail": "The GitHub Pages workflow is pushed, but gh is not authenticated and unauthenticated requests to the repository and https://c0def4ce.github.io/KAOS-OS/ both return 404. No visibility or Pages source change was attempted."
+      "detail": "The Pages workflow is statically checked, but gh is not authenticated and unauthenticated requests to the repository and https://c0def4ce.github.io/KAOS-OS/ both return 404. Repository visibility and Pages source selection still need owner action; no change was attempted."
     }
   ],
   "evidence": {
@@ -116,6 +116,8 @@
     "support_policy": "docs/support/policy.json",
     "desktop_manifest": "docs/desktop/packages.json",
     "desktop_licences": "docs/desktop/licenses.json",
+    "website_notes": "web/README.md",
+    "pages_workflow": ".github/workflows/pages.yml",
     "wsl_image": "kaos.wsl"
   },
   "artifact_checksums": {

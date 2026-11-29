@@ -20,6 +20,7 @@
 | `desktop/validate-wsl-profile.sh` | Validate app-level WSLg catalog, probe and native-only shell rejection. |
 | `ci/validate.py` | Offline validation for specs, sources, shell scripts and pins. |
 | `ci/release_gate.py` | Machine-checked release blockers and artifact checksum audit. |
+| `ci/pages_workflow.py` | Static check of the GitHub Pages deployment workflow. |
 | `../tests/test_kaos_doctor.py` | Stdlib unit tests for the doctor checks. |
 
 These are proof-of-concept scripts for Phase 0. They validate the decisions

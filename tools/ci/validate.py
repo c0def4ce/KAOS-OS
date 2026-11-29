@@ -331,6 +331,23 @@ def check_ai_build(root: Path = ROOT) -> Check:
     return result
 
 
+def check_pages_workflow(root: Path = ROOT) -> Check:
+    result = Check("pages-workflow")
+    path = root / ".github" / "workflows" / "pages.yml"
+    if not path.is_file():
+        result.error("missing .github/workflows/pages.yml")
+        return result
+    try:
+        import yaml
+    except ImportError:
+        result.skip("PyYAML not installed; skipping Pages workflow parse")
+        return result
+    from tools.ci.pages_workflow import validate_file
+
+    result.errors.extend(validate_file(path))
+    return result
+
+
 def run_all(root: Path = ROOT) -> list[Check]:
     return [
         check_openapi(root),
@@ -346,6 +363,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_wsl_config(root),
         check_desktop_accessibility(root),
         check_ai_build(root),
+        check_pages_workflow(root),
     ]
 
 
