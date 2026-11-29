@@ -44,5 +44,10 @@ manifest is release-ready and its package is signed.
 
 PoC record (2026-11-29): in WSL, `kaos desktop validate` passed structurally,
 a native `kaos-session` dry run produced a valid plan, and `--execute` failed
-with an actionable unsigned-package error. No Qt or KDE packages were
-downloaded or built.
+with an actionable unsigned-package error. Minimal KAOS packages were later
+built from `tools/desktop/`, published to a GPG-signed apt repository, installed
+in WSL, and accepted by `kaos desktop packages` when the manifest was
+temporarily marked with signed statuses. The Qt/KF6 session ran offscreen, and
+a tampered copy of the repository was rejected by apt with a hash-sum mismatch.
+`release_ready` remains false because no native ISO or full desktop session was
+booted, and no Qt or KDE source packages were downloaded or rebuilt.

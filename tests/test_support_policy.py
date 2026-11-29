@@ -26,12 +26,16 @@ class TestSupportPolicy(unittest.TestCase):
         self.assertEqual(validate_document(document), [])
         self.assertFalse(document["release_ready"])
         self.assertFalse(document["esm_assumed"])
+        self.assertTrue(document["rollback"]["validated"])
+        self.assertTrue(document["uninstall"]["validated"])
 
     def test_release_ready_requires_validated_procedures(self):
         document = copy.deepcopy(shipped())
         document["status"] = "published"
         document["release_ready"] = True
         document["security_contact"] = "security@kaos.example"
+        document["rollback"]["validated"] = False
+        document["uninstall"]["validated"] = False
         issues = validate_document(document)
         self.assertTrue(any("validated rollback" in item for item in issues))
         self.assertTrue(any("validated uninstall" in item for item in issues))

@@ -1,7 +1,8 @@
 # KAOS support and rollout policy (Phase 4 PoC draft)
 
-`policy.json` is the machine-checkable draft referenced by `KAOS.txt` section
-11. Run `py tools/ci/support_policy.py` to check it.
+`policy.json` is the machine-checkable draft referenced by
+`.future_features/KAOS.txt` section 11. Run `py tools/ci/support_policy.py` to
+check it.
 
 ## Support window
 
@@ -14,17 +15,27 @@
 
 - Channels: `candidate` and `stable`.
 - Only signed WSL images, apt packages and model manifests are eligible.
-- Rollback retains the previous signed apt package versions and WSL image and
-  reinstalls that exact artifact. The procedure is documented but not yet
-  validated.
-- Uninstall removes the WSL distro and Windows Terminal profile while retaining
-  user data under declared managed directories. The procedure is documented but
-  not yet validated.
+- Signed desktop package rollback is validated: each version is kept in its own
+  GPG-signed apt repository, and `apt --allow-downgrades` restores the exact
+  previous version.
+- Signed WSL image rollback is validated: two `.wsl` artifacts have GPG-signed
+  checksums; rollback is `wsl --unregister` followed by re-import of the exact
+  previous signed image.
+- Signed desktop package uninstall is validated: `apt purge` removes the
+  packages while retaining user config data.
+- WSL distro uninstall is validated: `wsl --unregister` removes the rootfs while
+  data under declared Windows paths survives.
+- Windows Terminal profile cleanup is validated: the fixed KAOS profile and
+  colour scheme are removed while unrelated profiles and schemes survive.
+- These procedures are exposed as dry-run-by-default `kaos update check`,
+  `rollback` and `uninstall` commands driven by a local signed-artifact manifest
+  (`docs/update/`).
+- Native image flows and the full update matrix remain unvalidated.
 - Telemetry is disabled by default.
 - A real security contact must be configured before publication.
 
 ## Release gate
 
 The policy is a draft with `release_ready: false`. It cannot become `published`
-until rollback, uninstall and the security contact are validated. No public
+until native image flows and a real security contact are validated. No public
 rollout is authorised by this PoC.

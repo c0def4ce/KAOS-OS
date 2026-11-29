@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+printf 'KAOS terminal PoC\n'
+printf 'Use the KAOS Windows Terminal profile from tools/build/config/ for WSL.\n'
+exec "${SHELL:-/bin/bash}"

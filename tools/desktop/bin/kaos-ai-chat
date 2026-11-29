@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url="${KAOS_AI_URL:-http://127.0.0.1:7612/v1/health}"
+printf 'KAOS AI chat PoC\n'
+printf 'Endpoint: %s\n' "$url"
+if curl -fsS "$url"; then
+    printf '\n'
+else
+    printf 'Endpoint is not running; start it with: python3 -m kaos ai serve --device cpu\n' >&2
+    exit 1
+fi

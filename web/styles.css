@@ -1,0 +1,139 @@
+:root {
+--bg-primary: #05060b;
+--bg-surface: #0b0e17;
+--accent-cyan: #00e5ff;
+--accent-magenta: #ff2a85;
+}
+
+body {
+background-color: var(--bg-primary);
+color: #e2e8f0;
+font-family: 'Inter', sans-serif;
+overflow-x: hidden;
+}
+
+/* Subtle architectural grid background */
+.bg-tech-grid {
+background-size: 48px 48px;
+background-image:
+linear-gradient(to right, rgba(29, 37, 59, 0.32) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(29, 37, 59, 0.32) 1px, transparent 1px);
+}
+
+/* Cinematic Cyan & Magenta Energy Flows */
+.energy-orb {
+position: absolute;
+border-radius: 9999px;
+filter: blur(110px);
+pointer-events: none;
+z-index: 0;
+}
+
+.energy-orb-cyan {
+width: 34rem;
+height: 34rem;
+top: -8rem;
+left: 8%;
+background: radial-gradient(circle, rgba(0, 229, 255, 0.18) 0%, rgba(0, 229, 255, 0) 70%);
+animation: driftCyan 14s ease-in-out infinite alternate;
+}
+
+.energy-orb-magenta {
+width: 36rem;
+height: 36rem;
+bottom: -10rem;
+right: 6%;
+background: radial-gradient(circle, rgba(255, 42, 133, 0.18) 0%, rgba(139, 92, 246, 0.08) 45%, transparent 72%);
+animation: driftMagenta 16s ease-in-out infinite alternate;
+}
+
+.energy-stream {
+position: absolute;
+inset: 0;
+background: linear-gradient(115deg, transparent 20%, rgba(0, 229, 255, 0.04) 45%, rgba(255, 42, 133, 0.05) 55%, transparent 80%);
+background-size: 200% 200%;
+animation: energySweep 12s ease-in-out infinite;
+pointer-events: none;
+z-index: 0;
+}
+
+@keyframes driftCyan {
+0% { transform: translate(0, 0) scale(1); }
+100% { transform: translate(60px, 40px) scale(1.12); }
+}
+
+@keyframes driftMagenta {
+0% { transform: translate(0, 0) scale(1); }
+100% { transform: translate(-60px, -35px) scale(1.15); }
+}
+
+@keyframes energySweep {
+0%, 100% { background-position: 0% 50%; }
+50% { background-position: 100% 50%; }
+}
+
+.glow-cyan {
+box-shadow: 0 0 35px -8px rgba(0, 229, 255, 0.25);
+}
+
+.glow-magenta {
+box-shadow: 0 0 35px -8px rgba(255, 42, 133, 0.25);
+}
+
+.text-gradient-kaos {
+background: linear-gradient(135deg, #ffffff 0%, #00e5ff 50%, #ff2a85 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+width: 8px;
+height: 8px;
+}
+
+::-webkit-scrollbar-track {
+background: #05060b;
+}
+
+::-webkit-scrollbar-thumb {
+background: #1d253b;
+border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+background: #00e5ff;
+}
+
+.tab-active {
+border-color: #00e5ff;
+color: #00e5ff;
+background-color: rgba(0, 229, 255, 0.08);
+}
+
+@keyframes floatSlow {
+0%, 100% { transform: translateY(0px); }
+50% { transform: translateY(-10px); }
+}
+
+@keyframes spinSlow {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+
+@keyframes reverseSlow {
+from { transform: rotate(360deg); }
+to { transform: rotate(0deg); }
+}
+
+.animate-emblem {
+animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+animation: spinSlow 36s linear infinite;
+}
+
+.animate-reverse-slow {
+animation: reverseSlow 28s linear infinite;
+}

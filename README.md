@@ -1,2 +1,136 @@
 # KAOS-OS
 
+Kinetic AI Orchestration System — a WSL-first Ubuntu 26.04.1 platform with a
+native Qt/KDE desktop, Windows interop via KAOS Connect, and modular local AI.
+
+The authoritative specification has been moved to
+[`.future_features/KAOS.txt`](.future_features/KAOS.txt).
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `.future_features/KAOS.txt` | Specification v0.2 and roadmap. |
+| `docs/adr/` | Architecture decisions 0001–0008. |
+| `docs/api/` | Frozen Platform API v0 contract. |
+| `docs/desktop/` | Qt/KDE licence manifest, package manifest and session contract. |
+| `docs/ai/` | Signed PoC model manifest, public keyring and licence review. |
+| `docs/validation/` | Machine-checkable validation matrix and evidence notes. |
+| `docs/support/` | Draft support and rollout policy. |
+| `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
+| `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
+| `tools/packaging/` | GPG-signed apt repository builder. |
+| `tools/ai/` | Pinned llama.cpp CPU/HIP build script. |
+| `tools/desktop/` | Minimal Qt/KF6 KAOS desktop package build. |
+| `tools/doctor/` | Platform/driver preflight (`kaos doctor`). |
+| `tools/ci/` | Offline checks for specs, manifests, matrix and sources. |
+| `kaos/` | Platform API, CLI, Connect, AI runtime, agent and desktop modules. |
+| `tests/` | Stdlib unit tests. |
+| `externals/` | Cached, checksum-verified Ubuntu WSL image. |
+
+## Quick start (Windows / WSL)
+
+```powershell
+wsl --install --from-file .\kaos.wsl
+wsl -d kaos --exec kaos doctor
+```
+
+Inside a WSL distro with this repository mounted:
+
+```bash
+export PYTHONPATH="$PWD"
+python3 -m kaos status
+python3 -m kaos doctor
+python3 -m kaos desktop validate
+python3 -m kaos desktop probe
+python3 -m kaos profile list
+```
+
+## AI PoC
+
+```bash
+python3 -m kaos ai catalog
+python3 -m kaos ai manifest-verify \
+  --manifest docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json \
+  --signature docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig \
+  --keyring docs/ai/kaos-model-keyring.gpg
+python3 -m kaos ai install \
+  --catalog-id qwen2.5-0.5b-instruct-q4-k-m \
+  --catalog docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json \
+  --signature docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig \
+  --keyring docs/ai/kaos-model-keyring.gpg
+python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m --device cpu
+```
+
+For GPU inference, build the pinned HIP runtime and start the Platform API so
+VRAM preflight can read `/v0/gpu`:
+
+```bash
+GPU_TARGETS=gfx1200 ./tools/ai/build-llama.sh /opt/kaos/llama-hip hip
+export KAOS_LLAMA_SERVER=/opt/kaos/llama-hip/bin/llama-server
+python3 -m kaos.platform_api.server
+python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m
+```
+
+## Desktop packages
+
+```bash
+./tools/desktop/build-desktop.sh /tmp/kaos-desktop-artifacts \
+  'KAOS Desktop <desktop@kaos.invalid>'
+```
+
+This produces five `.deb` files and a GPG-signed apt repository. The shipped
+`docs/desktop/packages.json` keeps `release_ready: false` until a native desktop
+session and ISO image are validated.
+
+## Signed lifecycle
+
+```bash
+kaos update check
+kaos update rollback --to 0.1.0 --apply
+kaos update rollback --to 0.1.0 --image --apply
+kaos update uninstall --apply
+```
+
+Every plan is derived from a local manifest of signed artifacts and verified
+before execution; without `--apply` the commands are read-only dry runs. See
+[`docs/update/README.md`](docs/update/README.md) for the manifest schema.
+
+## Validation
+
+```bash
+py -m unittest discover -s tests -q
+py tools/ci/validate.py
+py tools/ci/validation_matrix.py
+py tools/ci/support_policy.py
+py tools/ci/verify_externals.py --require-wsl
+```
+
+## Current status
+
+- **Phase 0**: real WSL image build, install, OOBE and doctor validation passed.
+- **Phase 1**: WSLg, signed apt repository, signed `.deb` install and tamper
+  rejection passed.
+- **Phase 2**: signed Apache-2.0 Qwen2.5-0.5B GGUF served real completions via
+  CPU and ROCm/HIP. HIP used ROCm 7.2.4/ROCDXG 1.2.0 on `gfx1200`; the pinned
+  ROCm 10.2.0 stack is not yet validated.
+- **Phase 3**: minimal Qt/KF6 `kaos-session` plus four helper packages were
+  built, signed, installed and gate-checked in WSL. No ISO or full native
+  desktop session has been booted.
+- **Phase 4**: validation matrix and draft support policy are enforced by CI.
+  Signed package and WSL image rollback/uninstall, including Windows Terminal
+  profile cleanup with data retention, passed and are exposed as
+  dry-run-by-default `kaos update` commands. Native image flows and the security
+  contact remain open, so public rollout is blocked.
+
+## Important limitations
+
+- No model weights, llama.cpp binaries or Qt/KDE source packages are bundled in
+  this repository.
+- The Platform API binds only loopback adapters; adapter notes describe system
+  changes but do not apply firewalls or systemd units.
+- MCP tools are deny-by-default and require explicit approval; filesystem scope
+  comes only from local configuration.
+- The support policy is a draft: the security contact is not configured and
+  `release_ready` is false.
+- No changes have been committed or pushed by the PoC work.

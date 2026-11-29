@@ -12,9 +12,12 @@ Run `py tools/ci/validation_matrix.py` for a summary or
 checks that every required dimension is represented, ids are unique and
 non-validated statuses are not silently marked as complete.
 
-The shipped PoC records 30 cases: 8 validated, 6 partial and 16 planned. The
+The shipped PoC records 36 cases: 15 validated, 8 partial and 13 planned. The
 validated cases cover the recorded Windows/WSL host, clean install/OOBE, WSLg
 display access, the real CPU and HIP inference runs, the signed model manifest
-gate and the installed licensed model. The HIP result used ROCm 7.2.4 with
-ROCDXG 1.2.0 on the available Windows driver; the pinned ROCm 10.2.0 stack,
-native images, network variants and update flows remain open.
+gate, the installed licensed model, the signed desktop package build/install
+path, signed package rollback/uninstall with data retention, signed WSL image
+rollback/uninstall, and Windows Terminal profile cleanup. The HIP result used
+ROCm 7.2.4 with ROCDXG 1.2.0 on the available Windows driver; the pinned ROCm
+10.2.0 stack, native images, network variants and a real security contact remain
+open.

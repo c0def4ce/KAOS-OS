@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config="${KAOS_SETTINGS_CONFIG:-$HOME/.config/kaossessionrc}"
+printf 'KAOS settings PoC\n'
+printf 'Session config: %s\n' "$config"
+if [[ -f "$config" ]]; then
+    printf 'Current settings:\n'
+    sed -n '1,20p' "$config"
+else
+    printf 'No session config has been written yet.\n'
+fi

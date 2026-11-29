@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAOS — Intelligence Without Boundaries</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/kaos4.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/kaos5.png" />
+  <link rel="apple-touch-icon" href="assets/images/kaos6.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            kaos: {
+              bg: '#05060b',
+              surface: '#0b0e17',
+              elevated: '#121726',
+              border: '#1d253b',
+              cyan: '#00e5ff',
+              magenta: '#ff2a85',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-kaos-bg text-slate-200 antialiased selection:bg-kaos-cyan selection:text-kaos-bg">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 w-full bg-kaos-bg/80 backdrop-blur-xl border-b border-kaos-border/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="assets/images/kaos3.png" alt="KAOS" class="w-9 h-9 object-contain group-hover:scale-105 transition duration-300" />
+        <span class="font-mono font-bold text-lg tracking-widest text-white">KAOS</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono tracking-wider bg-kaos-cyan/10 text-kaos-cyan border border-kaos-cyan/30">
+          UBUNTU 26.04.1 LTS
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#architecture" class="hover:text-kaos-cyan transition">Architecture</a>
+        <a href="#targets" class="hover:text-kaos-cyan transition">WSL 2 vs. Native</a>
+        <a href="#quickstart" class="hover:text-kaos-cyan transition">Quick Start</a>
+        <a href="#roadmap" class="hover:text-kaos-cyan transition">Roadmap</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#quickstart" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-kaos-cyan text-kaos-bg hover:bg-cyan-300 transition shadow-lg shadow-kaos-cyan/25">
+          Get Started with WSL 2
+        </a>
+        <button id="mobile-menu-btn" aria-label="Menu" class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white bg-kaos-surface border border-kaos-border">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-kaos-surface border-b border-kaos-border px-4 py-3 space-y-1">
+      <a href="#architecture" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Architecture</a>
+      <a href="#targets" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">WSL 2 vs. Native</a>
+      <a href="#quickstart" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Quick Start</a>
+      <a href="#roadmap" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Roadmap</a>
+    </div>
+  </header>
+
+  <!-- CINEMATIC HERO SECTION -->
+  <section class="relative bg-tech-grid border-b border-kaos-border pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
+    <!-- Animated Cyan & Magenta Energy Flows -->
+    <div class="energy-orb energy-orb-cyan"></div>
+    <div class="energy-orb energy-orb-magenta"></div>
+    <div class="energy-stream"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Left: Strong Editorial Headline & Actions -->
+        <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-kaos-surface/90 border border-kaos-border font-mono text-xs text-slate-300 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-kaos-cyan animate-ping"></span>
+            <span class="text-kaos-cyan font-semibold">KINETIC AI ORCHESTRATION SYSTEM</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight text-white leading-[1.06]">
+            KAOS — <span class="text-gradient-kaos block sm:inline">Intelligence without boundaries.</span>
+          </h1>
+
+          <p class="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
+            A unified AI-powered Linux environment built to bring local intelligence, developer tooling, and cross-platform computing together.
+          </p>
+
+          <p class="font-mono text-sm sm:text-base font-semibold tracking-wide text-kaos-cyan">
+            Run locally. Build freely. Stay in control.
+          </p>
+
+          <!-- Primary Actions -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a href="#targets" class="px-6 py-3.5 rounded-xl bg-kaos-cyan text-kaos-bg font-bold text-sm hover:bg-cyan-300 transition shadow-xl shadow-kaos-cyan/25">
+              Explore KAOS
+            </a>
+            <a href="#architecture" class="px-6 py-3.5 rounded-xl bg-kaos-surface/90 text-white font-semibold text-sm border border-kaos-border hover:border-kaos-magenta transition backdrop-blur-md">
+              Discover the architecture
+            </a>
+            <a href="#quickstart" class="px-5 py-3.5 rounded-xl bg-transparent text-slate-300 hover:text-kaos-cyan font-mono text-xs sm:text-sm border border-transparent hover:border-kaos-border transition">
+              Get started with WSL 2 →
+            </a>
+          </div>
+
+          <!-- Supporting Foundation Strip -->
+          <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 font-mono text-xs text-slate-400">
+            <span>• Ubuntu 26.04.1 LTS Base</span>
+            <span>• Windows 11 WSL 2 &amp; Bare Metal</span>
+            <span>• Local GGUF &amp; AMD ROCm/HIP</span>
+          </div>
+        </div>
+
+        <!-- Right: Large Cinematic KAOS Emblem Centerpiece -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 flex items-center justify-center">
+            <!-- Orbital Energy Rings -->
+            <div class="absolute inset-2 rounded-full border border-kaos-cyan/20 animate-spin-slow"></div>
+            <div class="absolute inset-8 rounded-full border border-dashed border-kaos-magenta/25 animate-reverse-slow"></div>
+            <div class="absolute inset-12 rounded-full bg-gradient-to-tr from-kaos-cyan/20 via-purple-600/15 to-kaos-magenta/20 blur-2xl"></div>
+
+            <!-- High-Resolution Emblem -->
+            <img
+              src="assets/images/kaos1.png"
+              alt="KAOS Emblem"
+              class="relative z-10 w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-emblem drop-shadow-[0_20px_50px_rgba(0,229,255,0.28)]"
+            />
+          </div>
+          <img
+            src="assets/images/kaos_kinetic_ai_orchestration_system.png"
+            alt="Kinetic AI Orchestration System"
+            class="mt-2 h-8 sm:h-10 object-contain opacity-90"
+          />
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE 5-LAYER ARCHITECTURE EXPLORER -->
+  <section id="architecture" class="py-24 border-b border-kaos-border relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-14">
+        <div class="font-mono text-xs uppercase tracking-widest text-kaos-cyan mb-2">Interactive System Blueprint</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Five-Layer KAOS Architecture</h2>
+        <p class="mt-3 text-slate-400 text-base leading-relaxed">
+          Select any layer in the stack to inspect how KAOS unifies an Ubuntu 26.04.1 LTS foundation, local GPU inference, Windows interoperability, a Qt/KF6 shell, and agentic developer workflows.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Interactive Vertical Stack Selector (5 Layers) -->
+        <div class="lg:col-span-5 space-y-3" role="tablist" aria-label="KAOS Architecture Layers">
+          <!-- Layer 5: KAOS Developer -->
+          <button onclick="selectArchLayer('developer')" id="layer-btn-developer" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">05</span>
+              <div>
+                <div class="font-bold text-white text-base">KAOS Developer</div>
+                <div class="text-xs text-slate-400">Coding agents, terminals, Git &amp; automation</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
+          </button>
+
+          <!-- Layer 4: KAOS Desktop -->
+          <button onclick="selectArchLayer('desktop')" id="layer-btn-desktop" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-magenta/60 transition flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-magenta group-hover:bg-kaos-magenta group-hover:text-white transition">04</span>
+              <div>
+                <div class="font-bold text-white text-base">KAOS Desktop</div>
+                <div class="text-xs text-slate-400">Custom Qt/KF6 desktop shell &amp; WSLg apps</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-magenta">→</span>
+          </button>
+
+          <!-- Layer 3: KAOS Connect -->
+          <button onclick="selectArchLayer('connect')" id="layer-btn-connect" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">03</span>
+              <div>
+                <div class="font-bold text-white text-base">KAOS Connect</div>
+                <div class="text-xs text-slate-400">Windows/Linux interop, shared storage &amp; APIs</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
+          </button>
+
+          <!-- Layer 2: KAOS AI -->
+          <button onclick="selectArchLayer('ai')" id="layer-btn-ai" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border-2 border-kaos-magenta bg-kaos-magenta/5 transition flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-kaos-magenta text-white flex items-center justify-center font-mono text-xs font-bold">02</span>
+              <div>
+                <div class="font-bold text-white text-base">KAOS AI</div>
+                <div class="text-xs text-slate-300">Local inference, model registry &amp; GPU acceleration</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs text-kaos-magenta">ACTIVE</span>
+          </button>
+
+          <!-- Layer 1: KAOS Core -->
+          <button onclick="selectArchLayer('core')" id="layer-btn-core" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
+            <div class="flex items-center gap-4">
+              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">01</span>
+              <div>
+                <div class="font-bold text-white text-base">KAOS Core</div>
+                <div class="text-xs text-slate-400">Ubuntu 26.04.1 foundation, services &amp; security</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
+          </button>
+        </div>
+
+        <!-- Right: Dynamic Layer Detail Inspector -->
+        <div class="lg:col-span-7">
+          <div id="arch-detail-panel" class="rounded-3xl bg-kaos-surface border border-kaos-border p-6 sm:p-8 shadow-2xl min-h-[420px] flex flex-col justify-between">
+            <!-- Populated dynamically by script.js -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMINENT WSL 2 vs NATIVE LINUX COMPARISON -->
+  <section id="targets" class="py-24 bg-kaos-surface/40 border-b border-kaos-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="font-mono text-xs uppercase tracking-widest text-kaos-magenta mb-2">Dual-Target Architecture</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Two Experiences. One Unified Platform.</h2>
+        <p class="mt-3 text-slate-400 text-base">
+          Whether you live inside Windows 11 or run dedicated Linux hardware, KAOS adapts cleanly through the Platform API v0 boundary without compromising performance or ergonomics.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- WSL 2 Experience -->
+        <div class="rounded-3xl bg-kaos-bg border border-kaos-cyan/40 p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between glow-cyan">
+          <div class="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl bg-kaos-cyan/15 border-b border-l border-kaos-cyan/30 font-mono text-xs font-bold text-kaos-cyan">
+            WINDOWS 11 + WSL 2
+          </div>
+
+          <div class="space-y-5">
+            <div class="w-12 h-12 rounded-2xl bg-kaos-cyan/10 border border-kaos-cyan/30 flex items-center justify-center font-mono font-bold text-kaos-cyan text-lg">
+              WSL
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white">App-Integrated Windows Workflow</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Designed for developers who want native Linux <code class="text-kaos-cyan font-mono">ext4</code> speed and local AI right alongside their Windows tools—without dual-booting or running a heavy VM desktop.
+            </p>
+
+            <div class="space-y-3 pt-2 text-sm text-slate-300">
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">WSLg Individual App Windows:</strong> Linux GUI apps appear natively in your Windows Start menu, taskbar, and Alt+Tab switcher.</span>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">KAOS Connect Bridge:</strong> Managed <code class="font-mono text-xs text-slate-200">/home/&lt;user&gt;/Shared</code> folders, <code class="font-mono text-xs text-slate-200">wslpath</code> translation, and Windows Credential Manager secrets.</span>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">WDDM GPU Pass-Through:</strong> Local <code class="font-mono text-xs text-slate-200">llama.cpp</code> inference on AMD ROCm/HIP (<code class="font-mono text-xs text-slate-200">gfx1200</code>) or universal CPU fallback.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-kaos-border flex flex-wrap items-center justify-between gap-4">
+            <span class="font-mono text-xs text-slate-400">396 MB .wsl rootfs • Store build 2.4.4+</span>
+            <button onclick="copyTextToClipboard('wsl --install --from-file .\\kaos.wsl', 'WSL 2 install command')" class="px-4 py-2.5 rounded-xl bg-kaos-cyan text-kaos-bg font-bold text-xs hover:bg-cyan-300 transition">
+              Copy WSL Install Command
+            </button>
+          </div>
+        </div>
+
+        <!-- Native Linux Experience -->
+        <div class="rounded-3xl bg-kaos-bg border border-kaos-magenta/40 p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between glow-magenta">
+          <div class="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl bg-kaos-magenta/15 border-b border-l border-kaos-magenta/30 font-mono text-xs font-bold text-kaos-magenta">
+            NATIVE BARE METAL
+          </div>
+
+          <div class="space-y-5">
+            <div class="w-12 h-12 rounded-2xl bg-kaos-magenta/10 border border-kaos-magenta/30 flex items-center justify-center font-mono font-bold text-kaos-magenta text-lg">
+              OS
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white">Full Custom Qt/KF6 Desktop Session</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Built for dedicated AI workstations and servers running directly on bare metal—delivering a cohesive graphical shell, direct PCIe hardware access, and atomic rollback.
+            </p>
+
+            <div class="space-y-3 pt-2 text-sm text-slate-300">
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">Custom Qt/KF6 Shell (<code class="font-mono text-xs text-slate-200">kaos-session</code>):</strong> Purpose-built launcher, panel, notifications, and system controls backed by KDE Frameworks.</span>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">Direct Kernel &amp; ROCm Stack:</strong> Native <code class="font-mono text-xs text-slate-200">amdgpu</code> + ROCm compute with zero virtualization or WDDM translation overhead.</span>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
+                <span><strong class="text-white">10-Year LTS Foundation:</strong> Ubuntu 26.04.1 LTS ("Resolute Raccoon") with signed <code class="font-mono text-xs text-slate-200">.deb</code> packages and snapshot rollback.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-kaos-border flex flex-wrap items-center justify-between gap-4">
+            <span class="font-mono text-xs text-slate-400">Desktop, Developer &amp; Server Profiles</span>
+            <button onclick="copyTextToClipboard('./tools/desktop/build-desktop.sh /tmp/kaos-desktop-artifacts \'KAOS Desktop <desktop@kaos.invalid>\'', 'Desktop build command')" class="px-4 py-2.5 rounded-xl bg-kaos-surface hover:bg-kaos-elevated text-white border border-kaos-magenta/50 font-semibold text-xs transition">
+              Copy Desktop Build Command
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVELOPER QUICK START TERMINAL -->
+  <section id="quickstart" class="py-24 border-b border-kaos-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="font-mono text-xs uppercase tracking-widest text-kaos-cyan mb-2">Hands-On CLI</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Up and Running in Minutes</h2>
+        <p class="mt-3 text-slate-400">
+          Import the WSL image, verify signed local models, or inspect your GPU runtime directly from the terminal.
+        </p>
+      </div>
+
+      <div class="rounded-3xl bg-kaos-surface border border-kaos-border overflow-hidden shadow-2xl glow-cyan">
+        <div class="flex items-center justify-between px-5 py-3.5 bg-kaos-elevated border-b border-kaos-border">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+            <span class="ml-2 font-mono text-xs text-slate-400">kaos-cli — bash / powershell</span>
+          </div>
+          <button onclick="copyCurrentTerminal()" class="text-xs font-mono text-slate-300 hover:text-kaos-cyan px-3 py-1 rounded-lg bg-kaos-bg border border-kaos-border transition">
+            Copy Commands
+          </button>
+        </div>
+
+        <div class="flex border-b border-kaos-border bg-kaos-bg/70 font-mono text-xs overflow-x-auto">
+          <button onclick="switchTerminalTab('install')" id="term-tab-install" class="px-5 py-3 border-b-2 tab-active whitespace-nowrap transition">
+            1. Import &amp; Preflight
+          </button>
+          <button onclick="switchTerminalTab('ai')" id="term-tab-ai" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">
+            2. Verify &amp; Serve Local AI
+          </button>
+          <button onclick="switchTerminalTab('desktop')" id="term-tab-desktop" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">
+            3. Qt/KF6 Desktop Build
+          </button>
+        </div>
+
+        <div class="p-6 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto min-h-[260px] bg-[#040509]">
+          <pre id="terminal-output" class="text-slate-200 whitespace-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" class="py-24 border-b border-kaos-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <div class="font-mono text-xs uppercase tracking-widest text-kaos-magenta mb-2">Engineering Progress</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Roadmap to v1.0</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
+          <div class="font-mono text-xs text-emerald-400 font-bold">PHASE 0–1 • COMPLETE</div>
+          <h3 class="font-bold text-white text-lg mt-2">WSL Image &amp; Signed Apt</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+            Real <code class="text-slate-200 font-mono">.wsl</code> build, OOBE user setup, <code class="text-slate-200 font-mono">kaos doctor</code>, WSLg apps, and GPG-signed <code class="text-slate-200 font-mono">.deb</code> packages.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
+          <div class="font-mono text-xs text-emerald-400 font-bold">PHASE 2 • COMPLETE</div>
+          <h3 class="font-bold text-white text-lg mt-2">Local CPU &amp; HIP AI</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+            Signed GGUF inference running locally on CPU and AMD ROCm/HIP (<code class="text-slate-200 font-mono">gfx1200</code>) with <code class="text-slate-200 font-mono">/v0/gpu</code> VRAM preflight.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/50">
+          <div class="font-mono text-xs text-kaos-cyan font-bold">PHASE 3 • IN PROGRESS</div>
+          <h3 class="font-bold text-white text-lg mt-2">Qt/KF6 Shell &amp; Live ISO</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+            <code class="text-slate-200 font-mono">kaos-session</code> validated in WSLg; next up is booting the native Live ISO and validating ROCm 10.2.0.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-kaos-surface border border-kaos-border">
+          <div class="font-mono text-xs text-kaos-magenta font-bold">PHASE 4 • UPCOMING</div>
+          <h3 class="font-bold text-white text-lg mt-2">Public v1.0 Release</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+            Full WSL image snapshot rollback, automated CI release gates, and public distribution artifacts.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-12 bg-kaos-bg text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/kaos4.png" alt="KAOS" class="w-6 h-6 object-contain" />
+        <span class="font-mono font-bold text-white text-sm tracking-wider">KAOS</span>
+        <span>Kinetic AI Orchestration System</span>
+      </div>
+      <div class="font-mono text-slate-500">
+        Ubuntu 26.04.1 LTS • WSL 2 &amp; Native Linux
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

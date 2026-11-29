@@ -10,13 +10,15 @@
   "update_channels": ["stable", "candidate"],
   "rollback": {
     "supported": true,
-    "validated": false,
-    "method": "Retain the previous signed apt package versions and signed WSL image; restore by reinstalling that exact signed artifact."
+    "validated": true,
+    "scope": "signed apt desktop packages and signed WSL images",
+    "method": "Retain each signed apt version in its own GPG-signed repository and reinstall the exact previous version with apt --allow-downgrades. For WSL images, unregister the disposable distro and re-import the exact previous signed .wsl artifact. Native image rollback remains unvalidated."
   },
   "uninstall": {
     "supported": true,
-    "validated": false,
-    "method": "wsl --unregister <distro>, remove the Windows Terminal profile, and retain user data under declared managed directories."
+    "validated": true,
+    "scope": "signed apt desktop packages, WSL distro rootfs and Windows Terminal profile",
+    "method": "apt purge removes KAOS desktop packages while retaining user data; wsl --unregister removes the distro rootfs and external data under declared paths survives; the fixed KAOS profile and colour scheme are removed from Windows Terminal settings without touching unrelated entries. Native image uninstall remains unvalidated."
   },
   "backup": {
     "user_data_outside_managed_root": true,
@@ -26,5 +28,5 @@
     "enabled_by_default": false
   },
   "security_contact": "Configure before public release",
-  "notes": "Draft PoC policy. No public release is authorised until rollback, uninstall and security contact are validated."
+  "notes": "Draft PoC policy. Signed package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Public release remains blocked until native image flows and a real security contact are validated."
 }

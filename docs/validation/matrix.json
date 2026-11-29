@@ -143,8 +143,15 @@
       "id": "desktop-native-shell",
       "dimension": "Desktop",
       "case": "Native KAOS Qt shell session",
-      "status": "planned",
-      "evidence": "ADR-0007 gate and package manifest exist; shell is not implemented."
+      "status": "partial",
+      "evidence": "A minimal Qt 6/KF6 kaos-session window built and ran offscreen in WSL; no native ISO boot or full desktop session was recorded."
+    },
+    {
+      "id": "desktop-signed-packages",
+      "dimension": "Desktop",
+      "case": "Signed desktop package build and install",
+      "status": "validated",
+      "evidence": "Five KAOS desktop .debs were built from checked-in sources, published to a GPG-signed apt repo (key 7AE87465E99B391953B81FE0896B3EA7D5161CE4), installed in WSL, and accepted by the package gate with signed statuses."
     },
     {
       "id": "ai-tier-a",
@@ -213,15 +220,50 @@
       "id": "updates-rollback",
       "dimension": "Updates",
       "case": "Rollback to previous signed artifact",
-      "status": "planned",
-      "evidence": "Procedure documented; no automated rollback run recorded."
+      "status": "partial",
+      "evidence": "Signed apt package and signed .wsl image rollback paths are validated (see desktop-package-rollback and wsl-image-rollback); native image rollback remains unexercised."
     },
     {
       "id": "updates-uninstall",
       "dimension": "Updates",
       "case": "Uninstall with data retention",
-      "status": "planned",
-      "evidence": "Procedure documented; no clean uninstall run recorded."
+      "status": "validated",
+      "evidence": "apt purge removed signed desktop packages, wsl --unregister removed the distro while a Windows-side marker survived, and the KAOS Terminal profile was removed without touching unrelated entries. Native uninstall remains a separate planned target."
+    },
+    {
+      "id": "terminal-profile-cleanup",
+      "dimension": "Windows",
+      "case": "Windows Terminal profile cleanup",
+      "status": "validated",
+      "evidence": "An isolated settings.json with comments, an Ubuntu profile and a Campbell scheme was parsed; add_profile added the fixed KAOS GUID and scheme, and the lifecycle uninstall step removed both while the unrelated entries survived."
+    },
+    {
+      "id": "wsl-image-rollback",
+      "dimension": "Updates",
+      "case": "Signed WSL image rollback",
+      "status": "validated",
+      "evidence": "Two .wsl artifacts had GPG-signed SHA256SUMS (key F52F3FC5A167E60B2FC7BE94203B017EAF124451); v2 was imported, then exact previous v1 was restored with wsl --unregister and wsl --import, confirmed by lifecycle markers. `kaos update check` and `kaos update rollback --to ... --image` were smoke-tested against both signed images."
+    },
+    {
+      "id": "wsl-image-uninstall",
+      "dimension": "Updates",
+      "case": "WSL distro uninstall with data retention",
+      "status": "validated",
+      "evidence": "wsl --unregister removed the disposable kaos-lifecycle distro while a Windows-side data marker survived; the image was re-imported successfully and final unregister left no registration."
+    },
+    {
+      "id": "desktop-package-rollback",
+      "dimension": "Desktop",
+      "case": "Signed desktop package rollback",
+      "status": "validated",
+      "evidence": "Versions 0.1.0 and 0.1.1 were published in separate GPG-signed apt repos; upgrade and exact-version downgrade of all five packages succeeded in WSL. The same pinned steps are produced by `kaos update rollback --to ...` and were smoke-tested against the real signed repos."
+    },
+    {
+      "id": "desktop-package-uninstall",
+      "dimension": "Desktop",
+      "case": "Signed desktop package uninstall with data retention",
+      "status": "validated",
+      "evidence": "apt purge removed all five installed KAOS desktop packages while a marker in ~/.config/kaossessionrc survived; signed 0.1.1 packages were then reinstalled."
     }
   ]
 }

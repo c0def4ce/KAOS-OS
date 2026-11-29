@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: KAOS desktop PoC
+Source: https://github.com/kaos-os/KAOS
+
+Files: *
+Copyright: 2026 KAOS contributors
+License: LGPL-3.0-or-later
+ This desktop PoC is first-party KAOS shell code and helper scripts.
+ .
+ It links dynamically against Qt Community Edition (LGPL-3.0-only) and KDE
+ Frameworks 6 components licensed under LGPL-2.1-or-later or
+ LGPL-3.0-only. No GPL-only Plasma or KWin source is included in these
+ packages, and no commercial Qt build is mixed with the Community build.
+ .
+ This is a short machine-readable notice for the PoC, not a substitute for
+ the final legal review of the release dependency set.

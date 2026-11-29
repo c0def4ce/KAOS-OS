@@ -291,9 +291,35 @@ def cmd_ai(args: argparse.Namespace) -> int:
 
 
 def cmd_update(args: argparse.Namespace) -> int:
-    print("Update channel is not configured in the Phase 1 PoC.")
-    print("KAOS userspace uses the signed apt repository (ADR-0003).")
-    return 0
+    from kaos.core import lifecycle
+
+    action = getattr(args, "update_action", "check") or "check"
+    try:
+        manifest = lifecycle.load_manifest(getattr(args, "update_manifest", None))
+        if action == "check":
+            print(json.dumps(lifecycle.check(manifest), indent=2))
+            return 0
+        if action == "rollback":
+            plan = lifecycle.plan_rollback(
+                manifest, args.to, image=bool(getattr(args, "image", False))
+            )
+        elif action == "uninstall":
+            plan = lifecycle.plan_uninstall(manifest)
+        else:
+            raise CLIError(f"unknown update action: {action}")
+
+        if not getattr(args, "apply", False):
+            print(json.dumps(plan, indent=2))
+            print("Dry run: pass --apply to execute this signed plan.")
+            return 0
+        if action == "uninstall":
+            result = lifecycle.apply_uninstall(plan)
+        else:
+            result = lifecycle.apply_plan(plan)
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("ok", True) else 1
+    except lifecycle.LifecycleError as error:
+        raise CLIError(str(error)) from error
 
 
 def cmd_agent(args: argparse.Namespace) -> int:
@@ -619,9 +645,27 @@ def build_parser() -> argparse.ArgumentParser:
     launch_parser.add_argument("--execute", action="store_true")
     launch_parser.set_defaults(func=cmd_desktop)
 
-    update_parser = subparsers.add_parser("update", help="check userspace updates")
-    update_parser.add_argument("update_action", nargs="?", choices=["check"], default="check")
-    update_parser.set_defaults(func=cmd_update)
+    update_parser = subparsers.add_parser(
+        "update", help="inspect and roll back signed userspace artifacts"
+    )
+    update_parser.set_defaults(func=cmd_update, update_action="check")
+    update_actions = update_parser.add_subparsers(dest="update_action")
+
+    check_update = update_actions.add_parser("check", help="show signed and installed versions")
+    check_update.add_argument("--manifest", dest="update_manifest", default=None)
+    check_update.set_defaults(func=cmd_update)
+
+    rollback_update = update_actions.add_parser("rollback", help="restore an exact signed version")
+    rollback_update.add_argument("--to", required=True)
+    rollback_update.add_argument("--image", action="store_true", help="also restore the signed WSL image")
+    rollback_update.add_argument("--apply", action="store_true", help="execute the verified plan")
+    rollback_update.add_argument("--manifest", dest="update_manifest", default=None)
+    rollback_update.set_defaults(func=cmd_update)
+
+    uninstall_update = update_actions.add_parser("uninstall", help="remove KAOS userspace")
+    uninstall_update.add_argument("--apply", action="store_true", help="execute the verified plan")
+    uninstall_update.add_argument("--manifest", dest="update_manifest", default=None)
+    uninstall_update.set_defaults(func=cmd_update)
 
     return parser
 

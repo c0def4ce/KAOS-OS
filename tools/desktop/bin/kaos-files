@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+shared="${KAOS_SHARED_DIR:-$HOME/kaos-shared}"
+printf 'KAOS files PoC\n'
+printf 'Managed shared directory: %s\n' "$shared"
+if [[ -d "$shared" ]]; then
+    printf 'Contents:\n'
+    find "$shared" -maxdepth 1 -mindepth 1 -printf '%f\n' | sort
+else
+    printf 'Directory does not exist yet; it is created by kaos connect dirs create.\n'
+fi

@@ -9,6 +9,7 @@
 | `doctor/kaos_doctor.py` | Platform/driver preflight, replaceable by a Platform API client. |
 | `packaging/build-apt-repo.sh` | Build a GPG-signed apt repository from `.deb` files. |
 | `ai/build-llama.sh` | Build pinned llama.cpp/llama-server for CPU or ROCm/HIP. |
+| `desktop/build-desktop.sh` | Build minimal Qt/KF6 KAOS desktop `.deb` packages and optionally sign an apt repo. |
 | `ci/validate.py` | Offline validation for specs, sources, shell scripts and pins. |
 | `../tests/test_kaos_doctor.py` | Stdlib unit tests for the doctor checks. |
 

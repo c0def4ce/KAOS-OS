@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "distro": "kaos",
+  "packages": [
+    "kaos-session",
+    "kaos-settings",
+    "kaos-ai-chat",
+    "kaos-terminal",
+    "kaos-files"
+  ],
+  "keyring": "/etc/apt/keyrings/kaos-desktop.gpg",
+  "vhdx_dir": "C:\\Users\\example\\AppData\\Local\\Temp\\kaos.vhdx",
+  "repositories": {
+    "0.1.0": "/tmp/kaos-desktop-rollback/0.1.0/repo",
+    "0.1.1": "/tmp/kaos-desktop-rollback/0.1.1/repo"
+  },
+  "images": {
+    "0.1.0": {
+      "path": "/tmp/kaos-image-lifecycle/v1/kaos-v1.wsl",
+      "sha256": "b794c1d9895a12f8dc07c8c6bf7cfa525e589a3ec4c6336672a32971a4496507",
+      "checksums": "/tmp/kaos-image-lifecycle/v1/SHA256SUMS",
+      "signature": "/tmp/kaos-image-lifecycle/v1/SHA256SUMS.asc",
+      "keyring": "/tmp/kaos-image-lifecycle/kaos-image-keyring.gpg"
+    }
+  },
+  "data_paths": [
+    "/mnt/c/Users/example/AppData/Local/Temp/kaos-data/marker.txt"
+  ],
+  "terminal_settings": "C:\\Users\\example\\AppData\\Local\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState\\settings.json"
+}

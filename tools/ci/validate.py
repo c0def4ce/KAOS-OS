@@ -207,6 +207,8 @@ def check_shell_scripts(root: Path = ROOT) -> Check:
         + list((root / "tools" / "build" / "config").glob("*.sh"))
         + list((root / "tools" / "packaging").glob("*.sh"))
         + list((root / "tools" / "ai").glob("*.sh"))
+        + list((root / "tools" / "desktop").glob("*.sh"))
+        + list((root / "tools" / "desktop" / "bin").glob("*"))
     )
     if not scripts:
         result.error("no shell scripts found")
