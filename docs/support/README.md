@@ -30,7 +30,9 @@ check it.
 - These procedures are exposed as dry-run-by-default `kaos update check`,
   `rollback` and `uninstall` commands driven by a local signed-artifact manifest
   (`docs/update/`).
-- Native image flows and the full update matrix remain unvalidated.
+- Native ISO boot, ext4 install, EFI boot-from-disk, image rollback, uninstall and
+  a visible Qt window on guest Xvfb are validated under QEMU/OVMF; physical
+  firmware, a real session manager and the full update matrix remain unvalidated.
 - Telemetry is disabled by default.
 - Security reports go through GitHub private vulnerability reporting at
   `https://github.com/c0def4ce/KAOS-OS/security/advisories/new`.

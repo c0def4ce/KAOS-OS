@@ -11,14 +11,14 @@
   "rollback": {
     "supported": true,
     "validated": true,
-    "scope": "signed apt desktop packages and signed WSL images",
-    "method": "Retain each signed apt version in its own GPG-signed repository and reinstall the exact previous version with apt --allow-downgrades. For WSL images, unregister the disposable distro and re-import the exact previous signed .wsl artifact. Native image rollback remains unvalidated."
+    "scope": "signed apt desktop packages, signed WSL images and native disk images",
+    "method": "Retain each signed apt version in its own GPG-signed repository and reinstall the exact previous version with apt --allow-downgrades. For WSL images, unregister the disposable distro and re-import the exact previous signed .wsl artifact. For native images under QEMU/OVMF, restore the exact known-good disk snapshot and boot it again. Physical firmware rollback remains unvalidated."
   },
   "uninstall": {
     "supported": true,
     "validated": true,
-    "scope": "signed apt desktop packages, WSL distro rootfs and Windows Terminal profile",
-    "method": "apt purge removes KAOS desktop packages while retaining user data; wsl --unregister removes the distro rootfs and external data under declared paths survives; the fixed KAOS profile and colour scheme are removed from Windows Terminal settings without touching unrelated entries. Native image uninstall remains unvalidated."
+    "scope": "signed apt desktop packages, WSL distro rootfs, Windows Terminal profile and native disk images",
+    "method": "apt purge removes KAOS desktop packages while retaining user data; wsl --unregister removes the distro rootfs and external data under declared paths survives; the fixed KAOS profile and colour scheme are removed from Windows Terminal settings without touching unrelated entries. Native uninstall removes the local disk image and its snapshot after verification. Physical firmware uninstall remains unvalidated."
   },
   "backup": {
     "user_data_outside_managed_root": true,
@@ -28,5 +28,5 @@
     "enabled_by_default": false
   },
   "security_contact": "https://github.com/c0def4ce/KAOS-OS/security/advisories/new",
-  "notes": "Draft PoC policy. Security reports use GitHub private vulnerability reporting. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container), and mirrored-mode connectivity in both directions with an explicit elevated firewall rule are also validated. Mirrored mode was restored to default NAT and the temporary rule was removed. The public site is live from web/ with passing Actions workflows. Public release remains blocked until native image flows, VPN/proxy variants and the exact Windows 25H2 pin are validated."
+  "notes": "Draft PoC policy. Security reports use GitHub private vulnerability reporting. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Native ISO boot, ext4 install/EFI boot-from-disk, image rollback and uninstall were also validated under QEMU/OVMF. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container), and mirrored-mode connectivity in both directions with an explicit elevated firewall rule are also validated. Mirrored mode was restored to default NAT and the temporary rule was removed. The public site is live from web/ with passing Actions workflows. Public release remains blocked until native image flows, VPN/proxy variants and the exact Windows 25H2 pin are validated."
 }

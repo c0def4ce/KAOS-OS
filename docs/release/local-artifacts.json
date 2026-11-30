@@ -67,10 +67,17 @@
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-live-test.iso",
-      "sha256": "1c23c651f814f6122511b18722ad5fd9a87a61c34a5a4362f171899aa32c1fcd",
+      "sha256": "d704d6e0c27d59a7c894c8653557524f088a362a38d8a8473e29ecc42f87cf88",
       "kind": "bootable-live-iso",
       "local_only": true,
-      "notes": "ISO with isolinux BIOS and signed shim/GRUB EFI El Torito records; booted under QEMU TCG to a live kaos login with an offscreen kaos-session smoke test. Native install and persistence remain unvalidated."
+      "notes": "ISO with isolinux BIOS and signed shim/GRUB EFI El Torito records; booted under QEMU TCG to a live kaos login with an offscreen kaos-session smoke test. Its prepared root was also provisioned into an ext4 disk with a signed EFI chain and booted from disk. A separate desktop-test ISO proves a visible Qt window; session manager and Secure Boot remain unvalidated."
+    },
+    {
+      "path": "dist/native-desktop/kaos-26.04.1-desktop-test.iso",
+      "sha256": "cd4bdd6b4247e577b4623a7400684fdb83eac3a5469dd4757413f9378f1e9fb1",
+      "kind": "bootable-live-iso",
+      "local_only": true,
+      "notes": "Desktop-test ISO built from the signed prepared root with Xvfb and a capture service. tools/build/verify-desktop-iso.sh observed a mapped nonblank 640x240 KAOS Qt window under QEMU TCG; this is not a session-manager or Secure Boot test."
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-data-test.iso",

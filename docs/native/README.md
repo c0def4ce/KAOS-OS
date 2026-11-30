@@ -1,11 +1,15 @@
 # Native desktop and ISO evidence (Phase 4 PoC)
 
-This record covers the native-only desktop shell and live ISO work completed on
-2026-11-29. It is **partial evidence**: the Qt/KF6 shell, signed packages and a
-bootable live ISO were built, and that ISO was booted under QEMU with TCG to a
-live login and an offscreen shell smoke test. No native install, persistent ext4
-root, rollback, uninstall or visible desktop session with a session manager was
-exercised. The release gate remains `blocked` with `release_ready: false`.
+This record covers the native-only desktop shell, live ISO and install-flow work
+completed on 2026-11-29. It is **partial evidence**: the Qt/KF6 shell, signed
+packages and a bootable live ISO were built and booted under QEMU TCG to a live
+login with an offscreen shell smoke test. The same signed root was then
+provisioned into a persistent ext4 disk, booted through OVMF/EFI, rolled back
+from an observable bad state, and uninstalled. A separate desktop-test root also
+mapped a visible KAOS Qt window on an in-guest Xvfb display and produced a
+nonblank framebuffer capture. No real session manager, physical display or
+physical Secure Boot validation was exercised. The release gate remains
+`blocked` with `release_ready: false`.
 
 ## What changed
 
@@ -24,8 +28,8 @@ exercised. The release gate remains `blocked` with `release_ready: false`.
   with `KAOS_ISO_BOOT_IMAGE`, `KAOS_ISO_BOOT_CATALOG` and `KAOS_ISO_EFI_IMAGE`.
 - `tools/build/prepare-live-root.sh` extracts the pinned WSL image, installs the
   five signed 0.1.2 KAOS packages from the local signed apt repository, adds a
-  generic kernel, `live-boot`, X11 and a `kaos` user with virtual-terminal and
-  serial autologin.
+  generic kernel, `live-boot`, X11, disk/filesystem and EFI bootloader tools, and
+  a `kaos` user with virtual-terminal and serial autologin.
 - `tools/build/build-live-iso.sh` assembles the ISO tree: isolinux BIOS boot, a
   FAT EFI image containing signed shim and signed GRUB, kernel/initrd and an
   xz-compressed squashfs of the prepared rootfs.
@@ -33,6 +37,17 @@ exercised. The release gate remains `blocked` with `release_ready: false`.
   kernel, live autologin, boot report and shell smoke test in the serial log.
   The live report service powers the guest off after writing, so the log is
   flushed cleanly.
+- `tools/build/verify-native-install.sh` provisions a GPT disk with a FAT ESP and
+  ext4 root from the prepared signed root through a loop device, installs the
+  signed shim/GRUB EFI chain, and boots the disk under OVMF.
+- `tools/build/verify-native-rollback.sh` injects an observable `/etc/issue`
+  marker, boots the bad state, restores the exact known-good snapshot, boots
+  again, then removes both local disks.
+- `tools/build/prepare-desktop-root.sh` adds Xvfb and X11 utilities to the
+  prepared root, runs the packaged shell with the `xcb` Qt platform, and installs
+  a capture service that writes the mapped KAOS window to the serial console.
+- `tools/build/verify-desktop-iso.sh` boots that desktop-test ISO under QEMU TCG,
+  decodes the XWD payload and asserts a nonblank 640x240 KAOS window.
 
 ## Build evidence
 
@@ -76,7 +91,7 @@ Inside `kaos-build`, with `KAOS_DESKTOP_VERSION=0.1.2`:
 
    ```text
    KAOS_LIVE_BOOT=1
-   UTC=2026-11-29T21:17:44Z
+   UTC=2026-11-29T22:59:11Z
    7.0.0-44-generic
    841 /usr/bin/kaos-session
    ```
@@ -85,10 +100,77 @@ Inside `kaos-build`, with `KAOS_DESKTOP_VERSION=0.1.2`:
    `LIVE_ISO_BOOT_VERIFIED=1`.
 
    This proves the packaged shell process starts inside the booted live image.
-   It is **not** a visible desktop session and does not imply a session manager.
+   That offscreen report alone is **not** a visible desktop session and does not
+   imply a session manager.
 
-Logs are kept outside git at
-`C:\Users\321\AppData\Local\Temp\opencode\native-iso-evidence\`.
+## Visible Qt window evidence
+
+A separate desktop-test root was derived from the same signed root with
+`tools/build/prepare-desktop-root.sh`. It differs from the shipped live-test ISO
+only by Xvfb/X11 utilities and two test services. The resulting local-only ISO
+was booted with `tools/build/verify-desktop-iso.sh`. The serial log recorded:
+
+```text
+Active: active (running) ... kaos-live-shell.service
+Main PID: 842 (kaos-session)
+842 /usr/bin/kaos-session
+QT_QPA_PLATFORM=xcb
+dimensions:    800x600 pixels (203x152 millimeters)
+0x200007 "KAOS": ("kaos-session" "kaos-session")  640x240+0+0  +0+0
+KAOS_WINDOW_ID=0x200007
+XWD_HEADER=105 VERSION=7 DEPTH=24 SIZE=640x240 NCOLORS=256
+XWD_BYTES=617577 PIXEL_SAMPLE=200000 UNIQUE_BYTES=255
+VISIBLE_DESKTOP_CAPTURE_VERIFIED=1
+```
+
+The decoded window capture is 617,577 bytes; a 200,000-byte pixel sample has
+255 distinct byte values, so the window is not a blank framebuffer. This proves
+that the packaged Qt/KF6 shell maps and renders a visible window inside the
+booted guest. Xvfb is a virtual X server in that guest: this is not a physical
+display, a compositor, or a real session manager.
+
+## Install, persistence, rollback and uninstall
+
+`tools/build/verify-native-install.sh` used the same prepared root rather than an
+interactive in-ISO installer: it created an 8 GiB sparse raw disk, wrote a GPT
+with a 512 MiB EFI system partition and an ext4 root through a loop device,
+copied the signed root into ext4, installed the signed Ubuntu shim and GRUB into
+the ESP, and booted from the disk with OVMF. The serial log recorded:
+
+```text
+PARTITIONS_READY=1
+ROOT_FSTYPE=ext4
+BOOTLOADER_INSTALLED=1
+NATIVE_INSTALL_VERIFIED=1
+BOOT_MODE=OVMF-EFI
+Linux version 7.0.0-44-generic
+KAOS_LIVE_BOOT=1
+UTC=2026-11-29T22:45:17Z
+714 /usr/bin/kaos-session
+```
+
+This demonstrates a persistent ext4 root and an EFI boot-from-disk path. It is
+host-side provisioning from the signed prepared root, not an interactive
+installer running inside the live ISO.
+
+`tools/build/verify-native-rollback.sh` then:
+
+1. captured the known-good disk at SHA256
+   `ac2f248241d112a35818fe85c52758b4a2297ba20a6ca922fb3db33fd5116231`;
+2. wrote `KAOS_ROLLBACK_BAD=1` to `/etc/issue` and booted it, observing the
+   marker in the login banner (`BAD_STATE_BOOTED=1`);
+3. restored the exact snapshot, confirmed the restored SHA256 matched, booted
+   again without the marker (`ROLLBACK_BOOTED=1`), and observed the boot report
+   with `542 /usr/bin/kaos-session`;
+4. removed both local disk files (`UNINSTALL_OK=1`), leaving the evidence logs.
+
+The installed disk itself was deleted by the uninstall step; the hash above is
+the exact recorded state. These are QEMU/OVMF results, not physical-firmware or
+production-installer results.
+
+Logs and capture files are kept outside git at
+`C:\Users\321\AppData\Local\Temp\opencode\native-iso-evidence\`, including
+`visible-desktop-boot-final.log` and `kaos-window-final.xwd`.
 
 ## Local artifacts
 
@@ -97,7 +179,8 @@ recorded in `docs/release/local-artifacts.json` and verified by
 `py tools/ci/local_artifacts.py --require-present` on this host.
 
 ```text
-1c23c651f814f6122511b18722ad5fd9a87a61c34a5a4362f171899aa32c1fcd  dist/native-desktop/kaos-26.04.1-live-test.iso
+d704d6e0c27d59a7c894c8653557524f088a362a38d8a8473e29ecc42f87cf88  dist/native-desktop/kaos-26.04.1-live-test.iso
+cd4bdd6b4247e577b4623a7400684fdb83eac3a5469dd4757413f9378f1e9fb1  dist/native-desktop/kaos-26.04.1-desktop-test.iso
 6558e5209cabfc290bf72b7e606bb15f014c9c7f49562dc6d68390c588ac8a53  dist/native-desktop/kaos-26.04.1-data-test.iso
 4dd67e23523afbf92d5987428ec5134471918601471528c4b865c2e0eea6fd5e  dist/native-desktop/debs/kaos-session_0.1.2_amd64.deb
 7b6f9ae1d37c0884f9e8b921fab783ee6302f5dbc9b4d114092fe589bde5f9a6  dist/native-desktop/debs/kaos-settings_0.1.2_all.deb
@@ -112,12 +195,15 @@ cd55b185085cb3fcdfbb71397683db5796a697091c3bd958fab739f69cef16e0  dist/native-de
 
 ## Still open
 
-- No native install, persistent ext4 root, rollback or uninstall was exercised.
-- No visible desktop and no real session manager; `kaos-session` is only
-  smoke-tested offscreen inside the booted live image.
+- Native install here means host-side provisioning from the signed prepared root
+  into an ext4 disk, not an interactive installer inside the live ISO.
+- A visible KAOS Qt window is proven under an in-guest Xvfb display; there is no
+  real session manager, compositor or physical display integration.
+- The shipped live and installed images are still smoke-tested offscreen; the
+  visible-window proof uses a separate local-only test ISO.
 - Secure Boot was not verified on physical firmware. The signed shim/GRUB chain
-  is present in the EFI image but has not been validated against a real trust
-  store.
+  is present in the ISO and installed ESP but has not been validated against a
+  real trust store.
 - Native ROCm/GPU behaviour is not validated outside WSL.
 - The shell menu entries for restart and shutdown are advisory only until a
   session manager is integrated.

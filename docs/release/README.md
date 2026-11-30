@@ -24,8 +24,10 @@ TEST-only; it does not change `release_ready` or close any blocker.
 
 Signed desktop packages, the signed apt repository and a non-bootable data ISO
 are kept outside git at `dist/native-desktop/`. `docs/native/README.md` records
-the exact hashes and limits; no native boot, install, rollback or uninstall was
-exercised and `native-image-flows` remains open.
+the exact hashes and limits. Native ISO boot, ext4 install/EFI boot-from-disk,
+image rollback and uninstall now have real QEMU/OVMF evidence, and a separate
+desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. A real
+session manager and Secure Boot remain open, so `native-image-flows` stays open.
 
 ## Current decision
 
@@ -59,7 +61,7 @@ open.
 
 ## Open blockers
 
-1. Native ISO boot, install, rollback and uninstall must be validated.
+1. Native ISO boot, ext4 install/EFI boot, rollback, uninstall and a visible Qt window under guest Xvfb are validated under QEMU/OVMF; a real session manager and physical Secure Boot validation remain.
 2. The exact Windows 11 25H2 host pin must be validated; this host is 26H2.
 3. VPN/proxy networking variants remain untested. Mirrored mode and its explicit
    elevated firewall rule passed and were cleaned up.
