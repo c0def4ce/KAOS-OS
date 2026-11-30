@@ -146,7 +146,7 @@ def fetch_json(url: str, timeout: float = 3.0) -> dict[str, Any]:
     request = urllib.request.Request(url, headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return {"ok": True, "document": json.loads(response.read())}
+            return {"ok": True, "document": redact_data(json.loads(response.read()))}
     except urllib.error.HTTPError as error:
         return {"ok": False, "error": f"HTTP {error.code}"}
     except (OSError, ValueError) as error:

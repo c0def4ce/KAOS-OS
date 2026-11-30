@@ -104,6 +104,24 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertNotIn("secret", result["error"])
         self.assertIn("<redacted>", result["error"])
 
+    def test_fetch_json_redacts_nested_document(self) -> None:
+        token_text = "github_pat_" + "A" * 48
+        payload = {"devices": [{"path": f"/home/alice/{token_text}"}]}
+        with (
+            patch.object(log_report, "_home_dir", return_value="/home/alice"),
+            patch.object(
+                log_report.urllib.request,
+                "urlopen",
+                return_value=FakeResponse(payload),
+            ),
+        ):
+            result = log_report.fetch_json("http://127.0.0.1:7610/v0/gpu")
+        self.assertTrue(result["ok"])
+        rendered = json.dumps(result)
+        self.assertNotIn("/home/alice", rendered)
+        self.assertNotIn(token_text, rendered)
+        self.assertIn("~/<redacted>", rendered)
+
     def test_safe_command_error_is_redacted(self) -> None:
         with patch.object(
             log_report.subprocess,
