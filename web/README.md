@@ -23,6 +23,15 @@ serves this site. The workflow must keep `source: ./web`; the GitHub sample defa
 README instead of the KAOS site. `py tools/ci/pages_workflow.py` rejects both a
 wrong source and a second deploy workflow.
 
+## Visual assets
+
+`assets/images/kaos_main_icon.png` is the hero image, derived from
+`KAOS_main_icon.png`. `assets/images/kaos_mascot.png` is the ship's mascot,
+derived from `KAOS_Mascot.jpg` (space-pirate axolotl). Both derivatives normalize
+near-black background pixels to the site background `#010101`; the Tailwind
+`kaos.bg`, `body` and scrollbar track use the same value so image edges blend
+into the page without a visible seam.
+
 ## Accuracy notes
 
 The roadmap reflects the stage actually reached and is deliberately explicit

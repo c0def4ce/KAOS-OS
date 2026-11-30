@@ -1,5 +1,5 @@
 :root {
---bg-primary: #05060b;
+--bg-primary: #010101;
 --bg-surface: #0b0e17;
 --accent-cyan: #00e5ff;
 --accent-magenta: #ff2a85;
@@ -93,7 +93,7 @@ height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-background: #05060b;
+background: #010101;
 }
 
 ::-webkit-scrollbar-thumb {

@@ -22,7 +22,7 @@
           },
           colors: {
             kaos: {
-              bg: '#05060b',
+              bg: '#010101',
               surface: '#0b0e17',
               elevated: '#121726',
               border: '#1d253b',
@@ -79,7 +79,7 @@
   </header>
 
   <!-- CINEMATIC HERO SECTION -->
-  <section class="relative bg-tech-grid border-b border-kaos-border pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
+  <section class="relative bg-kaos-bg border-b border-kaos-border pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
     <!-- Animated Cyan & Magenta Energy Flows -->
     <div class="energy-orb energy-orb-cyan"></div>
     <div class="energy-orb energy-orb-magenta"></div>
@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        <!-- Right: Large Cinematic KAOS Emblem Centerpiece -->
+        <!-- Right: Hero icon and ship's mascot -->
         <div class="lg:col-span-5 flex flex-col items-center justify-center">
           <div class="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 flex items-center justify-center">
             <!-- Orbital Energy Rings -->
@@ -136,18 +136,32 @@
             <div class="absolute inset-8 rounded-full border border-dashed border-kaos-magenta/25 animate-reverse-slow"></div>
             <div class="absolute inset-12 rounded-full bg-gradient-to-tr from-kaos-cyan/20 via-purple-600/15 to-kaos-magenta/20 blur-2xl"></div>
 
-            <!-- High-Resolution Emblem -->
+            <!-- Hero image: near-black background normalized to the page's #010101 -->
             <img
-              src="assets/images/kaos1.png"
-              alt="KAOS Emblem"
-              class="relative z-10 w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-emblem drop-shadow-[0_20px_50px_rgba(0,229,255,0.28)]"
+              src="assets/images/kaos_main_icon.png"
+              alt="KAOS hero icon"
+              class="relative z-10 w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-emblem"
             />
           </div>
-          <img
-            src="assets/images/kaos_kinetic_ai_orchestration_system.png"
-            alt="Kinetic AI Orchestration System"
-            class="mt-2 h-8 sm:h-10 object-contain opacity-90"
-          />
+
+          <div class="mt-4 flex flex-col items-center gap-3">
+            <div class="flex items-center gap-3 px-3 py-2 rounded-2xl bg-kaos-bg border border-kaos-border/70">
+              <img
+                src="assets/images/kaos_mascot.png"
+                alt="KAOS mascot, a space-pirate axolotl"
+                class="h-16 w-16 object-contain"
+              />
+              <div class="text-left">
+                <div class="font-mono text-[10px] uppercase tracking-widest text-kaos-magenta">Ship's mascot</div>
+                <div class="text-sm text-slate-300">Space-pirate axolotl</div>
+              </div>
+            </div>
+            <img
+              src="assets/images/kaos_kinetic_ai_orchestration_system.png"
+              alt="Kinetic AI Orchestration System"
+              class="h-7 sm:h-8 object-contain opacity-90"
+            />
+          </div>
         </div>
 
       </div>
