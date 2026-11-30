@@ -143,7 +143,7 @@ def safe_command(args: list[str], timeout: float = 5.0) -> dict[str, Any]:
             check=False,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        result.update(ok=False, error=str(error))
+        result.update(ok=False, error=redact_text(str(error)))
         return result
     output = (completed.stdout or completed.stderr).replace("\x00", "").strip()
     result.update(
@@ -171,7 +171,7 @@ def run_doctor(api_url: str) -> dict[str, Any]:
             check=False,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        return {"ok": False, "error": str(error)}
+        return {"ok": False, "error": redact_text(str(error))}
     if not completed.stdout.strip():
         return {
             "ok": False,

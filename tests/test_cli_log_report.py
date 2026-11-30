@@ -103,6 +103,28 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertNotIn("secret", result["error"])
         self.assertIn("<redacted>", result["error"])
 
+    def test_safe_command_error_is_redacted(self) -> None:
+        with patch.object(
+            log_report.subprocess,
+            "run",
+            side_effect=OSError("probe http://user:secret@private.example/path failed"),
+        ):
+            result = log_report.safe_command(["probe"])
+        self.assertFalse(result["ok"])
+        self.assertNotIn("secret", result["error"])
+        self.assertIn("<redacted>", result["error"])
+
+    def test_run_doctor_error_is_redacted(self) -> None:
+        with patch.object(
+            log_report.subprocess,
+            "run",
+            side_effect=OSError("probe http://user:secret@private.example/path failed"),
+        ):
+            result = log_report.run_doctor("http://127.0.0.1:7610")
+        self.assertFalse(result["ok"])
+        self.assertNotIn("secret", result["error"])
+        self.assertIn("<redacted>", result["error"])
+
     def test_parser_does_not_expose_a_token_option(self) -> None:
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as raised:
