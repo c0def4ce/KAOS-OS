@@ -69,6 +69,8 @@ def inspect_document(
             issues.append(f"{label}: missing or duplicate path {relative!r}")
             continue
         seen.add(relative)
+        if artifact.get("local_only") is not True:
+            issues.append(f"{label}: local_only must be true")
         expected = str(artifact.get("sha256", "")).strip().lower()
         if not SHA256_RE.fullmatch(expected):
             issues.append(f"{label}: sha256 must be 64 lowercase hex characters")

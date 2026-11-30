@@ -220,7 +220,9 @@
     "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
     "kaos/core/log_report.py": "4c79483e7863bddea869b55511be09d8f125d81ef56657aa2135bfdcb51cf869",
     "tests/test_cli_log_report.py": "2fafe2a1fa16b26970c741201b39e8750f5d872ff3038ef311dc347cb20f7885",
-    "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c"
+    "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c",
+    "tools/ci/local_artifacts.py": "5d08a4dcebc654dd1451b3f3fa1087e4755dedb075b967942ab1d58217282bb8",
+    "tests/test_local_artifacts.py": "e93ff92905824bcf48a4c84eeedb339dd2c2449cb263f8206b6d2bda85e9c64b"
   },
   "stability": {
     "local_poc": "stable",
