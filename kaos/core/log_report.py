@@ -41,6 +41,10 @@ EMAIL_RE = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 SENSITIVE_RE = re.compile(
     r"(?i)\b(token|secret|password|passwd|api[_-]?key)=[^\s]+"
 )
+GITHUB_TOKEN_RE = re.compile(
+    r"\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b"
+)
+BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
 USERINFO_RE = re.compile(r"^(https?://)[^/@\s]+@")
 
 
@@ -104,6 +108,8 @@ def redact_text(value: str) -> str:
         text = text.replace(home, "~")
     text = USERINFO_RE.sub(r"\1<redacted>@", text)
     text = SENSITIVE_RE.sub(r"\1=<redacted>", text)
+    text = GITHUB_TOKEN_RE.sub("<redacted>", text)
+    text = BEARER_RE.sub("Bearer <redacted>", text)
     return EMAIL_RE.sub("<email-redacted>", text)
 
 

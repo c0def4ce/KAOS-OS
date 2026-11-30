@@ -27,15 +27,17 @@ python3 -m kaos log -report --upload --repo owner/repo --branch main
 
 The report never contains a raw environment dump, `KAOS_GITHUB_TOKEN`, agent
 audit events, journal files or arbitrary file contents. Home paths, URL user
-info, `token=`/`secret=`/`password=`/`api_key=` values and email addresses are
-redacted before the report is written or uploaded.
+info, `token=`/`secret=`/`password=`/`api_key=` values, bare GitHub token
+patterns, `Bearer` headers and email addresses are redacted before the report
+is written or uploaded.
 
 ## Upload configuration
 
 Uploads use the GitHub Contents API and create a new file at
-`issues/YYYY-MM-DD/<filename>.json` on the selected branch. The default
-repository is resolved from `KAOS_ISSUES_REPO`, `KAOS_GITHUB_REPO`, the
-`origin` git remote (GitHub only), and finally `c0def4ce/KAOS-OS`.
+`issues/YYYY-MM-DD/<filename>.json` on the selected branch. Repository
+selection is `--repo`, then `KAOS_ISSUES_REPO`, `KAOS_GITHUB_REPO`, the
+`origin` git remote (GitHub only), and finally `c0def4ce/KAOS-OS`. Non-GitHub
+remotes are ignored instead of being sent to the upload API.
 
 | Variable | Meaning |
 |---|---|

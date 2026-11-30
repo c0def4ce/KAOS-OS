@@ -73,6 +73,22 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertIn("<redacted>", result)
         self.assertIn("<email-redacted>", result)
 
+    def test_redact_text_hides_bare_github_tokens_and_bearer_headers(self) -> None:
+        fine_grained = "github_pat_" + "A" * 48
+        classic = "ghp_" + "B" * 36
+        result = log_report.redact_text(
+            f"seen {fine_grained} and authorization: Bearer {classic}"
+        )
+        self.assertNotIn(fine_grained, result)
+        self.assertNotIn(classic, result)
+        self.assertIn("Bearer <redacted>", result)
+
+    def test_parser_does_not_expose_a_token_option(self) -> None:
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                log_report.parse_log_args(["report", "--token", "secret"])
+        self.assertEqual(raised.exception.code, 2)
+
     def test_collect_report_includes_redacted_sections(self) -> None:
         config = KAOSConfig(
             adapter="wsl", model_dir="/home/tester/models", telemetry=False
@@ -108,6 +124,33 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertIn("secure_boot", report["session"])
         self.assertNotIn("KAOS_GITHUB_TOKEN", str(report))
 
+    def test_collect_report_records_environment_presence_not_values(self) -> None:
+        config = KAOSConfig(
+            adapter="wsl", model_dir="/home/tester/models", telemetry=False
+        )
+        fake_token = "ghp_" + "C" * 36
+        with (
+            patch.dict(
+                os.environ,
+                {"DISPLAY": "/secret/display", "KAOS_GITHUB_TOKEN": fake_token},
+                clear=False,
+            ),
+            patch.object(log_report, "load_config", return_value=config),
+            patch.object(log_report, "detect_adapter", return_value="wsl"),
+            patch.object(log_report, "read_os_release", return_value="26.04.1"),
+            patch.object(log_report, "kernel_release", return_value="6.6.0"),
+            patch.object(log_report, "fetch_json", return_value={"ok": True}),
+            patch.object(log_report, "run_doctor", return_value={"ok": True}),
+            patch.object(log_report, "command_available", return_value=False),
+        ):
+            report = log_report.collect_report("http://127.0.0.1:7610")
+
+        rendered = json.dumps(report)
+        self.assertTrue(report["session"]["environment_flags"]["DISPLAY"])
+        self.assertNotIn("/secret/display", rendered)
+        self.assertNotIn(fake_token, rendered)
+        self.assertEqual(len(report["session"]["environment_flags"]), 5)
+
     def test_write_report_creates_json_file(self) -> None:
         report = {"schema": "kaos-log-report/1", "generated_at": "2026-11-30T00:00:00+00:00"}
         with tempfile.TemporaryDirectory() as directory:
@@ -135,6 +178,54 @@ class TestLogReportCommand(unittest.TestCase):
             ),
         ):
             self.assertEqual(log_report.resolve_repo(), "c0def4ce/KAOS-OS")
+
+    def test_resolve_repo_precedence(self) -> None:
+        remote = {"ok": True, "output": "git@github.com:remote/repo.git"}
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "KAOS_ISSUES_REPO": "issues/repo",
+                    "KAOS_GITHUB_REPO": "github/repo",
+                },
+                clear=True,
+            ),
+            patch.object(log_report, "command_available", return_value=True),
+            patch.object(log_report, "safe_command", return_value=remote),
+        ):
+            self.assertEqual(log_report.resolve_repo("explicit/repo"), "explicit/repo")
+            self.assertEqual(log_report.resolve_repo(), "issues/repo")
+
+        with (
+            patch.dict(os.environ, {"KAOS_GITHUB_REPO": "github/repo"}, clear=True),
+            patch.object(log_report, "command_available", return_value=True),
+            patch.object(log_report, "safe_command", return_value=remote),
+        ):
+            self.assertEqual(log_report.resolve_repo(), "github/repo")
+
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(log_report, "command_available", return_value=True),
+            patch.object(log_report, "safe_command", return_value=remote),
+        ):
+            self.assertEqual(log_report.resolve_repo(), "remote/repo")
+
+    def test_resolve_repo_ignores_non_github_remote(self) -> None:
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(log_report, "command_available", return_value=True),
+            patch.object(
+                log_report,
+                "safe_command",
+                return_value={
+                    "ok": True,
+                    "output": "git@private.example.com:team/private.git",
+                },
+            ),
+        ):
+            self.assertEqual(log_report.resolve_repo(), log_report.DEFAULT_REPO)
+        with self.assertRaises(log_report.ReportError):
+            log_report.validate_repo("https://private.example.com/team/repo")
 
     def test_upload_report_sends_authenticated_request(self) -> None:
         report = {
