@@ -88,6 +88,13 @@ class TestReleaseGate(unittest.TestCase):
         issues = validate_document(document, ROOT, require_local_artifacts=False)
         self.assertTrue(any("not release evidence" in issue for issue in issues))
 
+    def test_checklist_never_calls_future_notes_authoritative(self) -> None:
+        for check in self.document["required_checks"]:
+            evidence = str(check.get("evidence", ""))
+            with self.subTest(check=check.get("id")):
+                if "KAOS.txt" in evidence:
+                    self.assertNotIn(" is authoritative", evidence)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,7 @@
     {
       "id": "spec-and-adrs",
       "status": "validated",
-      "evidence": "KAOS.txt v0.2 is authoritative and ADR-0001 through ADR-0010 are indexed and enforced by tools/ci/validate.py."
+      "evidence": "Tracked docs, ADRs and machine-checkable manifests are authoritative; untracked KAOS.txt planning notes are provenance only and are not release evidence. ADR-0001 through ADR-0010 are indexed and enforced by tools/ci/validate.py."
     },
     {
       "id": "platform-api-v0",
