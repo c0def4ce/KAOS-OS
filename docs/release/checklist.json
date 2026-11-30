@@ -218,8 +218,8 @@
     "tests/test_first_boot_inventory.py": "6f5a98ef68eebb194ecfa72fef7e5a725bce48a0f2ad1f0d9313172d14fe440c",
     "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
     "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
-    "kaos/core/log_report.py": "ad10666399101195336db3081078f316a5ad2c9aa6804a7a774e523b5e14131d",
-    "tests/test_cli_log_report.py": "a298c50f955032a9449ad05c8b492242175708ab1fdf19f43bde24918aca3669",
+    "kaos/core/log_report.py": "4c79483e7863bddea869b55511be09d8f125d81ef56657aa2135bfdcb51cf869",
+    "tests/test_cli_log_report.py": "2fafe2a1fa16b26970c741201b39e8750f5d872ff3038ef311dc347cb20f7885",
     "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c"
   },
   "stability": {

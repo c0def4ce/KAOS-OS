@@ -83,6 +83,26 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertNotIn(classic, result)
         self.assertIn("Bearer <redacted>", result)
 
+    def test_redact_text_hides_embedded_url_userinfo(self) -> None:
+        result = log_report.redact_text(
+            "probe http://user:secret@private.example/path failed"
+        )
+        self.assertNotIn("user:secret@", result)
+        self.assertIn("http://<redacted>@", result)
+
+    def test_fetch_json_error_is_redacted(self) -> None:
+        with patch.object(
+            log_report.urllib.request,
+            "urlopen",
+            side_effect=OSError("probe http://user:secret@private.example/path failed"),
+        ):
+            result = log_report.fetch_json(
+                "http://user:secret@private.example/v0/gpu"
+            )
+        self.assertFalse(result["ok"])
+        self.assertNotIn("secret", result["error"])
+        self.assertIn("<redacted>", result["error"])
+
     def test_parser_does_not_expose_a_token_option(self) -> None:
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as raised:

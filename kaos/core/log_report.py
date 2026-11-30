@@ -45,7 +45,7 @@ GITHUB_TOKEN_RE = re.compile(
     r"\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b"
 )
 BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
-USERINFO_RE = re.compile(r"^(https?://)[^/@\s]+@")
+USERINFO_RE = re.compile(r"(https?://)[^/@\s]+@")
 
 
 class ReportError(Exception):
@@ -129,7 +129,7 @@ def fetch_json(url: str, timeout: float = 3.0) -> dict[str, Any]:
     except urllib.error.HTTPError as error:
         return {"ok": False, "error": f"HTTP {error.code}"}
     except (OSError, ValueError) as error:
-        return {"ok": False, "error": str(error)}
+        return {"ok": False, "error": redact_text(str(error))}
 
 
 def safe_command(args: list[str], timeout: float = 5.0) -> dict[str, Any]:
@@ -430,8 +430,9 @@ def upload_report(
             detail = json.loads(raw).get("message", "")
         except (json.JSONDecodeError, AttributeError):
             detail = raw.decode(errors="ignore")[:500]
+        detail = redact_text(detail)
         raise ReportError(
             f"GitHub upload failed (HTTP {error.code}): {detail or error.reason}"
         ) from error
     except (OSError, ValueError) as error:
-        raise ReportError(f"GitHub upload failed: {error}") from error
+        raise ReportError(f"GitHub upload failed: {redact_text(str(error))}") from error
