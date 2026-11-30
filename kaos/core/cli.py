@@ -101,8 +101,10 @@ def cmd_log(args: argparse.Namespace) -> int:
         )
         content = result.get("content") or {}
         commit = result.get("commit") or {}
-        print(f"Uploaded: {content.get('html_url') or f'{repo}@{path}'}")
-        print(f"Commit: {commit.get('sha', 'unknown')}")
+        uploaded = str(content.get("html_url") or f"{repo}@{path}")
+        revision = str(commit.get("sha", "unknown"))
+        print(f"Uploaded: {log_report.redact_text(uploaded)}")
+        print(f"Commit: {log_report.redact_text(revision)}")
         return 0
     except log_report.ReportError as error:
         raise CLIError(str(error)) from error

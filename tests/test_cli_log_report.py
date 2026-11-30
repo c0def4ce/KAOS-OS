@@ -387,6 +387,39 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertIn("Uploaded: https://github.test/report.json", output.getvalue())
         self.assertIn("Commit: abc123", output.getvalue())
 
+    def test_cmd_log_redacts_upload_response_output(self) -> None:
+        token_text = "github_pat_" + "A" * 48
+        report = {
+            "schema": "kaos-log-report/1",
+            "generated_at": "2026-11-30T05:40:22+00:00",
+        }
+        args = cli.build_parser().parse_args(["log", "report", "--upload"])
+        output = io.StringIO()
+        with (
+            patch.dict(os.environ, {"KAOS_GITHUB_TOKEN": "ghp_token"}, clear=True),
+            patch.object(log_report, "collect_report", return_value=report),
+            patch.object(log_report, "write_report", return_value=Path("report.json")),
+            patch.object(log_report, "resolve_repo", return_value="owner/repo"),
+            patch.object(
+                log_report,
+                "github_report_path",
+                return_value="issues/2026-11-30/report.json",
+            ),
+            patch.object(
+                log_report,
+                "upload_report",
+                return_value={
+                    "content": {"html_url": f"https://github.test/{token_text}"},
+                    "commit": {"sha": token_text},
+                },
+            ),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(cli.cmd_log(args), 0)
+
+        self.assertNotIn(token_text, output.getvalue())
+        self.assertIn("<redacted>", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

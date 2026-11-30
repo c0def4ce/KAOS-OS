@@ -93,9 +93,18 @@ def parse_log_args(argv: list[str]) -> argparse.Namespace:
     return args
 
 
+def _home_dir() -> str:
+    """Return the normalized home directory, if the environment exposes one."""
+
+    try:
+        return str(Path.home()).replace("\\", "/").rstrip("/")
+    except (OSError, RuntimeError):
+        return ""
+
+
 def redact_path(value: str | Path) -> str:
     text = str(value).replace("\\", "/")
-    home = str(Path.home()).replace("\\", "/").rstrip("/")
+    home = _home_dir()
     if home and text.startswith(home):
         return "~" + text[len(home) :]
     return text
@@ -103,7 +112,7 @@ def redact_path(value: str | Path) -> str:
 
 def redact_text(value: str) -> str:
     text = str(value).replace("\\", "/")
-    home = str(Path.home()).replace("\\", "/").rstrip("/")
+    home = _home_dir()
     if home:
         text = text.replace(home, "~")
     text = USERINFO_RE.sub(r"\1<redacted>@", text)
