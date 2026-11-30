@@ -11,14 +11,15 @@ The authoritative specification has been moved to
 | Path | Purpose |
 |---|---|
 | `.future_features/KAOS.txt` | Specification v0.2 and roadmap. |
-| `docs/adr/` | Architecture decisions 0001–0008. |
+| `docs/adr/` | Architecture decisions 0001–0010. |
 | `docs/api/` | Frozen Platform API v0 contract. |
 | `docs/desktop/` | Qt/KDE licence manifest, package manifest and session contract. |
+| `docs/packaging/` | Versioned common package baseline for WSL and native images. |
 | `docs/ai/` | Signed PoC model manifest, public keyring and licence review. |
 | `docs/validation/` | Machine-checkable validation matrix and evidence notes. |
 | `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
-| `docs/release/` | Release-gate checklist and stability audit. |
+| `docs/release/` | Release-gate checklist, stability audit and stable v1.0.0 capability plan. |
 | `web/` | Static public site with GitHub Pages deployment workflow. |
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
@@ -26,6 +27,7 @@ The authoritative specification has been moved to
 | `tools/ai/` | Pinned llama.cpp CPU/HIP build and ROCm validation scripts. |
 | `tools/desktop/` | Minimal Qt/KF6 KAOS desktop package build. |
 | `tools/doctor/` | Platform/driver preflight (`kaos doctor`). |
+| `docs/log/` | Redacted diagnostic reports and GitHub issues upload. |
 | `tools/connect/` | Cross-OS filesystem lock, mixed-write and NAT validation. |
 | `tools/ci/` | Offline checks for specs, manifests, matrix and sources. |
 | `kaos/` | Platform API, CLI, Connect, AI runtime, agent and desktop modules. |
@@ -125,6 +127,7 @@ py tools/ci/support_policy.py
 py tools/ci/release_gate.py
 py tools/ci/pages_workflow.py
 py tools/ci/verify_externals.py --require-wsl
+py tools/packaging/common_baseline.py --adapter native --json
 ```
 
 Inside `kaos-build`, the cross-OS stress case is reproducible with:
@@ -151,7 +154,9 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   shell were validated. A non-bootable data ISO was staged, then a bootable
   live ISO and a persistent EFI install were exercised under QEMU. Version
   0.1.3 wires the shell's lock/log out/restart/shutdown menu entries to logind
-  D-Bus; no privileged action was invoked in a real session.
+  D-Bus; no privileged action was invoked in a real session. Four local virtual
+  profiles booted to the KAOS login, and the highspec desktop ISO produced a
+  nonblank 640x240 KAOS window capture. Those images and results are local-only.
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
   Signed in-place updates plus package and WSL image rollback/uninstall,
   including Windows Terminal profile cleanup with data retention, passed and
@@ -161,11 +166,37 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   container), and mirrored-mode connectivity with an explicit elevated
   firewall rule in both directions are validated. The mirrored run was restored
   to default NAT and the temporary rule was removed. A machine-checked release
-   gate audits blockers and artifact checksums; logind session actions are
-   wired and CI-checked but unexercised under a real session manager. The public
+   gate audits blockers and artifact checksums; logind lock/unlock commands
+   were issued in the local Plasma pilot, but no console VT transition occurred
+   and the full action matrix remains unexercised. The public
    roadmap now discloses native-image and host/network limits against the
    validated minimum rig, so the gate is unblocked with `release_ready: true`
    and v1.0.0 is announced for public official release at minimal stability.
+   `kaos log report` writes a redacted JSON diagnostic report with explicit
+   GitHub issues upload. The shared signed package baseline is now defined in
+   `docs/packaging/common-baseline.json` and consumed by both WSL and native
+   image builds. The stable developer-toolchain inputs are declared in the same
+   baseline for both adapters, but the expanded build/CI matrix remains unbuilt
+   and unbooted. The Calamares installer inputs are declared native-only in the
+   same baseline, with no installer built or booted. The media codec inputs are
+   also declared native-only, with no audio, Bluetooth or hardware-decode
+   pipeline built or booted. The first-boot inputs are
+   declared in a marker/secret-checked inventory, with no unit implemented or
+   booted. ADR-0009 and ADR-0010 add native-only Plasma groundwork: an
+   upstream binary licence channel and a planned second native session. A local
+   pilot installed and booted unmodified upstream Plasma/KWin/SDDM on Xvfb and
+   captured a nonblank framebuffer; the shipped session remains Qt/KF6, the
+   second session remains planned, and no KAOS Plasma package was built or
+   signed. The stable Plasma plane's inputs are declared native-only with CI
+   coverage, but the pilot is x11 and no Wayland session was booted. The local
+   design notes for
+   Calamares, developer toolchains, first-boot services and media codecs are now
+   encoded in
+   `docs/release/stable-v1-plan.json` as planned v1.0.0 planes; the server hub
+   and direct cloud transfer are recorded as post-1.0 directions. CI now requires
+   a backing inventory for every v1.0.0 plane; post-1.0 directions are
+   intentionally unbacked. The untracked notes remain unbundled and are not
+   release evidence.
 
 ## Important limitations
 

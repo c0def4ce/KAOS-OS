@@ -241,8 +241,24 @@ cd39afabe78ce3b7ec18ab122a9735c09fd0fa5347a30ccc43a7791bd1ebccb8  dist/native-de
 fe92ebc5cecaf61eb20d2ac352645ac4a982a2a00ea653eaa24e4edcc046b4bd  dist/native-desktop/repo/dists/resolute/Release.gpg
 ```
 
+## Planned first-boot service inventory
+
+`docs/native/first-boot-services.json` declares the seven native-only inputs of
+the stable `first-boot-services` plane: five upstream packages, one upstream
+timer unit and one planned KAOS one-shot unit. CI checks exact coverage against
+`docs/release/stable-v1-plan.json`, native-only adapters, `/var/lib/kaos`
+marker gating for one-shot units, and the absence of baked secret fields. That
+is declaration and policy enforcement only: no unit is implemented, no
+marker-gated first login has been booted, and the current live root still uses
+autologin and the recorded `root:kaos` / `kaos:kaos` test credentials.
+
 ## Still open
 
+- The stable Plasma plane declares `plasma-workspace-wayland`, `sddm`,
+  `breeze-gtk-theme` and `kde-config-gtk-style` native-only in the common
+  baseline, but only the x11 pilot was booted; Wayland remains open.
+- The media codec inputs are declared native-only in the common baseline, but
+  no VA-API/VDPAU, PipeWire/Bluetooth or Dolphin thumbnail pipeline was booted.
 - Native install here means host-side provisioning from the signed prepared root
   into an ext4 disk, not an interactive installer inside the live ISO.
 - A visible KAOS Qt window is proven under an in-guest Xvfb display; there is no

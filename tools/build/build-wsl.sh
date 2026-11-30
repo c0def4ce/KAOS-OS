@@ -33,7 +33,7 @@ ASSETS_DIR="$SCRIPT_DIR/assets"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "[1/6] Extracting $ROOTFS"
+echo "[1/7] Extracting $ROOTFS"
 tar -xzf "$ROOTFS" -C "$TMP"
 
 [[ -f "$TMP/etc/os-release" ]] || die "rootfs has no /etc/os-release"
@@ -41,13 +41,13 @@ if ! grep -Eq 'VERSION_ID="?26\.04(\.1)?"?' "$TMP/etc/os-release"; then
     die "base must be Ubuntu 26.04.x (ADR-0006); got: $(grep '^VERSION_ID=' "$TMP/etc/os-release" || true)"
 fi
 
-echo "[2/6] Applying ADR-0002 model licence gate"
+echo "[2/7] Applying ADR-0002 model licence gate"
 if ! python3 "$REPO_ROOT/tools/ci/model_licence_gate.py" "$TMP"; then
     [[ -f "$TMP/etc/kaos/model-licence-review" ]] || \
         die "model weights found without /etc/kaos/model-licence-review (ADR-0002)"
 fi
 
-echo "[3/6] Installing WSL configuration files"
+echo "[3/7] Installing WSL configuration files"
 mkdir -p "$TMP/etc/kaos" "$TMP/usr/lib/wsl"
 install -m 0644 "$CONFIG_DIR/wsl-distribution.conf" "$TMP/etc/wsl-distribution.conf"
 install -m 0644 "$CONFIG_DIR/wsl.conf" "$TMP/etc/wsl.conf"
@@ -58,13 +58,20 @@ base64 -d "$ASSETS_DIR/kaos.ico.b64" > "$TMP/usr/lib/wsl/kaos.ico"
 ICON_SIZE="$(stat -c '%s' "$TMP/usr/lib/wsl/kaos.ico")"
 (( ICON_SIZE <= 10485760 )) || die "icon exceeds 10 MB WSL limit"
 
-echo "[4/6] Removing files WSL forbids in the rootfs"
+echo "[4/7] Recording the shared signed package baseline"
+python3 "$REPO_ROOT/tools/packaging/common_baseline.py" \
+    --adapter wsl \
+    --manifest-copy "$TMP/etc/kaos/common-baseline.json" \
+    --upstream-list "$TMP/etc/kaos/common-baseline-upstream.txt" \
+    --kaos-list "$TMP/etc/kaos/common-baseline-kaos.txt"
+
+echo "[5/7] Removing files WSL forbids in the rootfs"
 rm -f "$TMP/etc/resolv.conf"
 if [[ -f "$TMP/etc/shadow" ]] && grep -Eq '^[^:]+:[^!*]' "$TMP/etc/shadow"; then
     die "password hashes found in /etc/shadow; remove them before packaging"
 fi
 
-echo "[5/6] Creating gzip tar and renaming to .wsl"
+echo "[6/7] Creating gzip tar and renaming to .wsl"
 (
     cd "$TMP"
     find . -mindepth 1 -printf '%P\0' | sort -z |
@@ -72,7 +79,7 @@ echo "[5/6] Creating gzip tar and renaming to .wsl"
 ) | gzip --best > "${OUT}.tmp"
 mv "${OUT}.tmp" "$OUT"
 
-echo "[6/6] Writing distribution manifest"
+echo "[7/7] Writing distribution manifest"
 HASH="$(sha256sum "$OUT" | awk '{print $1}')"
 cat > "$MANIFEST" <<EOF
 {

@@ -14,6 +14,8 @@ context, decision, consequences and validation criteria.
 | [0006](0006-base-release-and-esm.md) | Base release and ESM strategy | Accepted |
 | [0007](0007-desktop-licensing.md) | Desktop toolkit licensing posture | Accepted |
 | [0008](0008-mcp-tool-bindings.md) | MCP tool bindings | Accepted |
+| [0009](0009-upstream-plasma-binaries.md) | Native-only upstream Plasma binary channel (supersedes part of 0007) | Accepted |
+| [0010](0010-native-plasma-session.md) | Native Plasma session scope (supersedes part of 0001) | Accepted |
 
 An ADR is immutable once accepted. If a decision changes, write a new ADR
 that supersedes it rather than editing this one.

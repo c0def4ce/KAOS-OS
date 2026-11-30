@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kaos.desktop.licensing import compatible, validate
+from kaos.desktop.licensing import compatible, is_upstream_binary, validate
 
 
 class TestCompatible(unittest.TestCase):
@@ -27,11 +27,39 @@ class TestCompatible(unittest.TestCase):
             self.assertFalse(compatible(expression), expression)
 
 
+    def test_adr0009_upstream_binary_channel(self):
+        entry = {
+            "name": "KWin",
+            "spdx": "GPL-2.0-or-later",
+            "policy": "ADR-0009",
+            "distribution": "upstream-binary",
+            "adapters": ["native"],
+        }
+        self.assertTrue(is_upstream_binary(entry))
+
+    def test_adr0009_rejects_wsl_and_missing_adapters(self):
+        base = {
+            "name": "KWin",
+            "spdx": "GPL-2.0-or-later",
+            "policy": "ADR-0009",
+            "distribution": "upstream-binary",
+        }
+        self.assertFalse(is_upstream_binary({**base, "adapters": ["wsl"]}))
+        self.assertFalse(is_upstream_binary(base))
+
+
 class TestManifest(unittest.TestCase):
     def test_shipped_manifest_passes(self):
         issues, components = validate()
         self.assertEqual(issues, [])
         self.assertTrue(components)
+
+    def test_shipped_manifest_has_native_upstream_plasma_entries(self):
+        issues, components = validate()
+        self.assertEqual(issues, [])
+        plasma = {item["name"]: item for item in components}
+        for name in ("KDE Plasma", "KWin", "SDDM"):
+            self.assertTrue(is_upstream_binary(plasma[name]), name)
 
     def test_bad_manifest_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -19,6 +19,9 @@ EOF
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
 WSL_IMAGE="${1:-}"
 REPO_DIR="${2:-}"
 ROOT_DIR="${3:-}"
@@ -27,7 +30,7 @@ VERSION="${KAOS_DESKTOP_VERSION:-0.1.3}"
 [[ -n "$WSL_IMAGE" && -f "$WSL_IMAGE" ]] || { usage; die "WSL image is required"; }
 [[ -n "$REPO_DIR" && -d "$REPO_DIR/repo" ]] || { usage; die "signed repo directory is required"; }
 [[ -n "$ROOT_DIR" ]] || { usage; die "root directory is required"; }
-for tool in sudo tar cp install mount umount chroot dpkg-deb; do
+for tool in sudo tar cp install mount umount chroot dpkg-deb python3; do
     command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
 
@@ -42,12 +45,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "[1/6] Extracting $WSL_IMAGE into $ROOT_DIR"
+echo "[1/7] Extracting $WSL_IMAGE into $ROOT_DIR"
 sudo rm -rf "$ROOT_DIR"
 sudo mkdir -p "$ROOT_DIR/dev/pts" "$ROOT_DIR/proc" "$ROOT_DIR/sys"
 sudo tar --numeric-owner -xzf "$WSL_IMAGE" -C "$ROOT_DIR"
 
-echo '[2/6] Installing the signed KAOS repository into the rootfs'
+echo '[2/7] Installing the signed KAOS repository into the rootfs'
 sudo rm -rf "$ROOT_DIR/opt/kaos/repo"
 sudo mkdir -p "$ROOT_DIR/opt/kaos/repo"
 sudo cp -a "$REPO_DIR/repo/." "$ROOT_DIR/opt/kaos/repo/"
@@ -60,7 +63,7 @@ EOF
 sudo rm -f "$ROOT_DIR/etc/apt/sources.list.d/kaos-desktop.sources"
 sudo cp /etc/resolv.conf "$ROOT_DIR/etc/resolv.conf"
 
-echo '[3/6] Entering the rootfs and refreshing apt'
+echo '[3/7] Entering the rootfs and refreshing apt'
 sudo mount --bind /dev "$ROOT_DIR/dev"
 sudo mount --bind /dev/pts "$ROOT_DIR/dev/pts"
 sudo mount -t proc proc "$ROOT_DIR/proc"
@@ -72,19 +75,30 @@ apt-get update -qq
 apt-get -f install -y -qq || true
 '
 
-echo "[4/6] Installing signed KAOS desktop packages ($VERSION)"
+echo '[4/7] Recording the shared signed package baseline'
+sudo python3 "$REPO_ROOT/tools/packaging/common_baseline.py" \
+    --adapter native \
+    --manifest-copy "$ROOT_DIR/etc/kaos/common-baseline.json" \
+    --upstream-list "$ROOT_DIR/etc/kaos/common-baseline-upstream.txt" \
+    --kaos-list "$ROOT_DIR/etc/kaos/common-baseline-kaos.txt"
+
+echo "[5/7] Installing the common baseline and signed KAOS packages ($VERSION)"
 sudo env KAOS_DESKTOP_VERSION="$VERSION" chroot "$ROOT_DIR" /bin/bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt-get install -y -qq --allow-downgrades \
-    kaos-session="$KAOS_DESKTOP_VERSION" \
-    kaos-settings="$KAOS_DESKTOP_VERSION" \
-    kaos-ai-chat="$KAOS_DESKTOP_VERSION" \
-    kaos-terminal="$KAOS_DESKTOP_VERSION" \
-    kaos-files="$KAOS_DESKTOP_VERSION"
+mapfile -t COMMON_UPSTREAM < /etc/kaos/common-baseline-upstream.txt
+if (( ${#COMMON_UPSTREAM[@]} > 0 )); then
+    apt-get install -y -qq --no-install-recommends "${COMMON_UPSTREAM[@]}"
+fi
+mapfile -t KAOS_PACKAGES < /etc/kaos/common-baseline-kaos.txt
+kaos_args=()
+for package in "${KAOS_PACKAGES[@]}"; do
+    kaos_args+=("${package}=$KAOS_DESKTOP_VERSION")
+done
+apt-get install -y -qq --allow-downgrades "${kaos_args[@]}"
 '
 
-echo '[5/6] Installing kernel, live-boot and X11'
+echo '[6/7] Installing kernel, live-boot and X11'
 sudo chroot "$ROOT_DIR" /bin/bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
@@ -93,7 +107,7 @@ apt-get install -y -qq --no-install-recommends \
     xinit xserver-xorg-core xauth sudo dosfstools grub-efi-amd64
 '
 
-echo '[6/6] Configuring the live user and autologin'
+echo '[7/7] Configuring the live user and autologin'
 sudo chroot "$ROOT_DIR" /bin/bash -c '
 set -e
 if ! id kaos >/dev/null 2>&1; then

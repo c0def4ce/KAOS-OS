@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "policy": "ADR-0007",
   "components": [
     {
@@ -37,6 +37,33 @@
       "version": "6.x",
       "spdx": "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
       "usage": "icon theme assets"
+    },
+    {
+      "name": "KDE Plasma",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-or-later",
+      "usage": "unmodified upstream binary packages from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapters": ["native"]
+    },
+    {
+      "name": "KWin",
+      "version": "6.x",
+      "spdx": "GPL-2.0-or-later",
+      "usage": "unmodified upstream compositor binary from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapters": ["native"]
+    },
+    {
+      "name": "SDDM",
+      "version": "6.x",
+      "spdx": "GPL-2.0-or-later",
+      "usage": "unmodified upstream display manager binary from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapters": ["native"]
     }
   ]
 }

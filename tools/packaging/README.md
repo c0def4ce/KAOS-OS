@@ -4,6 +4,11 @@
 apt repository. This is the Phase 1 packaging PoC: it proves the signing and
 verification path, not the full KAOS package set.
 
+The shared inventory is now defined separately in
+`docs/packaging/common-baseline.json`; see `docs/packaging/README.md`.
+`common_baseline.py` validates that manifest and renders the WSL or native
+install plan used by the image-build scripts.
+
 ## Requirements
 
 On an Ubuntu build host:
@@ -36,6 +41,16 @@ Inputs and outputs:
 | `apt-repo/dists/<suite>/InRelease` | Clearsigned metadata used by apt. |
 | `apt-repo/kaos-archive-keyring.gpg` | Binary public keyring for apt clients. |
 | `apt-repo/kaos-archive-keyring.asc` | ASCII-armored public key for humans/other tools. |
+
+`common_baseline.py` does not build or sign packages. It reads the versioned
+manifest and writes package lists for one adapter, so WSL and native images
+cannot silently drift:
+
+```bash
+py common_baseline.py --adapter native --json
+py common_baseline.py --adapter wsl --upstream-list /tmp/upstream.txt \
+  --kaos-list /tmp/kaos.txt
+```
 
 Defaults: suite `resolute`, component `main`, architecture `amd64`. Override
 with `KAOS_REPO_SUITE`, `KAOS_REPO_COMPONENT`, `KAOS_REPO_ARCH`,

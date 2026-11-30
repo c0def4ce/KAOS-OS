@@ -1,0 +1,561 @@
+{
+  "version": "1.0.0",
+  "policy": "ADR-0003",
+  "status": "planned",
+  "release_ready": false,
+  "base": {
+    "distribution": "ubuntu",
+    "version": "26.04.1",
+    "suite": "resolute",
+    "architectures": ["amd64"]
+  },
+  "adapters": ["wsl", "native"],
+  "sources": [
+    {
+      "id": "ubuntu-universe",
+      "kind": "upstream",
+      "uri": "http://archive.ubuntu.com/ubuntu/",
+      "suite": "resolute",
+      "components": ["main", "universe"],
+      "signed_by": "/etc/apt/keyrings/ubuntu-archive-keyring.gpg"
+    },
+    {
+      "id": "kaos",
+      "kind": "kaos",
+      "uri": "file:/opt/kaos/repo",
+      "suite": "resolute",
+      "components": ["main"],
+      "signed_by": "/etc/apt/keyrings/kaos-desktop.gpg"
+    }
+  ],
+  "packages": [
+    {
+      "name": "bash",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Default shell and script runtime."
+    },
+    {
+      "name": "ca-certificates",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Shared TLS trust store for apt, curl and KAOS networking."
+    },
+    {
+      "name": "curl",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "HTTPS client for KAOS Connect and update checks."
+    },
+    {
+      "name": "git",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Source control for the developer profile."
+    },
+    {
+      "name": "htop",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Interactive process and memory inspection."
+    },
+    {
+      "name": "jq",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "JSON inspection for diagnostics and API workflows."
+    },
+    {
+      "name": "python3",
+      "source": "ubuntu-universe",
+      "spdx": "PSF-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Runtime for KAOS CLI helpers and local tooling."
+    },
+    {
+      "name": "ripgrep",
+      "source": "ubuntu-universe",
+      "spdx": "MIT OR Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Fast local source and log search."
+    },
+    {
+      "name": "rsync",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Incremental local and WSL filesystem synchronisation."
+    },
+    {
+      "name": "tmux",
+      "source": "ubuntu-universe",
+      "spdx": "ISC",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Persistent terminal sessions without a full session manager."
+    },
+    {
+      "name": "unzip",
+      "source": "ubuntu-universe",
+      "spdx": "Info-ZIP",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Archive extraction for developer workflows."
+    },
+    {
+      "name": "vim",
+      "source": "ubuntu-universe",
+      "spdx": "Vim",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Terminal editor for recovery and remote work."
+    },
+    {
+      "name": "zstd",
+      "source": "ubuntu-universe",
+      "spdx": "BSD-3-Clause",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Compression used by image and artifact workflows."
+    },
+    {
+      "name": "build-essential",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Compiler and build dependency set for the developer toolchain plane."
+    },
+    {
+      "name": "cmake",
+      "source": "ubuntu-universe",
+      "spdx": "BSD-3-Clause",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Cross-platform build generator for the developer toolchain plane."
+    },
+    {
+      "name": "ninja-build",
+      "source": "ubuntu-universe",
+      "spdx": "Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Fast build backend for CMake projects on both adapters."
+    },
+    {
+      "name": "meson",
+      "source": "ubuntu-universe",
+      "spdx": "Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Build system for the declared developer toolchain plane."
+    },
+    {
+      "name": "clang",
+      "source": "ubuntu-universe",
+      "spdx": "Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "LLVM C/C++ compiler for the developer toolchain plane."
+    },
+    {
+      "name": "llvm",
+      "source": "ubuntu-universe",
+      "spdx": "Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "LLVM toolchain libraries and utilities for developer workflows."
+    },
+    {
+      "name": "gdb",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Native debugger for the declared developer toolchain plane."
+    },
+    {
+      "name": "valgrind",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Memory and runtime diagnostics for compiled projects."
+    },
+    {
+      "name": "gh",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "GitHub CLI helper for developer workflows."
+    },
+    {
+      "name": "wget",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "HTTPS download helper for build and source workflows."
+    },
+    {
+      "name": "fd-find",
+      "source": "ubuntu-universe",
+      "spdx": "MIT OR Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Fast filename finder for shell-centric developer work."
+    },
+    {
+      "name": "zsh",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Interactive shell for the expanded developer profile."
+    },
+    {
+      "name": "python3-venv",
+      "source": "ubuntu-universe",
+      "spdx": "PSF-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Virtual environment support for Python developer workflows."
+    },
+    {
+      "name": "python3-pip",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Python package installer for the developer toolchain plane."
+    },
+    {
+      "name": "podman",
+      "source": "ubuntu-universe",
+      "spdx": "Apache-2.0",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Rootless container runtime for the developer profile."
+    },
+    {
+      "name": "distrobox",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "Container-integrated development environments for both adapters."
+    },
+    {
+      "name": "kate",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "KDE-native text editor for the developer toolchain plane."
+    },
+    {
+      "name": "kdevelop",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "declared",
+      "purpose": "KDE-native IDE for the developer toolchain plane."
+    },
+    {
+      "name": "calamares",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Installer wizard for the planned native Calamares plane."
+    },
+    {
+      "name": "kpmcore",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Partition manager core used by the planned Calamares pipeline."
+    },
+    {
+      "name": "grub",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Bootloader package for BIOS and UEFI installer acceptance."
+    },
+    {
+      "name": "efibootmgr",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "UEFI boot entry helper for the planned installer plane."
+    },
+    {
+      "name": "dosfstools",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "FAT filesystem tools for the EFI system partition."
+    },
+    {
+      "name": "squashfs-tools",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Live image filesystem tools for the installer pipeline."
+    },
+    {
+      "name": "polkit",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Privilege mediation for the planned native installer helpers."
+    },
+    {
+      "name": "ffmpeg",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "FFmpeg CLI for the planned native media codec plane."
+    },
+    {
+      "name": "libavcodec-extra",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Extended FFmpeg codec set from the signed Ubuntu archive."
+    },
+    {
+      "name": "gstreamer1.0-libav",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "GStreamer FFmpeg decoder plugin for native media applications."
+    },
+    {
+      "name": "gstreamer1.0-plugins-base",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Core GStreamer plugins for the planned native codec pipeline."
+    },
+    {
+      "name": "gstreamer1.0-plugins-good",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "GStreamer good plugins from the signed Ubuntu archive."
+    },
+    {
+      "name": "gstreamer1.0-plugins-bad",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "GStreamer bad plugins for extended native media formats."
+    },
+    {
+      "name": "gstreamer1.0-plugins-ugly",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "GStreamer plugins covering the remaining declared media formats."
+    },
+    {
+      "name": "pipewire",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "PipeWire audio server for the planned native desktop profile."
+    },
+    {
+      "name": "pipewire-alsa",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "ALSA compatibility layer for PipeWire on native images."
+    },
+    {
+      "name": "pipewire-pulse",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "PulseAudio compatibility layer for PipeWire on native images."
+    },
+    {
+      "name": "pipewire-jack",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "JACK compatibility layer for PipeWire on native images."
+    },
+    {
+      "name": "wireplumber",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "PipeWire session manager for the planned native audio stack."
+    },
+    {
+      "name": "bluez",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Bluetooth stack needed for the planned Plasma pairing check."
+    },
+    {
+      "name": "mesa-va-drivers",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Mesa VA-API drivers for AMD hardware decode groundwork."
+    },
+    {
+      "name": "mesa-vdpau-drivers",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Mesa VDPAU drivers for the declared hardware decode plane."
+    },
+    {
+      "name": "libva-utils",
+      "source": "ubuntu-universe",
+      "spdx": "MIT",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "vainfo diagnostic for the planned VAAPI acceptance check."
+    },
+    {
+      "name": "plasma-desktop",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "policy": "ADR-0009",
+      "component": "KDE Plasma",
+      "purpose": "Unmodified upstream Plasma shell binaries for the planned native GUI session."
+    },
+    {
+      "name": "kwin-x11",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "policy": "ADR-0009",
+      "component": "KWin",
+      "purpose": "Unmodified upstream X11 compositor for the native Plasma pilot."
+    },
+    {
+      "name": "sddm",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "policy": "ADR-0009",
+      "component": "SDDM",
+      "purpose": "Unmodified upstream display manager for the native Plasma pilot."
+    },
+    {
+      "name": "plasma-workspace-wayland",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "policy": "ADR-0009",
+      "component": "KDE Plasma",
+      "purpose": "Upstream Plasma Wayland session binaries for the planned stable plane."
+    },
+    {
+      "name": "breeze-gtk-theme",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Breeze GTK theme for the planned native KDE/GTK integration defaults."
+    },
+    {
+      "name": "kde-config-gtk-style",
+      "source": "ubuntu-universe",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "KDE GTK style configuration helper for the planned native desktop."
+    },
+    {
+      "name": "kaos-settings",
+      "source": "kaos",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "purpose": "KAOS settings application from the signed repository."
+    },
+    {
+      "name": "kaos-ai-chat",
+      "source": "kaos",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "purpose": "KAOS local AI chat client."
+    },
+    {
+      "name": "kaos-terminal",
+      "source": "kaos",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "purpose": "KAOS terminal helper with Windows Terminal integration notes."
+    },
+    {
+      "name": "kaos-files",
+      "source": "kaos",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "purpose": "KAOS file helper with shared-directory markers."
+    },
+    {
+      "name": "kaos-session",
+      "source": "kaos",
+      "spdx": "LGPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "planned",
+      "purpose": "Full Qt/KF6 shell for the native adapter only (ADR-0001)."
+    }
+  ]
+}

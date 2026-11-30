@@ -1,4 +1,9 @@
-"""SPDX release gate for the native desktop shell (ADR-0007)."""
+"""SPDX release gate for the native desktop shell and Plasma groundwork.
+
+ADR-0007 still governs first-party KAOS shell source. ADR-0009 adds a separate
+channel for unmodified upstream Plasma/KWin/SDDM binaries installed from the
+signed Ubuntu archive in native images only.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +16,7 @@ from typing import Any
 DEFAULT_LICENSES = (
     Path(__file__).resolve().parents[2] / "docs" / "desktop" / "licenses.json"
 )
+UPSTREAM_BINARY_POLICY = "ADR-0009"
 
 
 def expression_parts(expression: str) -> list[str]:
@@ -40,6 +46,22 @@ def compatible(expression: str) -> bool:
     )
 
 
+def is_upstream_binary(component: dict[str, Any]) -> bool:
+    """True for the native-only upstream binary channel created by ADR-0009."""
+    if str(component.get("policy", "")) != UPSTREAM_BINARY_POLICY:
+        return False
+    if str(component.get("distribution", "")) != "upstream-binary":
+        return False
+    adapters = set(component.get("adapters", []))
+    return adapters == {"native"} and bool(expression_parts(str(component.get("spdx", ""))))
+
+
+def allowed(component: dict[str, Any]) -> bool:
+    if is_upstream_binary(component):
+        return True
+    return compatible(str(component.get("spdx", "")))
+
+
 def validate(path: Path | str | None = None) -> tuple[list[str], list[dict[str, Any]]]:
     """Return (issues, components). Any issue blocks the release."""
     manifest = Path(path or os.environ.get("KAOS_LICENSE_MANIFEST", DEFAULT_LICENSES))
@@ -57,8 +79,10 @@ def validate(path: Path | str | None = None) -> tuple[list[str], list[dict[str, 
         seen.add(name)
         if not expression:
             issues.append(f"{name}: missing SPDX identifier")
-        elif not compatible(expression):
-            issues.append(f"{name}: SPDX expression not allowed by ADR-0007: {expression}")
+        elif not allowed(component):
+            issues.append(
+                f"{name}: SPDX expression not allowed by ADR-0007 or ADR-0009: {expression}"
+            )
     if not components:
         issues.append("licence manifest has no components")
     return issues, components

@@ -2,7 +2,8 @@
 
 WSLg integrates individual Linux applications into the Windows desktop; it
 does not provide a full desktop session (ADR-0001). The native adapter runs
-the same applications plus the KAOS Qt shell session.
+the same applications plus native full sessions: the validated Qt/KF6 shell
+and the planned upstream Plasma session (ADR-0010).
 """
 
 from __future__ import annotations
@@ -80,8 +81,8 @@ def launch_plan(app: DesktopApp, adapter: str) -> tuple[list[str], str]:
 
         issues, _ = validate_licences()
         if issues:
-            raise SessionError(f"ADR-0007 licence gate failed: {issues[0]}")
-        notes = "native KAOS session; ADR-0007 SPDX gate passed"
+            raise SessionError(f"desktop licence gate failed: {issues[0]}")
+        notes = "native KAOS session; ADR-0007/ADR-0009 licence gate passed"
     else:
         notes = "native KAOS session; Qt/KDE libraries must pass ADR-0007"
     return list(app.command), f"{notes}. {app.notes}".strip()

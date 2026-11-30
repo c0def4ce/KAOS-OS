@@ -20,7 +20,7 @@ class TestAppCatalog(unittest.TestCase):
 
     def test_apps(self):
         self.assertIsNotNone(self.catalog.get("kaos-ai-chat"))
-        self.assertEqual(len(self.catalog.list()), 5)
+        self.assertEqual(len(self.catalog.list()), 6)
 
     def test_wslg_app_plan(self):
         app = self.catalog.get("kaos-settings")
@@ -39,7 +39,17 @@ class TestAppCatalog(unittest.TestCase):
         self.assertTrue(app.full_session)
         command, notes = launch_plan(app, "native")
         self.assertEqual(command, ["kaos-session"])
-        self.assertIn("ADR-0007", notes)
+        self.assertIn("ADR-0007/ADR-0009", notes)
+
+    def test_plasma_session_is_native_only_and_planned(self):
+        app = self.catalog.get("kaos-plasma-session")
+        self.assertIsNotNone(app)
+        self.assertTrue(app.full_session)
+        with self.assertRaises(SessionError):
+            launch_plan(app, "wsl")
+        command, notes = launch_plan(app, "native")
+        self.assertEqual(command, ["startplasma-x11"])
+        self.assertIn("ADR-0007/ADR-0009", notes)
 
     def test_unknown_adapter(self):
         app = self.catalog.get("kaos-settings")

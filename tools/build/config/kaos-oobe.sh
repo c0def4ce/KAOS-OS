@@ -50,6 +50,20 @@ else
 fi
 
 echo
+if [[ -r /etc/kaos/common-baseline-upstream.txt ]]; then
+    mapfile -t KAOS_COMMON_PACKAGES < /etc/kaos/common-baseline-upstream.txt
+    if (( ${#KAOS_COMMON_PACKAGES[@]} > 0 )); then
+        echo 'Installing the KAOS common open-source package baseline.'
+        echo 'This uses the signed Ubuntu repositories configured in this image.'
+        if ! apt-get update -qq ||
+           ! apt-get install -y -qq --no-install-recommends "${KAOS_COMMON_PACKAGES[@]}"; then
+            echo 'Warning: the common package baseline could not be installed.'
+            echo 'Run: sudo apt-get update && sudo apt-get install -y kaos-common-baseline'
+        fi
+        echo
+    fi
+fi
+
 echo 'Local AI models are installed on demand.'
 echo 'No model weights are bundled unless a licence review has passed.'
 echo 'Install one later with: kaos ai install --list'

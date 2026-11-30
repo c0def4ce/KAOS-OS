@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "apps": [
     {
       "id": "kaos-settings",
@@ -36,6 +36,14 @@
       "wslg_supported": false,
       "full_session": true,
       "notes": "Full Qt/KDE session; native target only (ADR-0001)"
+    },
+    {
+      "id": "kaos-plasma-session",
+      "name": "KAOS Plasma Session (planned)",
+      "command": ["startplasma-x11"],
+      "wslg_supported": false,
+      "full_session": true,
+      "notes": "Upstream Plasma session; native target only (ADR-0009/ADR-0010)"
     }
   ]
 }

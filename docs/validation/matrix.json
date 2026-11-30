@@ -182,6 +182,41 @@
       "evidence": "`tools/build/prepare-desktop-root.sh` added Xvfb to the signed live root and `tools/build/verify-desktop-iso.sh` booted the local-only desktop-test ISO under QEMU TCG: kaos-live-shell.service stayed active with kaos-session as Main PID, QT_QPA_PLATFORM=xcb, an 800x600 X display, mapped KAOS window 0x200007 at 640x240, and an XWD payload of 617577 bytes with 255 unique bytes in a 200000-byte pixel sample (VISIBLE_DESKTOP_CAPTURE_VERIFIED=1). This is a visible Qt window on a guest virtual X server, not a session manager or physical display."
     },
     {
+      "id": "desktop-native-plasma-pilot",
+      "dimension": "Desktop",
+      "case": "Native Plasma session pilot",
+      "status": "validated",
+      "evidence": "Local-only native Plasma pilot under dist/vm-test/verify/plasma-pilot/: the prepared signed 0.1.3 live root installed unmodified upstream plasma-desktop 4:6.6.7-0ubuntu0.1, kwin-x11 4:6.6.4-0ubuntu1 and sddm 0.21.0+git20250502.4fe234b-2ubuntu3; the ISO booted under SeaBIOS QEMU TCG with SDDM x11 autologin on Xvfb :0 at 800x600x24, kwin_x11 and plasmashell running, and a logind session registered as Type=x11/State=online. A nonblank 800x600 XWD root capture of 1923179 bytes with 200 unique bytes in a 400000-byte sample passed (NATIVE_PLASMA_PILOT_VERIFIED=1; ISO SHA-256 c9565fe6132130919bdd92f797f6bd540a539aa1dba0c1fce13ebd8ecdb6742d). Active=no and LockedHint=no are retained verbatim: Xvfb has no console VT, so lock/unlock commands were issued but no hint transition was exercised. Evidence stays local-only and kaos-plasma-session remains planned/failure-closed. The stable plane's plasma-workspace-wayland, sddm, breeze-gtk-theme and kde-config-gtk-style inputs are declared native-only in the common baseline with CI coverage; no Wayland session was booted."
+    },
+    {
+      "id": "stable-installer-calamares",
+      "dimension": "Targets",
+      "case": "Calamares installer wizard (planned)",
+      "status": "planned",
+      "evidence": "docs/release/stable-v1-plan.json records the YAML-driven Calamares pipeline, KAOS branding from the signed repository and BIOS/UEFI install acceptance criteria. docs/packaging/common-baseline.json now declares all seven upstream inputs as native-only and CI rejects coverage drift. No settings.conf, branding module, installer package or BIOS/UEFI Calamares install has been built or booted."
+    },
+    {
+      "id": "stable-developer-toolchains",
+      "dimension": "Targets",
+      "case": "Expanded core developer toolchains (planned)",
+      "status": "planned",
+      "evidence": "docs/release/stable-v1-plan.json records compilers, build systems, version control helpers, containers and KDE-native developer tools as a common WSL/native plane. docs/packaging/common-baseline.json now declares all 18 inputs from the signed Ubuntu archive for both adapters, and CI rejects coverage drift. Only the earlier ten-tool Developer profile and rootless Podman subset have been validated; a CMake/Ninja build on both adapters, distrobox and KDE /etc/xdg defaults remain open."
+    },
+    {
+      "id": "stable-first-boot-services",
+      "dimension": "Targets",
+      "case": "System-level first-boot services (planned)",
+      "status": "planned",
+      "evidence": "docs/release/stable-v1-plan.json records marker-gated systemd first-boot units, update hygiene, firewall, zram/fstrim and live-artifact cleanup acceptance criteria. docs/native/first-boot-services.json now declares all seven native-only inputs; CI checks exact stable-plan coverage, marker gating for one-shot units and absence of baked secret fields. No unit is implemented or booted, and the live root still carries autologin and test credentials."
+    },
+    {
+      "id": "stable-media-codecs",
+      "dimension": "Desktop",
+      "case": "Core audio/video and GStreamer codecs (planned)",
+      "status": "planned",
+      "evidence": "docs/release/stable-v1-plan.json records FFmpeg, GStreamer, PipeWire and VA-API/VDPAU acceptance criteria. docs/packaging/common-baseline.json now declares all 16 native-only inputs from the signed Ubuntu archive, and CI rejects missing or adapter-drifted coverage. No codec, audio, Bluetooth or hardware-decode pipeline has been built or booted."
+    },
+    {
       "id": "desktop-signed-packages",
       "dimension": "Desktop",
       "case": "Signed desktop package build and install",

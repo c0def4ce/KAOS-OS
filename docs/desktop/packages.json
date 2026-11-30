@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "policy": "ADR-0007",
   "components_ref": "licenses.json",
   "release_ready": false,
@@ -59,7 +59,18 @@
         "KWindowSystem",
         "Breeze Icons"
       ],
-      "notes": "Full Qt/KDE shell; GPL-only Plasma/KWin source is excluded."
+      "notes": "Full Qt/KDE shell; GPL-only Plasma/KWin source is excluded from first-party shell code."
+    },
+    {
+      "name": "kaos-plasma-session",
+      "app_id": "kaos-plasma-session",
+      "component": "KDE Plasma",
+      "spdx": "LGPL-2.1-or-later",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": "ubuntu/archive",
+      "requires": ["KWin", "SDDM"],
+      "notes": "Planned native-only session assembled from unmodified signed upstream Plasma binaries (ADR-0009/ADR-0010)."
     }
   ]
 }

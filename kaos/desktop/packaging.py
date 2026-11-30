@@ -14,7 +14,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .licensing import compatible, validate as validate_licences
+from .licensing import (
+    compatible,
+    is_upstream_binary,
+    validate as validate_licences,
+)
 
 DEFAULT_PACKAGES = (
     Path(__file__).resolve().parents[2] / "docs" / "desktop" / "packages.json"
@@ -150,7 +154,12 @@ def validate(
     component_path = Path(licenses_path or manifest.path.parent / manifest.components_ref)
     licence_issues, components = validate_licences(component_path)
     issues.extend(f"licence manifest: {issue}" for issue in licence_issues)
-    component_names = {str(item.get("name", "")) for item in components}
+    component_map = {
+        str(item.get("name", "")): item
+        for item in components
+        if isinstance(item, dict)
+    }
+    component_names = set(component_map)
 
     try:
         from .session import AppCatalog
@@ -185,11 +194,21 @@ def validate(
                 issues.append(
                     f"{package.name}: full desktop session requires the native adapter"
                 )
+        component = component_map.get(package.component, {})
         if package.component not in component_names:
             issues.append(
                 f"{package.name}: component {package.component!r} missing from licence manifest"
             )
-        if not compatible(package.spdx):
+        if is_upstream_binary(component):
+            if "wsl" in package.adapters:
+                issues.append(
+                    f"{package.name}: upstream Plasma binaries are native-only (ADR-0001/ADR-0009)"
+                )
+            if str(component.get("spdx", "")) != package.spdx:
+                issues.append(
+                    f"{package.name}: SPDX differs from upstream binary component entry"
+                )
+        elif not compatible(package.spdx):
             issues.append(
                 f"{package.name}: SPDX expression not allowed by ADR-0007: {package.spdx}"
             )

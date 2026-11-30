@@ -142,6 +142,80 @@ def check_desktop_manifest(root: Path = ROOT) -> Check:
     return result
 
 
+def check_common_baseline(root: Path = ROOT) -> Check:
+    result = Check("common-baseline")
+    sys.path.insert(0, str(root))
+    try:
+        from kaos.packaging.baseline import (
+            validate as validate_baseline,
+            validate_stable_plan_coverage,
+        )
+    except ImportError as error:
+        result.error(f"cannot import common baseline gate: {error}")
+        return result
+    desktop = root / "docs" / "desktop"
+    baseline_path = root / "docs" / "packaging" / "common-baseline.json"
+    issues, _ = validate_baseline(
+        baseline_path,
+        desktop / "packages.json",
+        desktop / "licenses.json",
+    )
+    result.errors.extend(issues)
+    result.errors.extend(
+        validate_stable_plan_coverage(
+            baseline_path, root / "docs" / "release" / "stable-v1-plan.json"
+        )
+    )
+    return result
+
+
+def check_stable_plan(root: Path = ROOT) -> Check:
+    result = Check("stable-plan")
+    sys.path.insert(0, str(root))
+    try:
+        from kaos.packaging.stable_plan import validate as validate_stable_plan
+    except ImportError as error:
+        result.error(f"cannot import stable plan gate: {error}")
+        return result
+    issues, _ = validate_stable_plan(root / "docs" / "release" / "stable-v1-plan.json")
+    result.errors.extend(issues)
+    return result
+
+
+def check_first_boot_inventory(root: Path = ROOT) -> Check:
+    result = Check("first-boot-inventory")
+    sys.path.insert(0, str(root))
+    try:
+        from kaos.packaging.first_boot import validate as validate_first_boot
+    except ImportError as error:
+        result.error(f"cannot import first-boot inventory gate: {error}")
+        return result
+    issues, _ = validate_first_boot(
+        root / "docs" / "native" / "first-boot-services.json",
+        root / "docs" / "release" / "stable-v1-plan.json",
+    )
+    result.errors.extend(issues)
+    return result
+
+
+def check_plane_coverage(root: Path = ROOT) -> Check:
+    result = Check("plane-coverage")
+    sys.path.insert(0, str(root))
+    try:
+        from kaos.packaging.plane_coverage import validate as validate_plane_coverage
+    except ImportError as error:
+        result.error(f"cannot import plane coverage gate: {error}")
+        return result
+    result.errors.extend(
+        validate_plane_coverage(
+            root / "docs" / "release" / "stable-v1-plan.json",
+            root / "docs" / "packaging" / "common-baseline.json",
+            root / "docs" / "native" / "first-boot-services.json",
+        )
+    )
+    return result
+
+
 def check_validation_matrix(root: Path = ROOT) -> Check:
     result = Check("validation-matrix")
     from tools.ci.validation_matrix import validate_file as validate_matrix
@@ -401,6 +475,10 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_adr_index(root),
         check_licences(root),
         check_desktop_manifest(root),
+        check_common_baseline(root),
+        check_stable_plan(root),
+        check_first_boot_inventory(root),
+        check_plane_coverage(root),
         check_validation_matrix(root),
         check_support_policy(root),
         check_release_gate(root),

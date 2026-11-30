@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "policy": "ADR-0003",
+  "status": "planned",
+  "release_ready": false,
+  "note": "Provenance from local .future_features planning notes. Those notes are not bundled and are not release evidence. Every plane below is an intention, not a validated capability.",
+  "planes": [
+    {
+      "id": "installer-calamares",
+      "title": "Calamares installer wizard",
+      "horizon": "v1.0.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/design_structure.txt",
+      "inputs": ["calamares", "kpmcore", "grub", "efibootmgr", "dosfstools", "squashfs-tools", "polkit"],
+      "acceptance": [
+        "settings.conf defines a Debian/Ubuntu show/exec pipeline with initramfs modules",
+        "KAOS branding, module configs and helpers ship from the signed repository",
+        "BIOS and UEFI installs boot in a VM with no live autologin left behind"
+      ]
+    },
+    {
+      "id": "plasma-desktop",
+      "title": "KDE Plasma native session",
+      "horizon": "v1.0.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/KDE_Plasma_Integration_Schematics.txt",
+      "inputs": ["plasma-workspace-wayland", "sddm", "breeze-gtk-theme", "kde-config-gtk-style"],
+      "acceptance": [
+        "SDDM boots a Wayland Plasma session and loginctl reports Type=wayland",
+        "KAOS /etc/xdg defaults apply to a fresh user without stale paths",
+        "Plasma, KWin and SDDM binaries come from the signed Ubuntu archive under ADR-0009"
+      ]
+    },
+    {
+      "id": "developer-toolchains",
+      "title": "Core compilers and build toolchains",
+      "horizon": "v1.0.0",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": ".future_features/Core Compilers & Build Toolchains.txt",
+      "inputs": ["build-essential", "cmake", "ninja-build", "meson", "clang", "llvm", "gdb", "valgrind", "gh", "wget", "fd-find", "zsh", "python3-venv", "python3-pip", "podman", "distrobox", "kate", "kdevelop"],
+      "acceptance": [
+        "A C/C++ project builds with CMake and Ninja on both adapters",
+        "Rootless Podman and distrobox are usable without host firewall changes",
+        "KDE-native developer tools respect KAOS /etc/xdg defaults on native"
+      ]
+    },
+    {
+      "id": "first-boot-services",
+      "title": "System-level first-boot services",
+      "horizon": "v1.0.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/System-Level First-Boot Services.txt",
+      "inputs": ["systemd-firstboot", "kaos-firstboot.service", "fstrim.timer", "zram-generator", "ufw", "flatpak", "plasma-discover-backend-flatpak"],
+      "acceptance": [
+        "One-shot units are marker-gated and never carry baked secrets",
+        "A fresh install reaches first login with identity, firewall and update hygiene configured",
+        "No live ISO autologin or passwordless sudo remains after install"
+      ]
+    },
+    {
+      "id": "media-codecs",
+      "title": "Audio, video and GStreamer codecs",
+      "horizon": "v1.0.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/Core Audio, Video & GStreamer Codecs.txt",
+      "inputs": ["ffmpeg", "libavcodec-extra", "gstreamer1.0-libav", "gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly", "pipewire", "pipewire-alsa", "pipewire-pulse", "pipewire-jack", "wireplumber", "bluez", "mesa-va-drivers", "mesa-vdpau-drivers", "libva-utils"],
+      "acceptance": [
+        "vainfo reports a VAAPI profile on AMD hardware",
+        "pactl info shows PipeWire and a Bluetooth device pairs from Plasma",
+        "Dolphin renders video and image thumbnails without codec errors"
+      ]
+    },
+    {
+      "id": "server-hub",
+      "title": "KAOS OS Server hub",
+      "horizon": "post-1.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/KAOS OS Server.txt",
+      "inputs": ["dashboard", "ftp", "sql", "http", "file-manager"],
+      "acceptance": [
+        "One dashboard enables and reports common services",
+        "Windows 11 guest/host access uses the validated one-owner filesystem model"
+      ]
+    },
+    {
+      "id": "cloud-direct-transfer",
+      "title": "KAOS OS Cloud direct device transfer",
+      "horizon": "post-1.0",
+      "adapters": ["wsl", "native"],
+      "status": "planned",
+      "source": ".future_features/KAOS OS Cloud.txt",
+      "inputs": ["peer-transfer", "device-registry", "end-to-end-encryption"],
+      "acceptance": [
+        "Files stream directly between devices without a man-in-the-middle store",
+        "Transfers stay inside the existing loopback and Connect security boundary"
+      ]
+    }
+  ]
+}

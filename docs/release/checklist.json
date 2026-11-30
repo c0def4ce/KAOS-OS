@@ -3,12 +3,12 @@
   "milestone": "Phase 4 hardening / 1.0 readiness",
   "status": "ready",
   "release_ready": true,
-  "summary": "The local PoC is stable, the public site now reflects the roadmap stage and minimum requirements, and the support policy is published. The gate is unblocked; KAOS-OS v1.0.0 will be made public and released officially when the declared minimal-stability stage is reached.",
+  "summary": "The local PoC is stable, the public site now reflects the roadmap stage and minimum requirements, the support policy is published, a shared package baseline is wired into both image builds, native-only Plasma groundwork is recorded in ADR-0009 and ADR-0010, a local native Plasma pilot booted SDDM/KWin with a nonblank framebuffer, the stable Plasma inputs are declared native-only but Wayland remains unvalidated, the developer toolchain inventory is declared for both adapters but not built or booted, the Calamares installer inventory is declared native-only but not built or booted, the first-boot inventory is declared with marker/secret checks but no unit implemented, the media codec inventory is declared native-only but not built or booted, CI requires a backing inventory for every v1.0.0 plane, and the stable v1.0.0 capability plan records the local design directions as planned work. The gate is unblocked; KAOS-OS v1.0.0 will be made public and released officially when the declared minimal-stability stage is reached.",
   "required_checks": [
     {
       "id": "spec-and-adrs",
       "status": "validated",
-      "evidence": "KAOS.txt v0.2 is authoritative and ADR-0001 through ADR-0008 are indexed and enforced by tools/ci/validate.py."
+      "evidence": "KAOS.txt v0.2 is authoritative and ADR-0001 through ADR-0010 are indexed and enforced by tools/ci/validate.py."
     },
     {
       "id": "platform-api-v0",
@@ -29,6 +29,31 @@
       "id": "desktop-packages",
       "status": "validated",
       "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.3 shell with logind D-Bus session actions was signed and staged into a bootable live ISO that booted under QEMU; shipped packages stay release_ready=false."
+    },
+    {
+      "id": "common-package-baseline",
+      "status": "partial",
+      "evidence": "docs/packaging/common-baseline.json defines the versioned shared inventory; WSL first boot and native image preparation render the same upstream and KAOS package lists through tools/packaging/common_baseline.py, and CI rejects drift, including installer-calamares, plasma-desktop, developer-toolchains and media-codecs input coverage and adapter scope against stable-v1-plan.json. The expanded developer set and native-only Calamares, Plasma and media inputs are declared but not installed, and an end-to-end image rebuild with them is still pending."
+    },
+    {
+      "id": "native-plasma-groundwork",
+      "status": "validated",
+      "evidence": "ADR-0009 and ADR-0010 add a native-only upstream binary licence channel and a planned second native session. licenses.json records KDE Plasma, KWin and SDDM as native-only upstream binaries; apps.json and packages.json catalog kaos-plasma-session as planned; common-baseline.json declares plasma-desktop, plasma-workspace-wayland, kwin-x11 and sddm for native images only, with the other stable-plane inputs declared native-only. CI rejects WSL drift and first-party GPL entries. A local-only pilot installed unmodified upstream Plasma/KWin/SDDM into the signed live root, booted SDDM x11 autologin on Xvfb with kwin_x11 and plasmashell, and captured a nonblank 800x600 XWD framebuffer; the logind x11 session is Type=x11/State=online with Active=no and unchanged lock hints because Xvfb has no console VT. No KAOS Plasma package was built or signed. The stable plane's inputs are CI-checked for coverage and adapter scope, but the pilot is x11-only and no Wayland session was booted."
+    },
+    {
+      "id": "native-first-boot-inventory",
+      "status": "partial",
+      "evidence": "docs/native/first-boot-services.json declares the seven native-only first-boot inputs and CI checks exact coverage against stable-v1-plan.json, marker gating for one-shot units and absence of baked secret fields. No unit is implemented or booted, no marker-gated first login was exercised, and the live root still carries autologin and test credentials."
+    },
+    {
+      "id": "stable-v1-capability-plan",
+      "status": "partial",
+      "evidence": "docs/release/stable-v1-plan.json encodes the local design notes as seven capability planes: five planned v1.0.0 planes (Calamares, Plasma, developer toolchains, first-boot services, media codecs) and two post-1.0 directions (server hub, direct cloud transfer). CI enforces unique ids, valid adapters/horizons, signed inputs, acceptance criteria and failure-closed release_ready. The developer toolchain inputs are declared in the common baseline for both adapters; the Calamares, Plasma and media codec inputs are declared native-only; and the first-boot inputs are declared in a marker/secret-checked inventory. All are checked for coverage and adapter scope, but no plane is marked validated. The notes are provenance only and are not bundled or used as release evidence."
+    },
+    {
+      "id": "stable-plane-coverage",
+      "status": "validated",
+      "evidence": "CI requires every v1.0.0 plane in stable-v1-plan.json to have a backed inventory: installer-calamares, plasma-desktop, developer-toolchains and media-codecs through common-baseline.json with exact inputs and adapter scope, and first-boot-services through its marker/secret-checked inventory. Post-1.0 directions are intentionally unbacked. The gate checks declaration only and does not mark any plane validated."
     },
     {
       "id": "signed-lifecycle",
@@ -58,12 +83,12 @@
     {
       "id": "ci-and-tests",
       "status": "validated",
-      "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check is clean at each committed milestone."
+      "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check reports only the known CRLF normalization warnings for three tracked files."
     },
     {
       "id": "validation-matrix",
       "status": "partial",
-      "evidence": "43 cases are tracked (32 validated, 5 partial, 6 planned); host-specific, session-manager/Secure Boot and network-variant limits are disclosed on the public roadmap and tied to the validated minimum rig."
+      "evidence": "48 cases are tracked (33 validated, 5 partial, 10 planned); host-specific, session-manager/Secure Boot, virtual-console logind limits, stable-v1.0.0 planes and network-variant limits are disclosed on the public roadmap and tied to the validated minimum rig; CI requires a backing inventory for every v1.0.0 plane while keeping each plane planned."
     },
     {
       "id": "support-policy",
@@ -116,13 +141,17 @@
     "support_policy": "docs/support/policy.json",
     "desktop_manifest": "docs/desktop/packages.json",
     "desktop_licences": "docs/desktop/licenses.json",
+    "plasma_binary_adr": "docs/adr/0009-upstream-plasma-binaries.md",
+    "plasma_session_adr": "docs/adr/0010-native-plasma-session.md",
+    "stable_v1_plan": "docs/release/stable-v1-plan.json",
+    "common_baseline": "docs/packaging/common-baseline.json",
     "native_notes": "docs/native/README.md",
     "website_notes": "web/README.md",
     "pages_workflow": ".github/workflows/jekyll-gh-pages.yml",
     "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
-    "README.md": "c19633b9c87bce50fbd0111e2cf553b863ca24df3551adc922f03e3ac422f866",
+    "README.md": "05e1895aa3a7ca79981899cd530a083e917578c45edc12af09033ae8025b679f",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
     "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",
@@ -130,32 +159,66 @@
     "docs/ai/qwen2.5-32b-instruct-iq3-xs.json": "0f17d1fd04a4d09f937d900a4ab5b1dfd2ce35c7377119f6d83accd064135fa3",
     "docs/ai/qwen2.5-32b-instruct-iq3-xs.sig": "0e5578852fb1018883f4ad342cd4493482413e57c6e909385080a67dd11c097d",
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
-    "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
-    "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/native/README.md": "d4b13c80173309bedf0f789e3da304d50c9356830e24ad5a4bbee3763449bd4f",
-    "docs/release/README.md": "f29557e433530662db8ff6e040973ae768cfb995cad74fa8c3915c0e5bbf422f",
-    "docs/validation/matrix.json": "37f8454b93c0b0a12af108be9ca350850e12e8d8ce5abf439a99a73f657841c4",
+    "docs/desktop/packages.json": "2c18a413e8e5b9a4159162946439764a0d53c01b61ddb9785f3c9c66585681b9",
+    "docs/desktop/licenses.json": "0216e316fc9efe8093f44d9b51ce79dfeab9d5eb540385b12af59b8767ebdd0a",
+    "docs/packaging/common-baseline.json": "81853f7546d2be0b97f47aac8db4b7c60a15a12add71003e53b17addc488c0fa",
+    "docs/packaging/README.md": "c75617148ead6e509a1cf61b4b1718045cb64b41428dfe0c72a36c03285fdfe3",
+    "docs/native/README.md": "2c25441231dddfb3f25f931b5b4ec6722b0599d983e3b866725c12959f2335e8",
+    "docs/release/README.md": "5155bd880260ccb14c7cf9b9ae49df6d39849049761522506aabce67ed506cbd",
+    "docs/validation/matrix.json": "1f6a0bff9fd4bca108ef7f0306b97dc44868f697edf93d5835726acc4ef30cc3",
     "docs/support/policy.json": "bfaaf394c31156c6d6a59c2e16630a85abe179c1653191485b8bb043b606a5bc",
     "docs/release/local-artifacts.json": "daebfb16f3ddbe4679f0b743bff1ebb44921b29d1a7e83f2808108f18c0b2f50",
     "tools/build/build-iso.sh": "5ce35643f03cf911bb518b0e4d06bbe1b1bc2024d4932450f084a7ec16984245",
-    "tools/build/prepare-live-root.sh": "397e4ba52923875bad4f27f47044ade011387e863c8038f02a38320cf169c337",
+    "tools/build/prepare-live-root.sh": "2806c9cf5b6e08b8e942ffdac848ff2f34a5e1165e93df597304de68eff1ef3f",
     "tools/build/build-live-iso.sh": "72b10738c910f9879c384d2749adfe7dd26643d3b4faa1c191f9a30e3af810b4",
     "tools/build/verify-live-iso.sh": "106ec9765fad26c0323741d3217532f2e24673ea65fece22be860cde4c58c623",
     "tools/build/verify-native-install.sh": "fb4f82f24d2f924458f642f77a154a94e4515f9a14f1aa0cf481ebb5218761c8",
     "tools/build/verify-native-rollback.sh": "96443e20cfa01b0d353cd78dbc0d4644e44136785cf412cf4953df80e6d0c199",
     "tools/build/prepare-desktop-root.sh": "061f6f0789d1a259ef6ca3a9e209fb40d17874cb553d92ba0b438ce8984eb86e",
     "tools/build/verify-desktop-iso.sh": "db222a831fafd30427368f8e6ddd95cde5a7eb71d531e1f01bb06c62b69bb866",
+    "tools/build/build-wsl.sh": "e845d483c1be3eeabac2612f8b3ad3d48ca368d308fcaa5725859a3ad8f1ac6b",
+    "tools/build/README.md": "62fbb0d81d943bbc0617ad335b61cdf207952766dc16bdc072245455047c5079",
+    "tools/build/config/kaos-oobe.sh": "ababf31be24be3705a689a23e1ae2f2d2fe71deeeb0bedb399b9a4c172635ab4",
+    "tools/packaging/common_baseline.py": "40d8897dd258a9e0e8f0de2fc14e7fcdb580c166c766df6f4fb1e4169e2d728f",
+    "tools/packaging/README.md": "dc15c34bda8fadaf2109b2723fa04b7bf6d2f3a554300083a1c43f2d03b604c1",
+    "kaos/packaging/baseline.py": "abe8ba0ee6090997ca7507bf73a30e9d91e78b422d90dc9772388287984ef7ae",
+    "tests/test_common_baseline.py": "bdfeb6e907428b44e42c842ad7191eb65a6026f3b2088bec0b879a3e9f0e5155",
     "tools/desktop/README.md": "10c004e070bad54e42065b2845f72a629ed5ff9483e110ba751cd1a8d0960527",
     "tools/desktop/kaos-session/main.cpp": "a29df9d09672aa3a1dafff10561b9de88b0ac44fca4e77dbefce523728ff1e63",
     "tools/desktop/kaos-session/po/de.po": "9c0c590444f8e1ffd686c3203a50a2dac8f31910fbe2bd8ed9cc63cddb600387",
-    "tools/desktop/kaos-session/po/kaos-session.pot": "adb0a0629672ba7f856e38cb6be3ade219e3cd6432e776d6bbc4d358381d42a8"
+    "tools/desktop/kaos-session/po/kaos-session.pot": "adb0a0629672ba7f856e38cb6be3ade219e3cd6432e776d6bbc4d358381d42a8",
+    "docs/adr/README.md": "4e50a2574ea0cbf7c360c973ace3fc2f952b43e8f88ff4f1717815b98c154388",
+    "docs/adr/0009-upstream-plasma-binaries.md": "778e6e659551a380fd8e6bc9dac5ba6d0fa084761b52adfb15a5d4553b35015a",
+    "docs/adr/0010-native-plasma-session.md": "0cc14891e1abe9e24a9f5bf8112485afa646b48f7981d2ac823c1f55352f1ff0",
+    "docs/desktop/README.md": "f7fd2009d2520035f5ae5dfb0192f9edfc6214c77f7ac67d1699c2503d3987d7",
+    "kaos/desktop/apps.json": "ff71a39ac670a0522f9c4dab0e34bcd0fef183856f3965db8ed35a48ec4712f2",
+    "kaos/desktop/licensing.py": "eb117bdb1ff2359b594331c81a85079a8469815da7d94e8adfbe8c3272d961ed",
+    "kaos/desktop/packaging.py": "aa4e7c4c8a877df094a444bbde9b3aed7135cdb63f7a3dc5f9f9dc67b50f3573",
+    "kaos/desktop/session.py": "0ae63a29372c9c7c653f74c6b1c742dccff37a98c764c97f281744131c8327a5",
+    "docs/validation/README.md": "a042b4c3f8cec4f74ec0368193f1e88fde7c354b223e2a1f483295a1fb2ee339",
+    "tests/test_desktop_licensing.py": "1b5040eed3499f2b3f878e7bf7f569dd117f643ab83b96cb9dc5482b7d307c49",
+    "tests/test_desktop_packaging.py": "ff406ac819e2e061e21b986e1587666914101bebdb850dae36efcac87d1d5c04",
+    "tests/test_desktop_session.py": "74ccb96dc1a2f4eeaa0636daeac00741cc03351e5225cd4d80e8ebd5ba5d8cdb",
+    "tools/ci/validate.py": "2ffa7009674f5ac1b901ce61cbf661378c341903c7c03631223dea9468b1e678",
+    "kaos/packaging/__init__.py": "d3d634d6cf72e360c426cd11812ecd140629d2143c4d8cade2b09adfb9e1b385",
+    "docs/release/stable-v1-plan.json": "50525df20c9edbacda3e314eb219031474b994d00b1a34983c8a0b1eee00c7a6",
+    "kaos/packaging/stable_plan.py": "91e7f3286d4e73868a42622bf3d1028ecda260baabe359d4455f2997051578ce",
+    "tests/test_stable_plan.py": "d4319edc55efd54cf774e83bcc5fa71ab0b144322a31ee289bdcf9a996a7c524",
+    "tools/build/prepare-plasma-root.sh": "b343fc6e926f1d1989d9c8abfe529be38dff2a16398a8a4c14c67398ecd27b82",
+    "tools/build/verify-plasma-iso.sh": "26bdcb4459aacf2e62622d2081c2d678fc1fa8309c69887dc1d2e245295ab2f8",
+    "web/README.md": "6ad0ba7dddb13ea3457ff194d5d1ec56f1c687825f4759f8407bb78a724e610c",
+    "docs/native/first-boot-services.json": "a28d442213d9d78c374ee20212204037528a9358dda4684357d941339bb0f163",
+    "kaos/packaging/first_boot.py": "0de53ddd11c5d1afc222b8f25bf150032f6f284f37d2c8b857c2dbe5080e3ee6",
+    "tests/test_first_boot_inventory.py": "6f5a98ef68eebb194ecfa72fef7e5a725bce48a0f2ad1f0d9313172d14fe440c",
+    "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
+    "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648"
   },
   "stability": {
     "local_poc": "stable",
     "public_rollout": "announced for v1.0.0 at minimal stability",
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
-    "diff": "git diff --check is clean at the committed milestone",
-    "validation_matrix": "43 cases, 32 validated, 5 partial, 6 planned"
+    "diff": "git diff --check reports only known CRLF normalization warnings for three tracked files",
+    "validation_matrix": "48 cases, 33 validated, 5 partial, 10 planned"
   }
 }

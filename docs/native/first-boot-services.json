@@ -1,0 +1,79 @@
+{
+  "version": "1.0.0",
+  "policy": "ADR-0003",
+  "status": "planned",
+  "release_ready": false,
+  "source": ".future_features/System-Level First-Boot Services.txt",
+  "adapters": ["native"],
+  "marker": "/var/lib/kaos/first-boot-complete",
+  "entries": [
+    {
+      "id": "systemd-firstboot",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream identity and locale first-boot helper from the signed Ubuntu archive."
+    },
+    {
+      "id": "kaos-firstboot.service",
+      "kind": "unit",
+      "status": "planned",
+      "one_shot": true,
+      "marker_gated": true,
+      "secret_free": true,
+      "purpose": "Planned KAOS one-shot unit gated by the first-boot marker; not implemented."
+    },
+    {
+      "id": "fstrim.timer",
+      "kind": "unit",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream periodic trim timer from the signed Ubuntu archive."
+    },
+    {
+      "id": "zram-generator",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream compressed RAM generator from the signed Ubuntu archive."
+    },
+    {
+      "id": "ufw",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream firewall helper from the signed Ubuntu archive."
+    },
+    {
+      "id": "flatpak",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream application sandbox runtime from the signed Ubuntu archive."
+    },
+    {
+      "id": "plasma-discover-backend-flatpak",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream Flatpak backend for Plasma Discover from the signed Ubuntu archive."
+    }
+  ],
+  "invariants": [
+    "One-shot units run only while the first-boot marker is absent",
+    "No entry carries password, secret, token or private-key material",
+    "A validated install removes live autologin and default passwords before release_ready"
+  ]
+}

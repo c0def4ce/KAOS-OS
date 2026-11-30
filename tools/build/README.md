@@ -22,6 +22,12 @@ The script enforces:
 - no `/etc/resolv.conf` in the archive
 - no password hashes in `/etc/shadow`
 - no model weights unless `ADR-0002` licence review file is present
+- the shared signed package baseline from `docs/packaging/common-baseline.json`
+  is copied into `/etc/kaos/` with separate upstream and KAOS package lists
+
+`kaos-oobe.sh` installs the upstream list on first boot from the image's signed
+Ubuntu repositories. The KAOS package list is staged for `kaos update` because
+WSL uses app-level integration (ADR-0001).
 
 ## Native ISO
 
@@ -34,7 +40,24 @@ Input: a prepared live/ISO staging tree. Output: an ISO produced with
 model does not hit the ISO9660 single-file limit.
 
 The script refuses to include model weights unless ADR-0002's licence
-review file is present in the staging tree.
+review file is present in the staging tree. `prepare-live-root.sh` installs the
+same upstream baseline as WSL and then the pinned KAOS packages from the signed
+repository for the native adapter.
+
+## Native Plasma pilot (local only)
+
+```bash
+./prepare-plasma-root.sh /path/to/prepared/root 300
+./verify-plasma-iso.sh kaos-26.04.1-plasma-pilot.iso /path/to/evidence
+```
+
+`prepare-plasma-root.sh` extends a root prepared by `prepare-live-root.sh` with
+unmodified upstream Plasma, KWin X11, SDDM and Xvfb from the signed Ubuntu
+archive; it wraps Xvfb to drop SDDM's Xorg-only VT argument. The verifier boots
+the ISO under QEMU TCG and checks SDDM autologin, KWin, `plasmashell`, a logind
+x11 session and a nonblank XWD framebuffer. Results stay in local `dist/vm-test/`
+and `kaos-plasma-session` remains planned/failure-closed; no KAOS Plasma package
+is built or signed.
 
 ## Notes
 

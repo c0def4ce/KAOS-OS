@@ -31,7 +31,7 @@ class TestPackageManifest(unittest.TestCase):
         self.assertEqual(issues, [])
         self.assertIsNotNone(manifest)
         self.assertFalse(manifest.release_ready)
-        self.assertEqual(len(manifest.packages), 5)
+        self.assertEqual(len(manifest.packages), 6)
 
     def test_release_ready_requires_signed_packages(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -64,10 +64,35 @@ class TestPackageManifest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "packages.json"
             data = shipped_data()
-            data["packages"][-1]["adapters"] = ["wsl"]
+            entry = next(item for item in data["packages"] if item["name"] == "kaos-session")
+            entry["adapters"] = ["wsl"]
             path.write_text(json.dumps(data), encoding="utf-8")
             issues, _ = validate(path, LICENSES)
         self.assertTrue(any("kaos-session" in issue for issue in issues))
+
+    def test_upstream_plasma_package_cannot_be_a_wsl_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "packages.json"
+            data = shipped_data()
+            entry = next(
+                item for item in data["packages"] if item["name"] == "kaos-plasma-session"
+            )
+            entry["adapters"] = ["wsl", "native"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            issues, _ = validate(path, LICENSES)
+        self.assertTrue(any("ADR-0001/ADR-0009" in issue for issue in issues))
+
+    def test_upstream_plasma_spdx_must_match_component(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "packages.json"
+            data = shipped_data()
+            entry = next(
+                item for item in data["packages"] if item["name"] == "kaos-plasma-session"
+            )
+            entry["spdx"] = "MIT"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            issues, _ = validate(path, LICENSES)
+        self.assertTrue(any("upstream binary component" in issue for issue in issues))
 
     def test_require_release_ready_fails_closed(self):
         with self.assertRaisesRegex(PackageManifestError, "not release-ready"):
@@ -102,7 +127,7 @@ class TestPackageManifest(unittest.TestCase):
             path = Path(directory) / "packages.json"
             path.write_text(json.dumps(shipped_data()), encoding="utf-8")
             with patch.dict("os.environ", {"KAOS_DESKTOP_PACKAGES": str(path)}):
-                self.assertEqual(len(load().packages), 5)
+                self.assertEqual(len(load().packages), 6)
 
 
 if __name__ == "__main__":

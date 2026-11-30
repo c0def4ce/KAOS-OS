@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Configure a prepared KAOS live root for a native-only Plasma pilot.
+# Usage: prepare-plasma-root.sh <root-dir> [capture-delay-seconds]
+set -euo pipefail
+
+usage() {
+    cat <<EOF
+Usage: $(basename "$0") <root-dir> [capture-delay-seconds]
+
+Adds unmodified upstream Plasma, KWin X11 and SDDM binaries from the signed
+Ubuntu archive to a root prepared by prepare-live-root.sh. SDDM is configured
+for autologin on Xvfb, and a oneshot service captures the Plasma root window
+plus logind session actions to the serial console before powering off.
+
+This is an end-to-end pilot on a virtual X server. It does not create a KAOS
+Plasma package and does not change the shipped kaos-plasma-session status.
+EOF
+}
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+ROOT="${1:-}"
+DELAY="${2:-150}"
+[[ -n "$ROOT" && -d "$ROOT" ]] || { usage; die "prepared root directory is required"; }
+[[ "$DELAY" =~ ^[0-9]+$ ]] || die "capture delay must be an integer number of seconds"
+for tool in sudo mount chroot; do
+    command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
+done
+[[ -x "$ROOT/usr/bin/kaos-session" ]] || die "rootfs lacks kaos-session"
+
+sudo mkdir -p "$ROOT/tmp" "$ROOT/run/systemd/resolve"
+sudo chmod 1777 "$ROOT/tmp"
+if [[ -L "$ROOT/etc/resolv.conf" || ! -s "$ROOT/etc/resolv.conf" ]]; then
+    sudo rm -f "$ROOT/etc/resolv.conf"
+    sudo cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
+fi
+
+cleanup() {
+    sudo umount -l "$ROOT/dev/pts" 2>/dev/null || true
+    sudo umount -l "$ROOT/dev" 2>/dev/null || true
+    sudo umount -l "$ROOT/proc" 2>/dev/null || true
+    sudo umount -l "$ROOT/sys" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+sudo mount --bind /dev "$ROOT/dev"
+sudo mount --bind /dev/pts "$ROOT/dev/pts"
+sudo mount -t proc proc "$ROOT/proc"
+sudo mount -t sysfs sys "$ROOT/sys"
+
+sudo chroot "$ROOT" env KAOS_CAPTURE_DELAY="$DELAY" /bin/bash -s <<'CHROOT'
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# Use the package lists already staged by prepare-live-root.sh. Updating here
+# would require gpgv in the minimal live root and is not needed for the pilot.
+apt-get install -y -qq --no-install-recommends \
+    plasma-desktop plasma-session-x11 kwin-x11 sddm xvfb x11-apps x11-utils dbus-x11
+
+for binary in /usr/bin/startplasma-x11 /usr/bin/kwin_x11 /usr/bin/sddm /usr/bin/Xvfb; do
+    test -x "$binary" || { echo "missing $binary" >&2; exit 1; }
+done
+test -f /usr/share/xsessions/plasmax11.desktop || { echo "missing plasmax11.desktop" >&2; exit 1; }
+
+# SDDM appends an Xorg-style VT argument that Xvfb rejects. Keep the displayfd
+# and auth arguments intact while dropping the bare vtN token.
+cat > /usr/local/bin/kaos-xvfb <<'EOF'
+#!/bin/bash
+filtered=()
+for arg in "$@"; do
+    case "$arg" in
+        vt[0-9]*) ;;
+        *) filtered+=("$arg") ;;
+    esac
+done
+exec /usr/bin/Xvfb "${filtered[@]}"
+EOF
+chmod 0755 /usr/local/bin/kaos-xvfb
+
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/kaos-pilot.conf <<'EOF'
+[Autologin]
+User=kaos
+Session=plasmax11.desktop
+Relogin=false
+
+[General]
+DisplayServer=x11
+Numlock=none
+
+[X11]
+ServerPath=/usr/local/bin/kaos-xvfb
+ServerArguments=-screen 0 800x600x24 -nolisten tcp
+SessionCommand=/etc/sddm/Xsession
+EOF
+
+cat > /usr/local/bin/kaos-plasma-capture <<'EOF'
+#!/bin/sh
+sleep "${KAOS_CAPTURE_DELAY}"
+{
+    echo "KAOS_PLASMA_CAPTURE_BEGIN"
+    date -u +"UTC=%Y-%m-%dT%H:%M:%SZ"
+    uname -r
+    dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm || true
+    echo "SDDM_ACTIVE=$(systemctl is-active sddm.service 2>/dev/null || true)"
+    systemctl status sddm.service --no-pager -l 2>&1 | head -25
+    echo "SDDM_PIDS=$(pgrep -a sddm | head -5 || true)"
+    echo "XVFB_PIDS=$(pgrep -a Xvfb | head -5 || true)"
+    echo "KWIN_PIDS=$(pgrep -a -f kwin_x11 | head -5 || true)"
+    echo "PLASMASHELL_PIDS=$(pgrep -a -f plasmashell | head -5 || true)"
+
+    display=":0"
+    for candidate in /tmp/.X11-unix/X*; do
+        [ -S "$candidate" ] || continue
+        display=":${candidate##*/X}"
+        break
+    done
+    xauth_file="$(find /run/sddm -maxdepth 1 -type f -name 'xauth_*' 2>/dev/null | head -1 || true)"
+    if [ -n "$xauth_file" ]; then
+        export XAUTHORITY="$xauth_file"
+    fi
+    export DISPLAY="$display"
+    echo "KAOS_PLASMA_DISPLAY=${display}"
+    echo "KAOS_XAUTHORITY=${xauth_file:-none}"
+    xdpyinfo | grep -m1 dimensions || echo "KAOS_NO_DISPLAY=1"
+    xwininfo -root -tree | head -30 || true
+
+    session_id=""
+    for candidate_id in $(loginctl list-sessions --no-legend 2>/dev/null | awk '$3 == "kaos" { print $1 }'); do
+        session_type="$(loginctl show-session "$candidate_id" -p Type 2>/dev/null || true)"
+        case "$session_type" in
+            *Type=x11*) session_id="$candidate_id"; break ;;
+        esac
+    done
+    echo "KAOS_LOGIND_SESSION=${session_id:-none}"
+    if [ -n "${session_id}" ]; then
+        loginctl show-session "$session_id" -p Type -p Class -p State -p Active -p LockedHint 2>&1 || true
+        loginctl lock-session "$session_id" 2>&1 || true
+        sleep 2
+        echo "KAOS_LOGIND_AFTER_LOCK=1"
+        loginctl show-session "$session_id" -p LockedHint 2>&1 || true
+        loginctl unlock-session "$session_id" 2>&1 || true
+        sleep 2
+        echo "KAOS_LOGIND_AFTER_UNLOCK=1"
+        loginctl show-session "$session_id" -p LockedHint 2>&1 || true
+    fi
+
+    wid="$(xwininfo -root -tree 2>/dev/null | grep -Ei 'plasma|kwin|desktop' | head -1 | cut -d'"' -f1 | tr -d ' ')"
+    echo "KAOS_PLASMA_WINDOW_ID=${wid:-none}"
+    echo "KAOS_XWD_BEGIN"
+    xwd -root -silent | gzip -9 | base64 -w 100
+    echo "KAOS_XWD_END"
+    echo "KAOS_PLASMA_CAPTURE_END"
+} > /dev/ttyS0 2>&1
+poweroff -f
+EOF
+chmod 0755 /usr/local/bin/kaos-plasma-capture
+
+cat > /etc/systemd/system/kaos-plasma-capture.service <<'EOF'
+[Unit]
+Description=KAOS native Plasma pilot capture
+After=sddm.service
+Wants=sddm.service
+
+[Service]
+Type=oneshot
+Environment=KAOS_CAPTURE_DELAY=DELAY_PLACEHOLDER
+ExecStart=/usr/local/bin/kaos-plasma-capture
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sed -i "s/DELAY_PLACEHOLDER/${KAOS_CAPTURE_DELAY}/" /etc/systemd/system/kaos-plasma-capture.service
+
+systemctl enable sddm.service
+systemctl enable kaos-plasma-capture.service
+for unit in kaos-live-shell.service kaos-live-report.service kaos-desktop-capture.service; do
+    systemctl disable "$unit" 2>/dev/null || true
+    rm -f "/etc/systemd/system/multi-user.target.wants/$unit"
+done
+
+# The serial-console autologin session would otherwise remain the only active
+# logind session, leaving the Plasma x11 session online but inactive.
+# A kernel console=ttyS0 makes systemd regenerate serial-getty even when the
+# unit is disabled, so mask it to keep the Plasma session as the only session.
+systemctl mask serial-getty@ttyS0.service 2>/dev/null || true
+CHROOT
+
+echo 'PLASMA_ROOT_READY=1'
