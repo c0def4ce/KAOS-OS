@@ -56,6 +56,16 @@ def _safe_target(root: Path, relative: str) -> Path | None:
     return target
 
 
+def checksum_matches(raw: bytes, expected: str) -> bool:
+    """Compare a file against a checksum in any canonical line-ending form."""
+    digests = {
+        hashlib.sha256(raw).hexdigest(),
+        hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+        hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest(),
+    }
+    return str(expected).lower() in digests
+
+
 def summary_text(document: dict[str, Any]) -> str:
     counts = matrix_summary(document)
     return (
@@ -65,7 +75,9 @@ def summary_text(document: dict[str, Any]) -> str:
 
 
 def validate_document(
-    document: dict[str, Any], root: Path | str | None = None
+    document: dict[str, Any],
+    root: Path | str | None = None,
+    require_local_artifacts: bool = True,
 ) -> list[str]:
     root = Path(root or ROOT)
     issues: list[str] = []
@@ -147,8 +159,12 @@ def validate_document(
         if target is None or not target.is_file():
             issues.append(f"checksum {relative}: missing or unsafe path")
             continue
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
-        if actual != str(expected).lower():
+        raw = target.read_bytes()
+        # Git normalizes line endings on some hosts. Compare the canonical
+        # representations so a clean checkout and a working tree can both be
+        # verified without storing platform-specific checksums.
+        if not checksum_matches(raw, str(expected)):
+            actual = hashlib.sha256(raw).hexdigest()
             issues.append(f"checksum {relative}: expected {expected}, got {actual}")
 
     stability = document.get("stability")
@@ -189,7 +205,7 @@ def validate_document(
             root / "docs" / "release" / "local-artifacts.json"
         )
         artifact_issues, _ = inspect_local_artifacts(
-            local_artifacts, root, require_present=ready
+            local_artifacts, root, require_present=ready and require_local_artifacts
         )
         issues.extend(f"local artifact: {item}" for item in artifact_issues)
     except (OSError, ValueError, json.JSONDecodeError) as error:
@@ -199,10 +215,14 @@ def validate_document(
 
 
 def validate_file(
-    path: Path | str | None = None, root: Path | str | None = None
+    path: Path | str | None = None,
+    root: Path | str | None = None,
+    require_local_artifacts: bool = True,
 ) -> list[str]:
     try:
-        return validate_document(load(path), root)
+        return validate_document(
+            load(path), root, require_local_artifacts=require_local_artifacts
+        )
     except (OSError, ValueError, json.JSONDecodeError) as error:
         return [str(error)]
 

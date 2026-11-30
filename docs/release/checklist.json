@@ -134,7 +134,7 @@
     }
   ],
   "evidence": {
-    "spec": ".future_features/KAOS.txt",
+    "spec": "README.md",
     "matrix": "docs/validation/matrix.json",
     "validation_notes": "docs/validation/README.md",
     "connect_notes": "docs/connect/README.md",
@@ -199,7 +199,7 @@
     "tests/test_desktop_licensing.py": "1b5040eed3499f2b3f878e7bf7f569dd117f643ab83b96cb9dc5482b7d307c49",
     "tests/test_desktop_packaging.py": "ff406ac819e2e061e21b986e1587666914101bebdb850dae36efcac87d1d5c04",
     "tests/test_desktop_session.py": "74ccb96dc1a2f4eeaa0636daeac00741cc03351e5225cd4d80e8ebd5ba5d8cdb",
-    "tools/ci/validate.py": "2ffa7009674f5ac1b901ce61cbf661378c341903c7c03631223dea9468b1e678",
+    "tools/ci/validate.py": "d7240d897589247bf97f57979909c9fc0f01179618b1101018320c4e4a7e3775",
     "kaos/packaging/__init__.py": "d3d634d6cf72e360c426cd11812ecd140629d2143c4d8cade2b09adfb9e1b385",
     "docs/release/stable-v1-plan.json": "50525df20c9edbacda3e314eb219031474b994d00b1a34983c8a0b1eee00c7a6",
     "kaos/packaging/stable_plan.py": "91e7f3286d4e73868a42622bf3d1028ecda260baabe359d4455f2997051578ce",

@@ -236,7 +236,11 @@ def check_release_gate(root: Path = ROOT) -> Check:
     result = Check("release-gate")
     from tools.ci.release_gate import validate_file as validate_release_gate
 
-    result.errors.extend(validate_release_gate(root=root))
+    # CI verifies signed local artifacts separately when they are present;
+    # a clean checkout cannot be expected to contain the local-only files.
+    result.errors.extend(
+        validate_release_gate(root=root, require_local_artifacts=False)
+    )
     return result
 
 

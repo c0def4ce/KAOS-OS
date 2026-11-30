@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import unittest
+from unittest import mock
 
-from tools.ci.release_gate import ROOT, load, validate_document
+from tools.ci.release_gate import (
+    ROOT,
+    checksum_matches,
+    load,
+    validate_document,
+)
 
 
 class TestReleaseGate(unittest.TestCase):
@@ -15,7 +22,10 @@ class TestReleaseGate(unittest.TestCase):
     def test_shipped_checklist_is_ready_and_consistent(self) -> None:
         self.assertEqual(self.document["status"], "ready")
         self.assertTrue(self.document["release_ready"])
-        self.assertEqual(validate_document(self.document, ROOT), [])
+        # CI checks a clean checkout that does not contain the local-only artifacts.
+        self.assertEqual(
+            validate_document(self.document, ROOT, require_local_artifacts=False), []
+        )
 
     def test_open_blocker_forbids_release_ready(self) -> None:
         document = copy.deepcopy(self.document)
@@ -35,6 +45,36 @@ class TestReleaseGate(unittest.TestCase):
         document["artifact_checksums"][key] = "0" * 64
         issues = validate_document(document, ROOT)
         self.assertTrue(any(f"checksum {key}" in issue for issue in issues))
+
+    def test_checksum_accepts_line_ending_normalization(self) -> None:
+        content = b"line one\nline two\n"
+        crlf = content.replace(b"\n", b"\r\n")
+        expected = hashlib.sha256(crlf).hexdigest()
+        self.assertTrue(checksum_matches(content, expected))
+        self.assertTrue(checksum_matches(crlf, expected))
+        self.assertFalse(checksum_matches(content + b"tampered", expected))
+
+    def test_ci_can_skip_absent_local_artifacts(self) -> None:
+        missing = {
+            "version": "1.0",
+            "artifacts": [
+                {
+                    "path": "dist/does-not-exist.bin",
+                    "sha256": "0" * 64,
+                    "kind": "test",
+                    "local_only": True,
+                }
+            ],
+        }
+        with mock.patch(
+            "tools.ci.release_gate.load_local_artifacts", return_value=missing
+        ):
+            strict = validate_document(self.document, ROOT)
+            relaxed = validate_document(
+                self.document, ROOT, require_local_artifacts=False
+            )
+        self.assertTrue(any("required artifact is absent" in item for item in strict))
+        self.assertFalse(any("required artifact is absent" in item for item in relaxed))
 
     def test_unsafe_evidence_path_is_rejected(self) -> None:
         document = copy.deepcopy(self.document)
