@@ -33,6 +33,8 @@ class TestWebAssets(unittest.TestCase):
         self.assertEqual(len(images), 1, header)
         self.assertEqual(attribute(images[0], "src"), ACCENT)
         self.assertEqual(attribute(images[0], "alt"), "")
+        self.assertEqual(attribute(images[0], "title"), "")
+        self.assertEqual(attribute(images[0], "aria-label"), "")
 
     def test_footer_has_one_unlabeled_accent_image(self) -> None:
         footer = section_between("<footer", "</footer>")
@@ -40,6 +42,11 @@ class TestWebAssets(unittest.TestCase):
         self.assertEqual(len(images), 1, footer)
         self.assertEqual(attribute(images[0], "src"), ACCENT)
         self.assertEqual(attribute(images[0], "alt"), "")
+        self.assertEqual(attribute(images[0], "title"), "")
+        self.assertEqual(attribute(images[0], "aria-label"), "")
+
+    def test_accent_image_appears_only_in_header_and_footer(self) -> None:
+        self.assertEqual(HTML.count(ACCENT), 2)
 
     def test_hero_uses_main_icon_derivative_without_a_ring(self) -> None:
         hero = section_between(
