@@ -35,8 +35,8 @@ class TestFirstBootInventory(unittest.TestCase):
         self.assertEqual(issues, [])
         self.assertIsNotNone(document)
         counts = summary(document)
-        self.assertEqual(counts["total"], 7)
-        self.assertEqual(counts["package"], 5)
+        self.assertEqual(counts["total"], 8)
+        self.assertEqual(counts["package"], 6)
         self.assertEqual(counts["unit"], 2)
         self.assertEqual(counts["planned"], 1)
 

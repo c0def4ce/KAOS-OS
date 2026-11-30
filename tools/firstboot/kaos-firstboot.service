@@ -1,0 +1,19 @@
+[Unit]
+Description=KAOS first-boot setup (user, firewall, automatic updates)
+ConditionPathExists=!/var/lib/kaos/first-boot-complete
+# Does not depend on systemd-firstboot: it runs even if that service is skipped.
+Before=getty@tty1.service serial-getty@ttyS0.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/kaos/firstboot/kaos-firstboot.sh
+StandardInput=tty
+TTYPath=/dev/console
+TTYReset=yes
+TTYVHangup=yes
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

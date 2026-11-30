@@ -50,7 +50,16 @@
       "one_shot": false,
       "marker_gated": false,
       "secret_free": true,
-      "purpose": "Upstream firewall helper from the signed Ubuntu archive."
+      "purpose": "Upstream firewall helper from the signed Ubuntu archive; the KAOS first-boot unit enables it with deny-incoming, allow-outgoing and loopback only."
+    },
+    {
+      "id": "unattended-upgrades",
+      "kind": "package",
+      "status": "declared",
+      "one_shot": false,
+      "marker_gated": false,
+      "secret_free": true,
+      "purpose": "Upstream automatic security updates from the signed Ubuntu archive; the KAOS first-boot unit enables the periodic update configuration."
     },
     {
       "id": "flatpak",

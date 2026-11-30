@@ -296,6 +296,7 @@ def check_shell_scripts(root: Path = ROOT) -> Check:
         + list((root / "tools" / "desktop").glob("*.sh"))
         + list((root / "tools" / "desktop" / "bin").glob("*"))
         + list((root / "tools" / "connect").glob("*.sh"))
+        + list((root / "tools" / "firstboot").glob("*.sh"))
     )
     if not scripts:
         result.error("no shell scripts found")

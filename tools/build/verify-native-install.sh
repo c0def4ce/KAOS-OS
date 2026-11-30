@@ -31,6 +31,12 @@ done
 [[ -f /usr/lib/shim/shimx64.efi.signed ]] || die "signed shim is missing"
 [[ -f /usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed ]] || die "signed GRUB is missing"
 TIMEOUT="${KAOS_BOOT_TIMEOUT:-300}"
+PROFILE="${KAOS_INSTALL_PROFILE:-live}"
+case "$PROFILE" in
+    live|installed) ;;
+    *) die "KAOS_INSTALL_PROFILE must be 'live' or 'installed'" ;;
+esac
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 DISK="$WORK/installed.raw"
 MOUNT="$WORK/root"
@@ -106,6 +112,10 @@ UUID=$ROOT_UUID / ext4 defaults 0 1
 UUID=$ESP_UUID /boot/efi vfat umask=0077 0 1
 EOF
 echo 'ROOTFS_COPIED=1'
+if [ "$PROFILE" = installed ]; then
+    echo "[4b/6] Finalizing the copied root as an installed system"
+    sudo "$REPO_ROOT/tools/build/finalize-installed-root.sh" "$MOUNT"
+fi
 
 echo '[5/6] Installing the signed EFI bootloader chain'
 sudo install -m 0644 /usr/lib/shim/shimx64.efi.signed "$MOUNT/boot/efi/EFI/BOOT/BOOTX64.EFI"
@@ -121,6 +131,11 @@ menuentry "KAOS installed" {
 }
 EOF
 sudo mkdir -p "$MOUNT/boot/efi/boot/grub" "$MOUNT/etc/systemd/system/multi-user.target.wants"
+if [ "$PROFILE" = installed ]; then
+    # /dev/console is the last console= argument, so the serial pipe carries the prompts.
+    sudo sed -i 's/console=ttyS0,115200n8 console=tty0/console=tty0 console=ttyS0,115200n8/' \
+        "$MOUNT/boot/efi/EFI/BOOT/grub.cfg"
+fi
 sudo cp "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" "$MOUNT/boot/efi/boot/grub/grub.cfg"
 sudo ln -sf /etc/systemd/system/kaos-live-report.service \
     "$MOUNT/etc/systemd/system/multi-user.target.wants/kaos-live-report.service"
@@ -130,6 +145,37 @@ sudo umount "$MOUNT"
 sudo losetup -d "$LOOP" >/dev/null 2>&1 || true
 LOOP=''
 echo 'BOOTLOADER_INSTALLED=1'
+
+if [ "$PROFILE" = installed ]; then
+    echo '[6/6] First boot and reboot of the installed disk via OVMF/EFI'
+    FIRST_TIMEOUT="${KAOS_FIRSTBOOT_TIMEOUT:-900}"
+    python3 "$REPO_ROOT/tools/build/drive-installed-firstboot.py" \
+        "$DISK" /usr/share/ovmf/OVMF.fd "$WORK" "$FIRST_TIMEOUT" \
+        > "$WORK/first-boot-driver.json" || { cat "$WORK/first-boot-driver.json" >&2; die "first boot driver failed"; }
+    FIRST_LOG="$WORK/first-boot.log"
+    SECOND_LOG="$WORK/second-boot.log"
+    grep -q 'Linux version' "$FIRST_LOG" || die "installed kernel did not boot"
+    grep -q 'KAOS_FIRSTBOOT=started' "$FIRST_LOG" || die "KAOS first-boot unit did not start"
+    grep -q 'KAOS_FIRSTBOOT=user-created' "$FIRST_LOG" || die "first-boot user was not created"
+    grep -q 'KAOS_FIRSTBOOT=firewall-active' "$FIRST_LOG" || die "firewall was not enabled"
+    grep -q 'KAOS_FIRSTBOOT=updates-enabled' "$FIRST_LOG" || die "automatic updates were not enabled"
+    grep -q 'KAOS_FIRSTBOOT=complete' "$FIRST_LOG" || die "first-boot marker was not written"
+    grep -q 'KAOS_FIRSTBOOT=skipped marker-present' "$SECOND_LOG" || die "reboot did not skip first-boot setup"
+    grep -q 'localhost login: kaos' "$FIRST_LOG" "$SECOND_LOG" && die "autologin is still enabled" || true
+    grep -q 'KAOS_LIVE_BOOT=1' "$FIRST_LOG" "$SECOND_LOG" && die "live boot report ran on the installed disk" || true
+    {
+        echo "FIRSTBOOT_INSTALL_VERIFIED=1"
+        echo "ROOT_FSTYPE=$ROOT_FSTYPE"
+        echo "ROOT_UUID=$ROOT_UUID"
+        echo "ESP_UUID=$ESP_UUID"
+        echo "BOOT_MODE=OVMF-EFI"
+        grep -m1 'Linux version' "$FIRST_LOG"
+        grep -m1 'KAOS_FIRSTBOOT=complete' "$FIRST_LOG"
+        grep -m1 'KAOS_FIRSTBOOT=skipped marker-present' "$SECOND_LOG"
+        sha256sum "$DISK"
+    } | tee "$REPORT"
+    exit 0
+fi
 
 echo '[6/6] Booting the installed disk via OVMF/EFI'
 timeout -s TERM "${TIMEOUT}s" qemu-system-x86_64 \

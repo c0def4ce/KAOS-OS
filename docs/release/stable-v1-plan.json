@@ -54,7 +54,7 @@
       "adapters": ["native"],
       "status": "planned",
       "source": ".future_features/System-Level First-Boot Services.txt",
-      "inputs": ["systemd-firstboot", "kaos-firstboot.service", "fstrim.timer", "zram-generator", "ufw", "flatpak", "plasma-discover-backend-flatpak"],
+      "inputs": ["systemd-firstboot", "kaos-firstboot.service", "fstrim.timer", "zram-generator", "ufw", "unattended-upgrades", "flatpak", "plasma-discover-backend-flatpak"],
       "acceptance": [
         "One-shot units are marker-gated and never carry baked secrets",
         "A fresh install reaches first login with identity, firewall and update hygiene configured",
