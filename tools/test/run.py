@@ -369,8 +369,26 @@ def print_summary(report: dict[str, Any], destination: Path) -> None:
     print(f"Results: {destination}")
 
 
-def upload(report: dict[str, Any], repo: str | None, branch: str) -> tuple[int, str]:
+def resolve_token() -> str:
+    """Return KAOS_GITHUB_TOKEN from this process or, on Windows, the user scope."""
+
     token = os.environ.get(log_report.TOKEN_ENV, "").strip()
+    if token or os.name != "nt":
+        return token
+    try:
+        import winreg
+    except ImportError:
+        return ""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            value, _ = winreg.QueryValueEx(key, log_report.TOKEN_ENV)
+    except OSError:
+        return ""
+    return str(value).strip()
+
+
+def upload(report: dict[str, Any], repo: str | None, branch: str) -> tuple[int, str]:
+    token = resolve_token()
     if not token:
         return EXIT_NOT_UPLOADED, (
             f"Upload not done: set {log_report.TOKEN_ENV} or pass --local-only. "

@@ -21,7 +21,9 @@ source release and are not release evidence.
 | `docs/validation/` | Machine-checkable validation matrix and evidence notes. |
 | `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
-| `docs/release/` | Release-gate checklist, stability audit and stable v1.0.0 capability plan. |
+| `docs/release/` | Release-gate checklist, stability audit, stable v1.0.0 capability plan and v1.0.0 progress report. |
+| `docs/testing/` | Test-stage labels (T0 to T6), boot instructions and how to run the tests. |
+| `tools/test/` | Test-stage runner: runs the stages, saves redacted results and uploads them. |
 | `web/` | Static public site with GitHub Pages deployment workflow. |
 | `docs/update/` | Signed lifecycle manifest schema and CLI commands. |
 | `tools/build/` | `.wsl` and native ISO PoC scripts plus WSL config. |
@@ -122,6 +124,7 @@ before execution; without `--apply` the commands are read-only dry runs. See
 ## Validation
 
 ```bash
+py tools/test/run.py --local-only
 py -m unittest discover -s tests -q
 py tools/ci/validate.py
 py tools/ci/validation_matrix.py
@@ -132,6 +135,13 @@ py tools/ci/verify_externals.py --require-wsl
 py tools/packaging/common_baseline.py --adapter native --json
 ```
 
+`py tools/test/run.py` runs the labelled test stages T0 to T6 (static checks,
+unit tests, clean export, local artifacts, and the live, desktop and Plasma
+boots), saves a redacted result, and uploads it to `test-results/` when
+`KAOS_GITHUB_TOKEN` is set. Boot stages need a WSL distribution with QEMU named
+in `KAOS_TEST_WSL_DISTRO`. Step-by-step instructions for booting KAOS and running
+the tests are in [`docs/testing/README.md`](docs/testing/README.md).
+
 Inside `kaos-build`, the cross-OS stress case is reproducible with:
 
 ```bash
@@ -139,6 +149,13 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 ```
 
 ## Current status
+
+**v1.0.0 at a glance (30 Nov 2026):** the minimal-stability release gate is
+reached (`release_ready: true`, no open blockers). The stable v1.0.0 release
+stage is not reached yet: all five v1.0.0 capability planes are still planned,
+and the stable plan remains `release_ready: false`. Three blockers are closed,
+four are mitigated and none are open. The full breakdown, with what remains, is
+in [`docs/release/v1-progress.md`](docs/release/v1-progress.md).
 
 - **Phase 0**: real WSL image build, install, OOBE and doctor validation passed.
 - **Phase 1**: WSLg, signed apt repository, signed `.deb` install and tamper

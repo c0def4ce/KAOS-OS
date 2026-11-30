@@ -7,10 +7,13 @@ import datetime as dt
 import io
 import json
 import os
+import sys
 import tempfile
+import types
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 from unittest.mock import patch
 
 from kaos.core import log_report
@@ -235,12 +238,32 @@ class TestUploadCompletion(unittest.TestCase):
         self.assertIn("Add KAOS test results", upload.call_args.kwargs["message"])
 
     def test_missing_token_keeps_results_and_exits_visibly(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(runner, "resolve_token", return_value=""),
+        ):
             code, output = self.run_cli(["--stages", "static"], {}, Path(directory))
             kept = list(Path(directory).glob("kaos-test-*.json"))
         self.assertEqual(code, runner.EXIT_NOT_UPLOADED)
         self.assertIn(log_report.TOKEN_ENV, output)
         self.assertEqual(len(kept), 1)
+
+    def test_token_falls_back_to_user_scope_on_windows(self) -> None:
+        fake = types.ModuleType("winreg")
+        fake.HKEY_CURRENT_USER = object()
+        fake.OpenKey = mock.MagicMock()
+        fake.OpenKey.return_value.__enter__.return_value = object()
+        fake.QueryValueEx = mock.MagicMock(return_value=("ghp_user_scope", 1))
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.dict(sys.modules, {"winreg": fake}),
+            patch.object(runner.os, "name", "nt"),
+        ):
+            self.assertEqual(runner.resolve_token(), "ghp_user_scope")
+
+    def test_environment_token_takes_precedence(self) -> None:
+        with patch.dict(os.environ, {log_report.TOKEN_ENV: " ghp_env "}, clear=True):
+            self.assertEqual(runner.resolve_token(), "ghp_env")
 
     def test_local_only_never_uploads(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

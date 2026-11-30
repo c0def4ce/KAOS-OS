@@ -443,6 +443,21 @@
           A versioned common package baseline is consumed by both image builds. The stable plan records Calamares installation, native Plasma, expanded developer toolchains, first-boot services and media codecs as planned v1.0.0 planes; the server hub and direct cloud transfer are post-1.0 directions. A local native Plasma pilot has booted SDDM/KWin and captured a nonblank 800x600 framebuffer, but the shipped session remains Qt/KF6 and all five v1.0.0 planes remain planned. Developer toolchains are declared for both adapters; Calamares, Plasma and media codecs are declared native-only; and first-boot services are declared with marker/secret checks. The local Plasma pilot is x11-only; no Wayland session or other stable plane has been built or booted.
         </p>
       </div>
+
+      <div class="mt-6 p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/40">
+        <div class="font-mono text-xs text-kaos-cyan font-bold">V1.0.0 PROGRESS • 30 NOV 2026</div>
+        <h3 class="font-bold text-white text-lg mt-2">Minimal-stability gate reached; stable stage in progress</h3>
+        <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-400 leading-relaxed list-disc pl-5">
+          <li>Minimal-stability gate: reached. <code class="text-slate-200 font-mono">release_ready: true</code>, no open blockers.</li>
+          <li>Stable v1.0.0 stage: not reached. All five v1.0.0 capability planes are still planned; the stable plan stays <code class="text-slate-200 font-mono">release_ready: false</code>.</li>
+          <li>Blockers: 3 closed, 4 mitigated, 0 open. The mitigated items are physical Secure Boot and the logind console matrix, the Windows 25H2 host pin, VPN/proxy networking, and older WSL and Windows builds.</li>
+          <li>Verification: 324 unit tests pass. The test stage <code class="text-slate-200 font-mono">1.0.0-test.1</code> runs seven labelled stages, including the live, desktop and Plasma boots.</li>
+        </ul>
+        <p class="text-xs sm:text-sm text-slate-400 mt-4 leading-relaxed">
+          Remaining for stable v1.0.0: Calamares install with BIOS and UEFI VM checks, a Wayland Plasma session, the expanded developer toolchain, first-boot services, and the media codec pipeline. The full plan, acceptance criteria and evidence are in
+          <a class="text-kaos-cyan hover:underline" href="https://github.com/c0def4ce/KAOS-OS/blob/main/docs/release/v1-progress.md">docs/release/v1-progress.md</a>.
+        </p>
+      </div>
     </div>
   </section>
 

@@ -166,7 +166,7 @@ diagnostic reports.
 
 | Symptom | Fix |
 | --- | --- |
-| `Upload not done: set KAOS_GITHUB_TOKEN` | Set the token (see the top of this page), then open a new terminal. Your result file is still saved locally. |
+| `Upload not done: set KAOS_GITHUB_TOKEN` | Set the token (see the top of this page). On Windows the runner also reads the user-scope value, so a restarted terminal is not needed. Your result file is still saved locally. |
 | `Upload failed: ... HTTP 401` or `403` | The token is wrong or lacks Contents: write on the repository. |
 | `Upload failed: ... HTTP 422` | A result with the same run id already exists. Run again to get a new run id. |
 | `T0 static` fails with a checksum message | A tracked file changed without updating `docs/release/checklist.json`. Update the checksum, then run again. |

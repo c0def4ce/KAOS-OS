@@ -79,5 +79,11 @@ about its limits:
   backing inventory for every v1.0.0 plane. All planes are planned, and the
   untracked notes are not bundled or used as release evidence.
 
+- The v1.0.0 progress card states that the minimal-stability gate is reached,
+  while the stable v1.0.0 stage is not: all five v1.0.0 capability planes are
+  still planned and the stable plan is `release_ready: false`. The full record,
+  with blockers and remaining acceptance criteria, is
+  `docs/release/v1-progress.md`.
+
 Run `py tools/ci/pages_workflow.py` to verify the deployment workflow and
 `py tools/ci/validate.py` for the full offline suite.
