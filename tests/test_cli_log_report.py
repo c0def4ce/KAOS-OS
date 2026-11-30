@@ -420,6 +420,50 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertNotIn(token_text, output.getvalue())
         self.assertIn("<redacted>", output.getvalue())
 
+    def test_cmd_log_redacts_local_report_path(self) -> None:
+        report = {
+            "schema": "kaos-log-report/1",
+            "generated_at": "2026-11-30T05:40:22+00:00",
+        }
+        args = cli.build_parser().parse_args(["log", "report"])
+        output = io.StringIO()
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(log_report, "_home_dir", return_value="/home/alice"),
+            patch.object(log_report, "collect_report", return_value=report),
+            patch.object(
+                log_report,
+                "write_report",
+                return_value=Path("/home/alice/.config/kaos/logs/report.json"),
+            ),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(cli.cmd_log(args), 0)
+
+        self.assertIn("Report written: ~/.config/kaos/logs/report.json", output.getvalue())
+        self.assertNotIn("/home/alice", output.getvalue())
+
+    def test_cmd_log_redacts_report_error_output(self) -> None:
+        token_text = "github_pat_" + "A" * 48
+        args = cli.build_parser().parse_args(["log", "report", "--upload"])
+        with (
+            patch.dict(os.environ, {"KAOS_GITHUB_TOKEN": "ghp_token"}, clear=True),
+            patch.object(log_report, "collect_report", return_value={}),
+            patch.object(log_report, "write_report", return_value=Path("report.json")),
+            patch.object(
+                log_report,
+                "resolve_repo",
+                side_effect=log_report.ReportError(
+                    f"invalid GitHub repository: owner/{token_text}"
+                ),
+            ),
+        ):
+            with self.assertRaises(cli.CLIError) as raised:
+                cli.cmd_log(args)
+
+        self.assertNotIn(token_text, str(raised.exception))
+        self.assertIn("<redacted>", str(raised.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

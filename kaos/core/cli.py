@@ -82,7 +82,7 @@ def cmd_log(args: argparse.Namespace) -> int:
         report_args = log_report.parse_log_args(list(getattr(args, "log_args", None) or []))
         report = log_report.collect_report(args.api_url)
         destination = log_report.write_report(report, report_args.output)
-        print(f"Report written: {destination}")
+        print(f"Report written: {log_report.redact_path(destination)}")
         if not report_args.upload:
             print("Dry run: pass --upload to send the report to GitHub issues/.")
             return 0
@@ -107,7 +107,7 @@ def cmd_log(args: argparse.Namespace) -> int:
         print(f"Commit: {log_report.redact_text(revision)}")
         return 0
     except log_report.ReportError as error:
-        raise CLIError(str(error)) from error
+        raise CLIError(log_report.redact_text(str(error))) from error
 
 
 def cmd_service(args: argparse.Namespace) -> int:
