@@ -425,7 +425,8 @@ Phase 0 — Decisions and proof of concept (4–6 weeks) [artefacts delivered]
   - Real-WSL validation: the build PoC produced kaos.wsl from the cached
     Ubuntu 26.04.1 rootfs; the image installed with
     `wsl --install --from-file`, OOBE completed, and `kaos doctor` passed.
-  - Remaining: validate the ISO build and record the full hardware matrix.
+  - Remaining: record the full hardware matrix; the ISO build was validated by
+    the 0.1.3 native evidence chain.
 
 Phase 1 — Core and Connect MVP (8–12 weeks) [PoC scaffold delivered]
   - Platform API v0 server: kaos/platform_api/ (router, WSL/native adapters,
@@ -483,7 +484,7 @@ Phase 2 — AI MVP (8–12 weeks) [PoC scaffold delivered]
   - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
   - Remaining: GPU inference validation on the pinned ROCm 10.2.0 stack.
 
-Phase 3 — Native desktop (12–16 weeks) [planning scaffold delivered]
+Phase 3 — Native desktop (12–16 weeks) [native shell and ISO evidence delivered]
   - ADR-0007: Qt Community Edition under LGPL-3.0 only, LGPL/MIT KDE
     Frameworks, no GPL-only Plasma/KWin source in the shell package.
   - SPDX gate: docs/desktop/licenses.json and kaos/desktop/licensing.py
@@ -509,7 +510,8 @@ Phase 3 — Native desktop (12–16 weeks) [planning scaffold delivered]
     `--print-session-actions` probe and an offline CI gate.
   - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
   - Remaining: exercise the logind calls under a real session manager and
-    validate physical display, compositor and Secure Boot integration.
+    validate physical display, compositor and Secure Boot integration; the
+    release gate stays blocked while these native-image flows are incomplete.
 
 Phase 4 — Hardening and 1.0 [matrix and policy checks delivered]
   - tools/ci/validate.py checks the OpenAPI contract, ADR index consistency,
@@ -517,12 +519,15 @@ Phase 4 — Hardening and 1.0 [matrix and policy checks delivered]
     draft support policy, WSL config, the llama.cpp pin and Python/shell
     syntax; .github/workflows/ci.yml runs it plus all unit tests on
     ubuntu-latest.
-  - docs/validation/matrix.json records 30 cases: 8 validated, 6 partial and
-    16 planned, with evidence for the real WSL, WSLg, CPU/HIP and signed-model
-    runs. docs/support/policy.json is a draft with release_ready=false.
+  - docs/validation/matrix.json records 43 cases: 32 validated, 5 partial and
+    6 planned, with evidence for the real WSL, WSLg, CPU/HIP, signed-model and
+    0.1.3 native ISO runs. Native desktop cases remain partial.
+    docs/support/policy.json is a draft with release_ready=false.
   - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
-  - Remaining: real session-manager/Secure Boot runs, additional host and
-    network variants, and a published rollout/support policy.
+  - Current stage blockers: native-image-flows (real session manager, physical
+    display/compositor and Secure Boot), windows-25h2-pin, network-variants and
+    older-wsl-builds. Public rollout and a published support policy stay
+    unauthorized while docs/release/checklist.json remains blocked.
 
 
 14. Decisions

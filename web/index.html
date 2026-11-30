@@ -403,10 +403,10 @@
         </div>
 
         <div class="p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/50">
-          <div class="font-mono text-xs text-kaos-cyan font-bold">PHASE 3 • PoC SCAFFOLD</div>
-          <h3 class="font-bold text-white text-lg mt-2">Qt/KF6 Packages &amp; Native Plan</h3>
+          <div class="font-mono text-xs text-kaos-cyan font-bold">PHASE 3 • NATIVE PoC PARTIAL</div>
+          <h3 class="font-bold text-white text-lg mt-2">Qt/KF6 Shell &amp; Native ISO Evidence</h3>
           <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            Signed Qt/KF6 dependencies and minimal KAOS packages were installed and offscreen-tested; the full native shell and Live ISO remain unvalidated. ROCm 10.2.0 is validated separately.
+            Signed 0.1.3 packages, repository and live/desktop ISOs booted under QEMU with a visible KAOS window. Lock/log out/restart/shutdown are wired to logind but were not exercised under a real session manager.
           </p>
         </div>
 
@@ -414,7 +414,7 @@
           <div class="font-mono text-xs text-kaos-magenta font-bold">PHASE 4 • LOCAL PoC STABLE</div>
           <h3 class="font-bold text-white text-lg mt-2">Hardening &amp; Release Gate</h3>
           <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            Signed lifecycle, one-owner Connect, NAT/mirrored networking with an elevated firewall rule, WSL Server/Developer profiles and a machine-checked release gate pass locally. Public rollout stays blocked by native-image, exact-host and VPN/proxy evidence gaps.
+            Signed lifecycle, one-owner Connect, NAT/mirrored networking with an elevated firewall rule, WSL Server/Developer profiles and a machine-checked release gate are in place. Public rollout stays blocked by session-manager/native-image, exact-host, VPN/proxy and older-WSL evidence gaps.
           </p>
         </div>
       </div>

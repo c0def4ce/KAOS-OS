@@ -27,13 +27,16 @@ wrong source and a second deploy workflow.
 
 The roadmap is deliberately conservative:
 
-- Qt/KF6 dependencies and minimal KAOS packages were signed, installed and
-  offscreen-tested; no full native shell or Live ISO was booted.
+- Signed 0.1.3 Qt/KF6 packages, repository and live/desktop ISOs booted under
+  QEMU with a visible KAOS window; logind session actions are CI-checked but
+  were not exercised under a real session manager.
 - `kaos-session` is native-only. WSL uses individual WSLg apps per ADR-0001.
 - ROCm 10.2.0 was validated on `gfx1200`, but the exact Windows 11 25H2 host
   contract was not; the recorded host is 26H2.
+- The matrix records 43 cases (32 validated, 5 partial, 6 planned); native
+  desktop cases remain partial.
 - The local PoC is stable and the machine-checked release gate is blocked with
-  `release_ready=false`.
+  `release_ready=false`; public rollout is unauthorized.
 
 Run `py tools/ci/pages_workflow.py` to verify the deployment workflow and
 `py tools/ci/validate.py` for the full offline suite.
