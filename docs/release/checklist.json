@@ -48,7 +48,7 @@
     {
       "id": "stable-v1-capability-plan",
       "status": "partial",
-      "evidence": "docs/release/stable-v1-plan.json encodes the local design notes as eight capability planes: five planned v1.0.0 planes (Calamares, Plasma, developer toolchains, first-boot services, media codecs) and three post-1.0 directions (server hub, direct cloud transfer, universal installation compatibility). CI enforces unique ids, valid adapters/horizons, signed inputs, acceptance criteria and failure-closed release_ready. The developer toolchain inputs are declared in the common baseline for both adapters; the Calamares, Plasma and media codec inputs are declared native-only; and the first-boot inputs are declared in a marker/secret-checked inventory. All are checked for coverage and adapter scope, but no plane is marked validated. The notes are provenance only and are not bundled or used as release evidence."
+      "evidence": "docs/release/stable-v1-plan.json encodes the local design notes as nine capability planes: five planned v1.0.0 planes (Calamares, Plasma, developer toolchains, first-boot services, media codecs) and four post-1.0 directions (server hub, direct cloud transfer, universal installation compatibility, application installer framework). CI enforces unique ids, valid adapters/horizons, signed inputs, acceptance criteria and failure-closed release_ready. The developer toolchain inputs are declared in the common baseline for both adapters; the Calamares, Plasma and media codec inputs are declared native-only; and the first-boot inputs are declared in a marker/secret-checked inventory. All are checked for coverage and adapter scope, but no plane is marked validated. The notes are provenance only and are not bundled or used as release evidence."
     },
     {
       "id": "stable-plane-coverage",
@@ -201,9 +201,9 @@
     "tests/test_desktop_session.py": "74ccb96dc1a2f4eeaa0636daeac00741cc03351e5225cd4d80e8ebd5ba5d8cdb",
     "tools/ci/validate.py": "d7240d897589247bf97f57979909c9fc0f01179618b1101018320c4e4a7e3775",
     "kaos/packaging/__init__.py": "d3d634d6cf72e360c426cd11812ecd140629d2143c4d8cade2b09adfb9e1b385",
-    "docs/release/stable-v1-plan.json": "c147fea75b16dcc026ff383b1ddc3b65f4987a405201b2a80bddd83bdb44f1c9",
-    "kaos/packaging/stable_plan.py": "2e2808f2078183d4f0600dfef8f36082989b9eacf19191ba7c1d0b6b77677283",
-    "tests/test_stable_plan.py": "79f5ca358802ededb4ca79d1591e4ed083e2c2407951737c4a5cc9ae556bbb9b",
+    "docs/release/stable-v1-plan.json": "b1ecca5754915a483c927ff7889e93b16819c3420a2b2774df925e63cb48b32c",
+    "kaos/packaging/stable_plan.py": "2a3ab285d4aaf1573fa6ba02e1fcc49ca7adc73e872e021e10e59068ec9f5039",
+    "tests/test_stable_plan.py": "ff1465f7f655bf6d6f39f612410662e68c88711632d026e3ca291c6820540834",
     "tools/build/prepare-plasma-root.sh": "b343fc6e926f1d1989d9c8abfe529be38dff2a16398a8a4c14c67398ecd27b82",
     "tools/build/verify-plasma-iso.sh": "26bdcb4459aacf2e62622d2081c2d678fc1fa8309c69887dc1d2e245295ab2f8",
     "web/README.md": "6ad0ba7dddb13ea3457ff194d5d1ec56f1c687825f4759f8407bb78a724e610c",

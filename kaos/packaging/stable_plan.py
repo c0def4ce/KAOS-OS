@@ -27,6 +27,7 @@ NATIVE_ONLY_PLANES = frozenset(
         "media-codecs",
         "server-hub",
         "universal-installer-compatibility",
+        "application-installer-framework",
     }
 )
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

@@ -114,6 +114,20 @@
         "The installation preview lists every planned disk operation and never silently converts a partition table or overwrites an EFI System Partition",
         "BIOS, UEFI, GPT and MBR installation paths boot in a VM with signed boot-chain validation where Secure Boot is available"
       ]
+    },
+    {
+      "id": "application-installer-framework",
+      "title": "Qt Installer Framework application installers",
+      "horizon": "post-1.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/design_structure.txt",
+      "inputs": ["qt-installer-framework", "binarycreator", "repogen"],
+      "acceptance": [
+        "Application installers are generated with signed upstream Qt Installer Framework tools and published through the KAOS repository",
+        "Installer updates and removals are app-scoped and never modify Calamares, the OS image or signed system packages",
+        "The generated installer records no credentials, private hosts or raw environment data"
+      ]
     }
   ]
 }

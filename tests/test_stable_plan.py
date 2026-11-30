@@ -23,10 +23,10 @@ class TestStablePlan(unittest.TestCase):
         self.assertIsNotNone(document)
         self.assertFalse(document["release_ready"])
         self.assertEqual(summary(document), {
-            "total": 8,
+            "total": 9,
             "v1.0.0": 5,
-            "post-1.0": 3,
-            "planned": 8,
+            "post-1.0": 4,
+            "planned": 9,
         })
 
     def test_ci_check_passes(self):
@@ -58,6 +58,20 @@ class TestStablePlan(unittest.TestCase):
                 item
                 for item in data["planes"]
                 if item["id"] == "universal-installer-compatibility"
+            )
+            plane["adapters"] = ["wsl", "native"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            issues, _ = validate(path)
+        self.assertTrue(any("native-only" in issue for issue in issues))
+
+    def test_application_installer_plane_is_native_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "stable-v1-plan.json"
+            data = shipped()
+            plane = next(
+                item
+                for item in data["planes"]
+                if item["id"] == "application-installer-framework"
             )
             plane["adapters"] = ["wsl", "native"]
             path.write_text(json.dumps(data), encoding="utf-8")
