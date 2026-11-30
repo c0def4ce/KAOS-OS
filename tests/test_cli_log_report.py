@@ -313,22 +313,28 @@ class TestLogReportCommand(unittest.TestCase):
             "schema": "kaos-log-report/1",
             "generated_at": "2026-11-30T05:40:22+00:00",
         }
-        args = cli.build_parser().parse_args(["log", "report"])
-        output = io.StringIO()
-        with (
-            patch.dict(os.environ, {"KAOS_GITHUB_TOKEN": "ghp_token"}, clear=True),
-            patch.object(log_report, "collect_report", return_value=report),
-            patch.object(log_report, "write_report", return_value=Path("report.json")),
-            patch.object(log_report, "resolve_repo") as resolve,
-            patch.object(log_report, "upload_report") as upload,
-            redirect_stdout(output),
-        ):
-            self.assertEqual(cli.cmd_log(args), 0)
+        for spelling in ("report", "-report"):
+            with self.subTest(spelling=spelling):
+                args = cli.build_parser().parse_args(["log", spelling])
+                output = io.StringIO()
+                with (
+                    patch.dict(
+                        os.environ, {"KAOS_GITHUB_TOKEN": "ghp_token"}, clear=True
+                    ),
+                    patch.object(log_report, "collect_report", return_value=report),
+                    patch.object(
+                        log_report, "write_report", return_value=Path("report.json")
+                    ),
+                    patch.object(log_report, "resolve_repo") as resolve,
+                    patch.object(log_report, "upload_report") as upload,
+                    redirect_stdout(output),
+                ):
+                    self.assertEqual(cli.cmd_log(args), 0)
 
-        resolve.assert_not_called()
-        upload.assert_not_called()
-        self.assertIn("Report written: report.json", output.getvalue())
-        self.assertIn("Dry run: pass --upload", output.getvalue())
+                resolve.assert_not_called()
+                upload.assert_not_called()
+                self.assertIn("Report written: report.json", output.getvalue())
+                self.assertIn("Dry run: pass --upload", output.getvalue())
 
     def test_cmd_log_uploads_when_token_is_present(self) -> None:
         report = {
