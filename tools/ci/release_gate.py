@@ -146,6 +146,7 @@ def validate_document(
         issues.append("evidence must be a non-empty object")
         evidence = {}
     future_root = (root / ".future_features").resolve()
+    issues_root = (root / "issues").resolve()
     for name, relative in evidence.items():
         target = _safe_target(root, str(relative))
         if target is not None and (
@@ -153,6 +154,13 @@ def validate_document(
         ):
             issues.append(
                 f"evidence {name}: .future_features notes are provenance only, not release evidence"
+            )
+            continue
+        if target is not None and (
+            target == issues_root or issues_root in target.parents
+        ):
+            issues.append(
+                f"evidence {name}: uploaded diagnostic reports are not release evidence"
             )
             continue
         if target is None or not target.is_file():

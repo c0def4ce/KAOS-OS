@@ -47,3 +47,6 @@ repository is resolved from `KAOS_ISSUES_REPO`, `KAOS_GITHUB_REPO`, the
 Without `--upload`, the command is a local dry run and prints the path of the
 report it wrote. With `--upload`, it prints the committed GitHub file URL and
 commit SHA.
+
+Uploaded reports are diagnostic evidence only. They are not release evidence;
+the release gate rejects any checklist evidence path under `issues/`.

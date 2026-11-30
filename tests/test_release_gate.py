@@ -88,6 +88,16 @@ class TestReleaseGate(unittest.TestCase):
         issues = validate_document(document, ROOT, require_local_artifacts=False)
         self.assertTrue(any("not release evidence" in issue for issue in issues))
 
+    def test_uploaded_reports_are_not_release_evidence(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["evidence"]["spec"] = (
+            "issues/2026-11-30/kaos-log-2026-11-30T13-57-48-00-00-native.json"
+        )
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(
+            any("uploaded diagnostic reports" in issue for issue in issues)
+        )
+
     def test_checklist_never_calls_future_notes_authoritative(self) -> None:
         for check in self.document["required_checks"]:
             evidence = str(check.get("evidence", ""))
