@@ -209,7 +209,8 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 - MCP tools are deny-by-default and require explicit approval; filesystem scope
   comes only from local configuration.
 - The support policy is published: security reports use GitHub private
-  vulnerability reporting and `release_ready` is true. Minimum requirements are
-  AMD Ryzen 5700X, AMD Radeon RX 9060 XT, 32 GB RAM and 50 GB storage.
+  vulnerability reporting and `release_ready` is true. Minimum system requirements
+  are exactly: CPU: AMD Ryzen 5700X, GPU: AMD Raedon 9060 XT, RAAM: 32 GB,
+  Storage: 50 GB.
 - Deliveries are committed and pushed to `origin/main`; the release gate is open
   and KAOS-OS v1.0.0 will be released officially at minimal stability.
