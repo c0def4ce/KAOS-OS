@@ -15,3 +15,6 @@ agent-policy.json
 
 # Local signed test-release bundles
 dist/
+
+# Local planning provenance; never part of the source release
+.future_features/

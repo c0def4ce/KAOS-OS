@@ -116,6 +116,21 @@ class TestReleaseGate(unittest.TestCase):
             self.document["evidence"]["log_report_notes"], "docs/log/README.md"
         )
 
+    def test_planning_notes_unbundled_check_is_recorded(self) -> None:
+        check = next(
+            (
+                item
+                for item in self.document["required_checks"]
+                if item.get("id") == "planning-notes-unbundled"
+            ),
+            None,
+        )
+        self.assertIsNotNone(check)
+        self.assertEqual(check["status"], "validated")
+        evidence = str(check["evidence"])
+        self.assertIn("gitignore", evidence)
+        self.assertNotIn(" is authoritative", evidence)
+
     def test_checklist_never_calls_future_notes_authoritative(self) -> None:
         for check in self.document["required_checks"]:
             evidence = str(check.get("evidence", ""))

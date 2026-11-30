@@ -56,6 +56,11 @@
       "evidence": "CI requires every v1.0.0 plane in stable-v1-plan.json to have a backed inventory: installer-calamares, plasma-desktop, developer-toolchains and media-codecs through common-baseline.json with exact inputs and adapter scope, and first-boot-services through its marker/secret-checked inventory. Post-1.0 directions are intentionally unbacked. The gate checks declaration only and does not mark any plane validated."
     },
     {
+      "id": "planning-notes-unbundled",
+      "status": "validated",
+      "evidence": "No .future_features/ notes are tracked in git, and .gitignore excludes the directory from source archives; local copies remain untouched. CI verifies the ignore rule and, where git metadata exists, that no notes are tracked."
+    },
+    {
       "id": "signed-lifecycle",
       "status": "validated",
       "evidence": "Dry-run-by-default kaos update check, rollback and uninstall were exercised on signed apt packages and signed WSL images with data retention."
@@ -222,14 +227,16 @@
     "tests/test_cli_log_report.py": "2fafe2a1fa16b26970c741201b39e8750f5d872ff3038ef311dc347cb20f7885",
     "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c",
     "tools/ci/local_artifacts.py": "5d08a4dcebc654dd1451b3f3fa1087e4755dedb075b967942ab1d58217282bb8",
-    "tests/test_local_artifacts.py": "e93ff92905824bcf48a4c84eeedb339dd2c2449cb263f8206b6d2bda85e9c64b"
+    "tests/test_local_artifacts.py": "e93ff92905824bcf48a4c84eeedb339dd2c2449cb263f8206b6d2bda85e9c64b",
+    ".gitignore": "6962bf47b4d4e6293e92a40365e9ced1437dcfa53206545b98a7626d8efe47f4",
+    "tests/test_future_feature_notes.py": "3a569d060af8e7319f9ebe1fe7c36a81c6fe8fe4ce3a7a9ed82d74ea78cea8ea"
   },
   "stability": {
     "local_poc": "stable",
     "public_rollout": "announced for v1.0.0 at minimal stability",
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
-    "diff": "git diff --check reports only known CRLF normalization warnings for three tracked files",
+    "diff": "git diff --check reports only known CRLF normalization warnings where affected tracked files are modified",
     "validation_matrix": "48 cases, 33 validated, 5 partial, 10 planned"
   }
 }
