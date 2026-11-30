@@ -6,6 +6,7 @@ import base64
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -124,6 +125,21 @@ class TestLogReportCommand(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertNotIn("secret", result["error"])
         self.assertIn("<redacted>", result["error"])
+
+    def test_run_doctor_redacts_nested_report_strings(self) -> None:
+        token_text = "github_pat_" + "A" * 48
+        completed = subprocess.CompletedProcess(
+            ["doctor"],
+            0,
+            stdout=json.dumps({"checks": [{"detail": token_text}]}),
+            stderr="",
+        )
+        with patch.object(log_report.subprocess, "run", return_value=completed):
+            result = log_report.run_doctor("http://127.0.0.1:7610")
+        self.assertTrue(result["ok"])
+        rendered = json.dumps(result)
+        self.assertNotIn(token_text, rendered)
+        self.assertIn("<redacted>", rendered)
 
     def test_parser_does_not_expose_a_token_option(self) -> None:
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):

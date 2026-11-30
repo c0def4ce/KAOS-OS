@@ -122,6 +122,18 @@ def redact_text(value: str) -> str:
     return EMAIL_RE.sub("<email-redacted>", text)
 
 
+def redact_data(value: Any) -> Any:
+    """Return a copy of JSON-like data with every nested string redacted."""
+
+    if isinstance(value, str):
+        return redact_text(value)
+    if isinstance(value, dict):
+        return {key: redact_data(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [redact_data(item) for item in value]
+    return value
+
+
 def redact_config(config: KAOSConfig) -> dict[str, Any]:
     data = asdict(config)
     for key in ("model_dir", "shared_dirs_file", "api_url"):
@@ -189,8 +201,12 @@ def run_doctor(api_url: str) -> dict[str, Any]:
     try:
         report = json.loads(completed.stdout)
     except json.JSONDecodeError as error:
-        return {"ok": False, "error": f"invalid doctor JSON: {error}"}
-    return {"ok": True, "exit_code": completed.returncode, "report": report}
+        return {"ok": False, "error": f"invalid doctor JSON: {redact_text(str(error))}"}
+    return {
+        "ok": True,
+        "exit_code": completed.returncode,
+        "report": redact_data(report),
+    }
 
 
 def collect_hardware() -> dict[str, Any]:

@@ -68,7 +68,7 @@
     {
       "id": "diagnostic-log-report",
       "status": "validated",
-      "evidence": "kaos log report and kaos log -report write structured redacted JSON with no raw environment, token, audit or journal data. Command and doctor failures are redacted before they enter the report; report paths, error messages and upload response output are redacted before printing. --upload is opt-in, reads only KAOS_GITHUB_TOKEN, targets the dated GitHub issue directory through the Contents API, and was verified live with a redacted one-file commit. CI rejects bare GitHub token patterns, Bearer headers, non-GitHub remotes, token CLI options, raw environment values and dot-path repository, branch or filename segments; upload revalidates its directory and final filename, and the release gate forbids uploaded reports from being release evidence or checksum entries."
+      "evidence": "kaos log report and kaos log -report write structured redacted JSON with no raw environment, token, audit or journal data. Command and doctor failures and nested doctor output are redacted before they enter the report; report paths, error messages and upload response output are redacted before printing. --upload is opt-in, reads only KAOS_GITHUB_TOKEN, targets the dated GitHub issue directory through the Contents API, and was verified live with a redacted one-file commit. CI rejects bare GitHub token patterns, Bearer headers, non-GitHub remotes, token CLI options, raw environment values and dot-path repository, branch or filename segments; upload revalidates its directory and final filename, and the release gate forbids uploaded reports from being release evidence or checksum entries."
     },
     {
       "id": "connect-ownership-and-nat",
@@ -223,9 +223,9 @@
     "tests/test_first_boot_inventory.py": "6f5a98ef68eebb194ecfa72fef7e5a725bce48a0f2ad1f0d9313172d14fe440c",
     "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
     "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
-    "kaos/core/log_report.py": "15510da756d51c2bde1df73958a18840d3b3fc7681b4f3f58c18154bc2f5f8b6",
+    "kaos/core/log_report.py": "63a7310abf2de54815bad9a75bb2b89cdcd8284b5da815b3f57d6fdc209cf92b",
     "kaos/core/cli.py": "ed0baa7ec44aa78edc7d33f803deaa51a2c6e48cc1eb38da390843f59b1b926f",
-    "tests/test_cli_log_report.py": "1631ec11eb501b6fa46ded4e8c724822ae37aafc069a1efc7dffa7999bd5b174",
+    "tests/test_cli_log_report.py": "892b38bd29ab74203a5cc283936b44efd9b7d1a001350af4feed72528992693c",
     "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c",
     "tools/ci/local_artifacts.py": "5d08a4dcebc654dd1451b3f3fa1087e4755dedb075b967942ab1d58217282bb8",
     "tests/test_local_artifacts.py": "a4d88b52f4cd7d31491876bbaa4d72fb4fa8e714a78b6c26bfc025fa26e80b74",
