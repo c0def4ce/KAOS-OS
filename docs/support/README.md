@@ -1,8 +1,9 @@
 # KAOS support and rollout policy (Phase 4 PoC draft)
 
-`policy.json` is the machine-checkable draft referenced by
-`.future_features/KAOS.txt` section 11. Run `py tools/ci/support_policy.py` to
-check it.
+`policy.json` is the machine-checkable published policy. It was informed by
+untracked planning notes, but the tracked JSON is authoritative and the notes
+are neither bundled nor release evidence. Run `py tools/ci/support_policy.py`
+to check it.
 
 ## Support window
 

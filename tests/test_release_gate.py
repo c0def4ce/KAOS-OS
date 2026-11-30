@@ -82,6 +82,12 @@ class TestReleaseGate(unittest.TestCase):
         issues = validate_document(document, ROOT)
         self.assertTrue(any("unsafe path" in issue for issue in issues))
 
+    def test_future_feature_notes_are_not_release_evidence(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["evidence"]["spec"] = ".future_features/KAOS.txt"
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(any("not release evidence" in issue for issue in issues))
+
 
 if __name__ == "__main__":
     unittest.main()

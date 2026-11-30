@@ -3,14 +3,16 @@
 Kinetic AI Orchestration System — a WSL-first Ubuntu 26.04.1 platform with a
 native Qt/KDE desktop, Windows interop via KAOS Connect, and modular local AI.
 
-The authoritative specification has been moved to
-[`.future_features/KAOS.txt`](.future_features/KAOS.txt).
+The tracked documents in `docs/`, `kaos/` and `web/` are the authoritative
+source of truth for this repository. The untracked notes under
+`.future_features/` are planning provenance only; they are not bundled with the
+source release and are not release evidence.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
-| `.future_features/KAOS.txt` | Specification v0.2 and roadmap. |
+| `.future_features/` | Untracked planning notes (provenance only; not release evidence). |
 | `docs/adr/` | Architecture decisions 0001–0010. |
 | `docs/api/` | Frozen Platform API v0 contract. |
 | `docs/desktop/` | Qt/KDE licence manifest, package manifest and session contract. |

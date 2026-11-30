@@ -145,8 +145,16 @@ def validate_document(
     if not isinstance(evidence, dict) or not evidence:
         issues.append("evidence must be a non-empty object")
         evidence = {}
+    future_root = (root / ".future_features").resolve()
     for name, relative in evidence.items():
         target = _safe_target(root, str(relative))
+        if target is not None and (
+            target == future_root or future_root in target.parents
+        ):
+            issues.append(
+                f"evidence {name}: .future_features notes are provenance only, not release evidence"
+            )
+            continue
         if target is None or not target.is_file():
             issues.append(f"evidence {name}: missing or unsafe path {relative!r}")
 
