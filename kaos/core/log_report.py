@@ -421,6 +421,7 @@ def upload_report(
     path: str,
     branch: str,
     token: str,
+    message: str | None = None,
 ) -> dict[str, Any]:
     """Create the report file in the repository through the GitHub Contents API."""
 
@@ -443,7 +444,9 @@ def upload_report(
     content = json.dumps(report, indent=2, sort_keys=True).encode("utf-8")
     payload = json.dumps(
         {
-            "message": f"Add KAOS log report {report.get('generated_at', '')}".strip(),
+            "message": (
+                message or f"Add KAOS log report {report.get('generated_at', '')}"
+            ).strip(),
             "content": base64.b64encode(content).decode("ascii"),
             "branch": branch,
         }

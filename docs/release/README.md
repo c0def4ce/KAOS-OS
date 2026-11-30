@@ -10,6 +10,14 @@ py tools/ci/release_gate.py --json
 
 It is also part of `py tools/ci/validate.py` as the `release-gate` check.
 
+## Test stage
+
+The internal test stage `1.0.0-test.1` is documented in `docs/testing/README.md`.
+`py tools/test/run.py` runs the labelled stages, saves a redacted result file and
+uploads it to `test-results/`. Those uploads are never release evidence, and the
+stage release in `docs/release/test-stage.json` is not public and does not change
+`release_ready`.
+
 ## Local test bundle
 
 A signed Phase 4 PoC bundle for live testing is built outside git at

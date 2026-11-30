@@ -96,6 +96,11 @@
       "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check reports only known CRLF normalization warnings where affected tracked files are modified."
     },
     {
+      "id": "test-stage-runner",
+      "status": "partial",
+      "evidence": "tools/test/run.py runs the labelled stages in docs/testing/stages.json: light stages run concurrently and boot stages run one at a time. A local run finished in about 10 s of wall time, against about 30 s of summed stage time. Boot stages skip with an explicit reason when the local image or KAOS_TEST_WSL_DISTRO is absent, and they have not run on this host with a distribution configured. Results are redacted JSON; upload to test-results/ is the default completion step when KAOS_GITHUB_TOKEN is set, and test-results are never release evidence."
+    },
+    {
       "id": "validation-matrix",
       "status": "partial",
       "evidence": "48 cases are tracked (33 validated, 5 partial, 10 planned); host-specific, session-manager/Secure Boot, virtual-console logind limits, stable-v1.0.0 planes and network-variant limits are disclosed on the public roadmap and tied to the validated minimum rig; CI requires a backing inventory for every v1.0.0 plane while keeping each plane planned."
@@ -149,6 +154,8 @@
     "validation_notes": "docs/validation/README.md",
     "connect_notes": "docs/connect/README.md",
     "support_policy": "docs/support/policy.json",
+    "test_stage_release": "docs/release/test-stage.json",
+    "test_stages": "docs/testing/stages.json",
     "desktop_manifest": "docs/desktop/packages.json",
     "desktop_licences": "docs/desktop/licenses.json",
     "plasma_binary_adr": "docs/adr/0009-upstream-plasma-binaries.md",
@@ -175,7 +182,8 @@
     "docs/packaging/common-baseline.json": "81853f7546d2be0b97f47aac8db4b7c60a15a12add71003e53b17addc488c0fa",
     "docs/packaging/README.md": "c75617148ead6e509a1cf61b4b1718045cb64b41428dfe0c72a36c03285fdfe3",
     "docs/native/README.md": "2c25441231dddfb3f25f931b5b4ec6722b0599d983e3b866725c12959f2335e8",
-    "docs/release/README.md": "5155bd880260ccb14c7cf9b9ae49df6d39849049761522506aabce67ed506cbd",
+    "docs/release/README.md": "1739f21b6a4a4bd99712438263356f921d9a5a973d9f5dbb317825d836e88c54",
+    "docs/testing/README.md": "27473b3e3d3bcbb987ca71351090aef15e749c76a339664c345ef6e0d42d2a84",
     "docs/validation/matrix.json": "1f6a0bff9fd4bca108ef7f0306b97dc44868f697edf93d5835726acc4ef30cc3",
     "docs/support/policy.json": "bfaaf394c31156c6d6a59c2e16630a85abe179c1653191485b8bb043b606a5bc",
     "docs/release/local-artifacts.json": "daebfb16f3ddbe4679f0b743bff1ebb44921b29d1a7e83f2808108f18c0b2f50",
@@ -210,7 +218,12 @@
     "tests/test_desktop_licensing.py": "1b5040eed3499f2b3f878e7bf7f569dd117f643ab83b96cb9dc5482b7d307c49",
     "tests/test_desktop_packaging.py": "ff406ac819e2e061e21b986e1587666914101bebdb850dae36efcac87d1d5c04",
     "tests/test_desktop_session.py": "74ccb96dc1a2f4eeaa0636daeac00741cc03351e5225cd4d80e8ebd5ba5d8cdb",
-    "tools/ci/validate.py": "d7240d897589247bf97f57979909c9fc0f01179618b1101018320c4e4a7e3775",
+    "tools/ci/validate.py": "e7d2d8f3641ae6be85b76123d211547812443230a346622121b4ecff1b51a5da",
+    "tools/test/__init__.py": "a5734e26b2a933136f5226061b03a5d5bb8a4bda21761ef21dd40db6f91edf5b",
+    "tools/test/run.py": "ad81a670b3ff8bf7faa0ccc984cec5424210fdec71da112da5c7faeb2450949a",
+    "tests/test_test_runner.py": "c3802b4e6bbf7b9e2f424766b765a723c3bf8fed5b27c38ea955607f44b624fc",
+    "docs/testing/stages.json": "5d1b3ceb9db0096892caf596a2825ba9c9d5503586149a65150adaa93cb0319b",
+    "docs/release/test-stage.json": "9a0064edb242b14895ae912c9c6ac75aa973f7ee74dc5cd45ee8aa9e0e8aabaa",
     "kaos/packaging/__init__.py": "d3d634d6cf72e360c426cd11812ecd140629d2143c4d8cade2b09adfb9e1b385",
     "docs/release/stable-v1-plan.json": "b1ecca5754915a483c927ff7889e93b16819c3420a2b2774df925e63cb48b32c",
     "kaos/packaging/stable_plan.py": "2a3ab285d4aaf1573fa6ba02e1fcc49ca7adc73e872e021e10e59068ec9f5039",
@@ -223,11 +236,11 @@
     "tests/test_first_boot_inventory.py": "6f5a98ef68eebb194ecfa72fef7e5a725bce48a0f2ad1f0d9313172d14fe440c",
     "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
     "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
-    "kaos/core/log_report.py": "60b60f993a1c5cdcffb1d6dae930b543186d6771caa258614870d60a88809b63",
+    "kaos/core/log_report.py": "a687573ac79b0cbf860d13f021a3748c3fcfca6cf9c9bcb20fcde844f0576118",
     "kaos/core/cli.py": "ed0baa7ec44aa78edc7d33f803deaa51a2c6e48cc1eb38da390843f59b1b926f",
     "tests/test_cli_log_report.py": "a046e04bd573d20a9e9db3e9eece2c65f8939870325d477d90a606d71afea644",
     "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c",
-    "tools/ci/local_artifacts.py": "5d08a4dcebc654dd1451b3f3fa1087e4755dedb075b967942ab1d58217282bb8",
+    "tools/ci/local_artifacts.py": "a03379caee8c9de299df93ef9c2ccc853a87a2b4cdca98e5d4282ced839a5e1c",
     "tests/test_local_artifacts.py": "a4d88b52f4cd7d31491876bbaa4d72fb4fa8e714a78b6c26bfc025fa26e80b74",
     ".gitignore": "6962bf47b4d4e6293e92a40365e9ced1437dcfa53206545b98a7626d8efe47f4",
     "tests/test_future_feature_notes.py": "3a569d060af8e7319f9ebe1fe7c36a81c6fe8fe4ce3a7a9ed82d74ea78cea8ea"

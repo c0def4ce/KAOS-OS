@@ -116,6 +116,12 @@ class TestReleaseGate(unittest.TestCase):
             any("not release evidence" in issue for issue in issues)
         )
 
+    def test_uploaded_test_results_are_not_release_evidence(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["evidence"]["spec"] = "test-results/2026-11-30/kaos-test-run.json"
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(any("test results" in issue for issue in issues))
+
     def test_local_artifact_is_not_release_evidence(self) -> None:
         document = copy.deepcopy(self.document)
         document["evidence"]["spec"] = "dist/test-release/SHA256SUMS"

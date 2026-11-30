@@ -17,6 +17,22 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_DIGEST_CACHE: dict[tuple[str, int, int], str] = {}
+
+
+def file_sha256(path: Path) -> str:
+    """Hash a large artifact by streaming it, once per unchanged file state."""
+    stat = path.stat()
+    key = (str(path.resolve()), stat.st_size, stat.st_mtime_ns)
+    digest = _DIGEST_CACHE.get(key)
+    if digest is None:
+        hasher = hashlib.sha256()
+        with path.open("rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                hasher.update(block)
+        digest = hasher.hexdigest()
+        _DIGEST_CACHE[key] = digest
+    return digest
 
 
 def record_path(path: Path | str | None = None) -> Path:
@@ -86,7 +102,7 @@ def inspect_document(
             else:
                 skipped.append(f"{relative}: absent outside local validation host")
             continue
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        actual = file_sha256(target)
         if actual != expected:
             issues.append(
                 f"{label}: {relative} sha256 expected {expected}, got {actual}"

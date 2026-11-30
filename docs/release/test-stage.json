@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "release": "1.0.0-test.1",
+  "phase": "testing",
+  "public": false,
+  "release_ready": false,
+  "summary": "Internal test stage for KAOS-OS 1.0.0. It exercises every test stage on a developer host and uploads the redacted results to the repository. It is not a public release and does not change the release gate.",
+  "stages": [
+    {"id": "static", "label": "T0 static", "title": "Specs, ADRs, licences, release gate and syntax"},
+    {"id": "unit", "label": "T1 unit", "title": "Unit tests for every module"},
+    {"id": "export", "label": "T2 clean export", "title": "Committed HEAD extracted to an empty tree, then validate and unit tests"},
+    {"id": "artifacts", "label": "T3 local artifacts", "title": "Local-only images match their recorded SHA256"},
+    {"id": "boot-live", "label": "T4 boot live", "title": "Live ISO boots under QEMU and reports the shell smoke test"},
+    {"id": "boot-desktop", "label": "T5 boot desktop", "title": "Desktop-test ISO boots and shows a visible KAOS Qt window"},
+    {"id": "boot-plasma", "label": "T6 boot plasma pilot", "title": "Plasma pilot ISO boots through SDDM into an upstream X11 session"}
+  ],
+  "limits": [
+    "Boot stages need a local ISO in dist/native-desktop/ and QEMU, which on Windows runs inside a WSL distribution named by KAOS_TEST_WSL_DISTRO.",
+    "Physical hardware, Secure Boot, Wayland and the logind console-VT matrix are not covered by these stages.",
+    "Uploaded test results live under test-results/ and are never release evidence."
+  ]
+}

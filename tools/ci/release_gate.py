@@ -32,6 +32,7 @@ from tools.ci.local_artifacts import (  # noqa: E402
 VALID_CHECKLIST_STATUSES = ("blocked", "ready", "published")
 VALID_CHECK_STATUSES = ("validated", "partial", "planned")
 VALID_BLOCKER_STATUSES = ("open", "mitigated", "closed")
+REPORT_ONLY_DIRS = ("issues", "test-results")
 
 
 def checklist_path(path: Path | str | None = None) -> Path:
@@ -146,7 +147,7 @@ def validate_document(
         issues.append("evidence must be a non-empty object")
         evidence = {}
     future_root = (root / ".future_features").resolve()
-    issues_root = (root / "issues").resolve()
+    report_roots = [(root / name).resolve() for name in REPORT_ONLY_DIRS]
     dist_root = (root / "dist").resolve()
     for name, relative in evidence.items():
         target = _safe_target(root, str(relative))
@@ -157,11 +158,12 @@ def validate_document(
                 f"evidence {name}: .future_features notes are provenance only, not release evidence"
             )
             continue
-        if target is not None and (
-            target == issues_root or issues_root in target.parents
+        if target is not None and any(
+            target == report_root or report_root in target.parents
+            for report_root in report_roots
         ):
             issues.append(
-                f"evidence {name}: uploaded diagnostic reports are not release evidence"
+                f"evidence {name}: uploaded diagnostic reports and test results are not release evidence"
             )
             continue
         if target is not None and (
@@ -187,11 +189,12 @@ def validate_document(
                 f"checksum {relative}: .future_features notes are provenance only, not release evidence"
             )
             continue
-        if target is not None and (
-            target == issues_root or issues_root in target.parents
+        if target is not None and any(
+            target == report_root or report_root in target.parents
+            for report_root in report_roots
         ):
             issues.append(
-                f"checksum {relative}: uploaded diagnostic reports are not release evidence"
+                f"checksum {relative}: uploaded diagnostic reports and test results are not release evidence"
             )
             continue
         if target is not None and (

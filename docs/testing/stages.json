@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "release": "1.0.0-test.1",
+  "notes": "Stages run by tools/test/run.py. Lane 'light' stages run concurrently; lane 'boot' stages run one at a time because QEMU TCG is CPU-bound. A stage is skipped, not failed, when its prerequisites are absent on this host.",
+  "stages": [
+    {
+      "id": "static",
+      "label": "T0 static",
+      "title": "Specs, ADRs, licences, release gate and syntax",
+      "kind": "command",
+      "lane": "light",
+      "timeout": 600,
+      "command": ["{python}", "tools/ci/validate.py"]
+    },
+    {
+      "id": "unit",
+      "label": "T1 unit",
+      "title": "Unit tests for every module",
+      "kind": "unittest",
+      "lane": "light",
+      "timeout": 900
+    },
+    {
+      "id": "export",
+      "label": "T2 clean export",
+      "title": "Committed HEAD extracted to an empty tree, then validate and unit tests",
+      "kind": "export",
+      "lane": "light",
+      "timeout": 1200
+    },
+    {
+      "id": "artifacts",
+      "label": "T3 local artifacts",
+      "title": "Local-only images match their recorded SHA256",
+      "kind": "command",
+      "lane": "light",
+      "timeout": 1800,
+      "command": ["{python}", "tools/ci/local_artifacts.py", "--require-present"]
+    },
+    {
+      "id": "boot-live",
+      "label": "T4 boot live",
+      "title": "Live ISO boots under QEMU and reports the shell smoke test",
+      "kind": "boot",
+      "lane": "boot",
+      "timeout": 1500,
+      "script": "tools/build/verify-live-iso.sh",
+      "image": "dist/native-desktop/kaos-26.04.1-live-test.iso"
+    },
+    {
+      "id": "boot-desktop",
+      "label": "T5 boot desktop",
+      "title": "Desktop-test ISO boots and shows a visible KAOS Qt window",
+      "kind": "boot",
+      "lane": "boot",
+      "timeout": 1800,
+      "script": "tools/build/verify-desktop-iso.sh",
+      "image": "dist/native-desktop/kaos-26.04.1-desktop-test.iso"
+    },
+    {
+      "id": "boot-plasma",
+      "label": "T6 boot plasma pilot",
+      "title": "Plasma pilot ISO boots through SDDM into an upstream X11 session",
+      "kind": "boot",
+      "lane": "boot",
+      "timeout": 2100,
+      "script": "tools/build/verify-plasma-iso.sh",
+      "image": "dist/native-desktop/kaos-26.04.1-plasma-pilot.iso"
+    }
+  ]
+}

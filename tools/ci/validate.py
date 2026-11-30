@@ -473,6 +473,15 @@ def check_pages_workflow(root: Path = ROOT) -> Check:
     return result
 
 
+def check_test_stages(root: Path = ROOT) -> Check:
+    result = Check("test-stages")
+    sys.path.insert(0, str(root))
+    from tools.test.run import validate_stages
+
+    result.errors.extend(validate_stages(root))
+    return result
+
+
 def run_all(root: Path = ROOT) -> list[Check]:
     return [
         check_openapi(root),
@@ -495,6 +504,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_ai_build(root),
         check_local_artifacts(root),
         check_pages_workflow(root),
+        check_test_stages(root),
     ]
 
 
