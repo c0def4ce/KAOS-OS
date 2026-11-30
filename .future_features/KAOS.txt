@@ -431,8 +431,10 @@ Phase 0 — Decisions and proof of concept (4–6 weeks) [artefacts delivered]
 Phase 1 — Core and Connect MVP (8–12 weeks) [PoC scaffold delivered]
   - Platform API v0 server: kaos/platform_api/ (router, WSL/native adapters,
     service registry, secret store, licence gate).
-  - CLI: kaos/core/cli.py (`python -m kaos`), with status, doctor, service,
-    connect, config, ai and update commands.
+  - CLI: kaos/core/cli.py (`python -m kaos`), with status, doctor, log report,
+    service, connect, config, ai and update commands. `kaos log report` writes
+    a redacted diagnostic JSON report and can upload it to the repository's
+    issues/ directory with an environment-supplied GitHub token.
   - Connect: kaos/connect/paths.py and kaos/connect/shared_dirs.py.
   - Config: kaos/core/config.py.
   - At Phase 1 completion: 95 unit tests in tests/ (all passing); API
@@ -508,7 +510,7 @@ Phase 3 — Native desktop (12–16 weeks) [native shell and ISO evidence delive
     docs/native/README.md. Version 0.1.3 wires the shell's lock/log
     out/restart/shutdown menu entries to logind D-Bus, with a headless
     `--print-session-actions` probe and an offline CI gate.
-  - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
+  - Current suite: 205 unit tests in tests/ (203 pass, 2 skipped).
   - Remaining: exercise the logind calls under a real session manager and
     validate physical display, compositor and Secure Boot integration; these
     limits are disclosed on the public roadmap against the validated minimum
@@ -527,7 +529,7 @@ Phase 4 — Hardening and 1.0 [matrix, published policy and unblocked gate]
     docs/support/policy.json is published with release_ready=true and minimum
     requirements of AMD Ryzen 5700X, AMD Radeon RX 9060 XT, 32 GB RAM and
     50 GB storage.
-  - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
+  - Current suite: 205 unit tests in tests/ (203 pass, 2 skipped).
   - Current stage limits: native-image-flows (real session manager, physical
     display/compositor and Secure Boot), windows-25h2-pin, network-variants and
     older-wsl-builds are mitigated by disclosure against the validated rig.

@@ -122,7 +122,7 @@
     "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
-    "README.md": "cbebe07f406ac848b2bf1c0c41d844f73439d2973afcb7a56311e219acf62f40",
+    "README.md": "c19633b9c87bce50fbd0111e2cf553b863ca24df3551adc922f03e3ac422f866",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
     "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",

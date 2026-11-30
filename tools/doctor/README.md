@@ -28,5 +28,8 @@ Environment overrides for CI and hosts without the relevant commands:
 Exit codes: `0` when there are no failures, `1` when any check fails (or
 with `--strict`, when any check warns).
 
+`python3 -m kaos log report` embeds this JSON report, plus Platform API and
+session evidence, in a redacted diagnostic log. See [`docs/log/README.md`](../../docs/log/README.md).
+
 Checks correspond to `KAOS.txt` v0.2 sections 2.1/2.2 and ADRs 0002,
 0004 and 0006.

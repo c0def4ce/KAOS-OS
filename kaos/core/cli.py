@@ -75,6 +75,39 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return subprocess.run([sys.executable, str(doctor)] + args.doctor_args, check=False).returncode
 
 
+def cmd_log(args: argparse.Namespace) -> int:
+    from kaos.core import log_report
+
+    try:
+        report_args = log_report.parse_log_args(list(getattr(args, "log_args", None) or []))
+        report = log_report.collect_report(args.api_url)
+        destination = log_report.write_report(report, report_args.output)
+        print(f"Report written: {destination}")
+        if not report_args.upload:
+            print("Dry run: pass --upload to send the report to GitHub issues/.")
+            return 0
+
+        token = os.environ.get(log_report.TOKEN_ENV, "")
+        if not token.strip():
+            raise CLIError(
+                f"{log_report.TOKEN_ENV} is required for --upload; set it in the environment"
+            )
+        repo = log_report.resolve_repo(report_args.repo)
+        path = log_report.github_report_path(
+            report_args.issues_dir, destination.name, report["generated_at"]
+        )
+        result = log_report.upload_report(
+            report, repo, path, report_args.branch, token
+        )
+        content = result.get("content") or {}
+        commit = result.get("commit") or {}
+        print(f"Uploaded: {content.get('html_url') or f'{repo}@{path}'}")
+        print(f"Commit: {commit.get('sha', 'unknown')}")
+        return 0
+    except log_report.ReportError as error:
+        raise CLIError(str(error)) from error
+
+
 def cmd_service(args: argparse.Namespace) -> int:
     if args.action == "list":
         print(json.dumps(api_request(args.api_url, "GET", "/v0/services"), indent=2))
@@ -510,6 +543,14 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser = subparsers.add_parser("doctor", help="run platform preflight")
     doctor_parser.add_argument("doctor_args", nargs=argparse.REMAINDER)
     doctor_parser.set_defaults(func=cmd_doctor)
+
+    # A '+' prefix keeps '-report' as a positional token so both
+    # `kaos log report` and `kaos log -report` reach the dedicated parser.
+    log_parser = subparsers.add_parser(
+        "log", help="create and upload diagnostic reports", prefix_chars="+", add_help=False
+    )
+    log_parser.add_argument("log_args", nargs=argparse.REMAINDER)
+    log_parser.set_defaults(func=cmd_log)
 
     service_parser = subparsers.add_parser("service", help="manage exposed services")
     service_parser.add_argument("action", choices=["list", "expose", "withdraw"])

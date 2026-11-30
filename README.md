@@ -48,7 +48,14 @@ python3 -m kaos doctor
 python3 -m kaos desktop validate
 python3 -m kaos desktop probe
 python3 -m kaos profile list
+python3 -m kaos log report
+python3 -m kaos log -report --upload
 ```
+
+`kaos log report` writes a redacted JSON diagnostic report locally. Add
+`--upload` to create it in the repository's `issues/YYYY-MM-DD/` directory via
+the GitHub Contents API. Uploads require `KAOS_GITHUB_TOKEN` in the environment;
+the token is never written to the report. See [`docs/log/README.md`](docs/log/README.md).
 
 ## AI PoC
 
