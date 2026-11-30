@@ -155,9 +155,10 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   firewall rule in both directions are validated. The mirrored run was restored
   to default NAT and the temporary rule was removed. A machine-checked release
    gate audits blockers and artifact checksums; logind session actions are
-   wired and CI-checked but unexercised under a real session manager. Native
-   image flows and remaining host/network variants stay open, so public rollout
-   is blocked.
+   wired and CI-checked but unexercised under a real session manager. The public
+   roadmap now discloses native-image and host/network limits against the
+   validated minimum rig, so the gate is unblocked with `release_ready: true`
+   and v1.0.0 is announced for public official release at minimal stability.
 
 ## Important limitations
 
@@ -167,7 +168,8 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   changes but do not apply firewalls or systemd units.
 - MCP tools are deny-by-default and require explicit approval; filesystem scope
   comes only from local configuration.
-- The support policy is a draft: security reports use GitHub private
-  vulnerability reporting and `release_ready` is false.
-- Deliveries are committed and pushed to `origin/main`; the release gate remains
-  closed and no public rollout is authorised.
+- The support policy is published: security reports use GitHub private
+  vulnerability reporting and `release_ready` is true. Minimum requirements are
+  AMD Ryzen 5700X, AMD Radeon RX 9060 XT, 32 GB RAM and 50 GB storage.
+- Deliveries are committed and pushed to `origin/main`; the release gate is open
+  and KAOS-OS v1.0.0 will be released officially at minimal stability.

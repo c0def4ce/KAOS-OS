@@ -51,6 +51,7 @@ temporarily marked with signed statuses. The Qt/KF6 session ran offscreen, and
 a tampered copy of the repository was rejected by apt with a hash-sum mismatch.
 Version 0.1.2 added accessible labels/descriptions, a Ctrl+Q shortcut and a
 German gettext catalogue; `--print-status` returned the localized greeting under
-`de_DE.UTF-8`. `release_ready` remains false because no native ISO or full
-desktop session was booted, and no Qt or KDE source packages were downloaded or
-rebuilt.
+`de_DE.UTF-8`. Version 0.1.3 added logind D-Bus session actions and was rebuilt
+into signed packages, a signed repository and bootable live/desktop ISO evidence.
+The package manifest keeps `release_ready: false` for per-app execution gating;
+the overall release gate is separately unblocked for v1.0.0.

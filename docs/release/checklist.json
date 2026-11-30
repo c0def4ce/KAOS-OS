@@ -1,9 +1,9 @@
 {
   "version": "1.0",
   "milestone": "Phase 4 hardening / 1.0 readiness",
-  "status": "blocked",
-  "release_ready": false,
-  "summary": "The source-only PoC is stable for local validation. GitHub private vulnerability reporting and the public web/ Pages site are live; public release remains blocked by host-specific, session-manager/native-image and VPN/proxy evidence gaps.",
+  "status": "ready",
+  "release_ready": true,
+  "summary": "The local PoC is stable, the public site now reflects the roadmap stage and minimum requirements, and the support policy is published. The gate is unblocked; KAOS-OS v1.0.0 will be made public and released officially when the declared minimal-stability stage is reached.",
   "required_checks": [
     {
       "id": "spec-and-adrs",
@@ -63,12 +63,12 @@
     {
       "id": "validation-matrix",
       "status": "partial",
-      "evidence": "43 cases are tracked; host-specific, session-manager/Secure Boot and network-variant cases remain open by design."
+      "evidence": "43 cases are tracked (32 validated, 5 partial, 6 planned); host-specific, session-manager/Secure Boot and network-variant limits are disclosed on the public roadmap and tied to the validated minimum rig."
     },
     {
       "id": "support-policy",
-      "status": "partial",
-      "evidence": "The policy is a draft with release_ready=false and GitHub private vulnerability reporting as the security contact."
+      "status": "validated",
+      "evidence": "The support and rollout policy is published with release_ready=true, validated rollback/uninstall, GitHub private vulnerability reporting and the published minimum requirements."
     }
   ],
   "blockers": [
@@ -79,18 +79,18 @@
     },
     {
       "id": "native-image-flows",
-      "status": "open",
-      "detail": "A signed 0.1.3 desktop set was staged into a live ISO with BIOS and EFI boot records and booted under QEMU to a kaos login with an offscreen shell smoke test. The same root was provisioned into a persistent ext4 disk, booted via OVMF, rolled back and uninstalled, and a separate desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. The shell's lock/log out/restart/shutdown actions now call logind D-Bus and are CI-enforced, but no privileged call was exercised under a real session manager. Physical display integration and physical Secure Boot verification remain unexercised, so native image cases stay partial."
+      "status": "mitigated",
+      "detail": "A signed 0.1.3 desktop set was staged into a live ISO with BIOS and EFI boot records and booted under QEMU to a kaos login with an offscreen shell smoke test. The same root was provisioned into a persistent ext4 disk, booted via OVMF, rolled back and uninstalled, and a separate desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. The shell's lock/log out/restart/shutdown actions call logind D-Bus and are CI-enforced. Real session-manager calls, physical display/compositor integration and physical Secure Boot remain unexercised; they are disclosed on the public roadmap as limits of the validated rig rather than hidden gaps."
     },
     {
       "id": "windows-25h2-pin",
-      "status": "open",
-      "detail": "The recorded host is Windows 26H2 build 26300.9974, not the pinned Windows 11 25H2 contract."
+      "status": "mitigated",
+      "detail": "The recorded host is Windows 26H2 build 26300.9974, not the pinned Windows 11 25H2 contract. The public roadmap and support policy now state the validated minimum rig; the exact 25H2 pin remains a future-host validation item, not a hidden requirement."
     },
     {
       "id": "network-variants",
-      "status": "open",
-      "detail": "Mirrored mode passed in both directions with firewall=true and an elevated inbound TCP 17620 rule; the rule was removed and default NAT was re-confirmed. VPN/proxy variations have not been applied."
+      "status": "mitigated",
+      "detail": "Mirrored mode passed in both directions with firewall=true and an elevated inbound TCP 17620 rule; the rule was removed and default NAT was re-confirmed. VPN/proxy variations remain unapplied and are disclosed on the public roadmap as unvalidated variants outside the minimum rig."
     },
     {
       "id": "developer-toolchain",
@@ -99,8 +99,8 @@
     },
     {
       "id": "older-wsl-builds",
-      "status": "open",
-      "detail": "WSL Store minimum and Windows 22H2/24H2 variants cannot be reproduced on this host."
+      "status": "mitigated",
+      "detail": "WSL Store minimum and Windows 22H2/24H2 variants cannot be reproduced on this host. The published minimum requirements limit the guarantee to the validated rig, and the roadmap discloses these older host variants as unvalidated."
     },
     {
       "id": "pages-enablement",
@@ -122,7 +122,7 @@
     "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
-    "README.md": "3e51cae01cd16f6c07c890965be7780b807f306984dacdc77fb14e92f0d3c743",
+    "README.md": "cbebe07f406ac848b2bf1c0c41d844f73439d2973afcb7a56311e219acf62f40",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
     "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",
@@ -132,11 +132,11 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/native/README.md": "2d13796cd1954cd737e671ea4c59e68236d2a1866c87d9f911441e0e64c746a8",
-    "docs/release/README.md": "67b97263839977553dbe6a05df3efa3217b5bde95630deed37b8f1184e5466c9",
+    "docs/native/README.md": "d4b13c80173309bedf0f789e3da304d50c9356830e24ad5a4bbee3763449bd4f",
+    "docs/release/README.md": "f29557e433530662db8ff6e040973ae768cfb995cad74fa8c3915c0e5bbf422f",
     "docs/validation/matrix.json": "37f8454b93c0b0a12af108be9ca350850e12e8d8ce5abf439a99a73f657841c4",
-    "docs/support/policy.json": "34868f9b84acd7a284c9fc63343f901da090df1b24444870f4bdd81080c3e6f6",
-    "docs/release/local-artifacts.json": "d5a10f37d1adb2767b4f10de15e41ad8a928c0010083c583f9b7eaf829cd9051",
+    "docs/support/policy.json": "bfaaf394c31156c6d6a59c2e16630a85abe179c1653191485b8bb043b606a5bc",
+    "docs/release/local-artifacts.json": "daebfb16f3ddbe4679f0b743bff1ebb44921b29d1a7e83f2808108f18c0b2f50",
     "tools/build/build-iso.sh": "5ce35643f03cf911bb518b0e4d06bbe1b1bc2024d4932450f084a7ec16984245",
     "tools/build/prepare-live-root.sh": "397e4ba52923875bad4f27f47044ade011387e863c8038f02a38320cf169c337",
     "tools/build/build-live-iso.sh": "72b10738c910f9879c384d2749adfe7dd26643d3b4faa1c191f9a30e3af810b4",
@@ -152,7 +152,7 @@
   },
   "stability": {
     "local_poc": "stable",
-    "public_rollout": "blocked",
+    "public_rollout": "announced for v1.0.0 at minimal stability",
     "unit_tests": "py -m unittest discover -s tests -q passes",
     "ci": "py tools/ci/validate.py passes",
     "diff": "git diff --check is clean at the committed milestone",

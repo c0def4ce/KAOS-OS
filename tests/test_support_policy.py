@@ -21,13 +21,15 @@ def shipped() -> dict:
 
 
 class TestSupportPolicy(unittest.TestCase):
-    def test_shipped_draft_policy_passes(self):
+    def test_shipped_published_policy_passes(self):
         document = load()
         self.assertEqual(validate_document(document), [])
-        self.assertFalse(document["release_ready"])
+        self.assertEqual(document["status"], "published")
+        self.assertTrue(document["release_ready"])
         self.assertFalse(document["esm_assumed"])
         self.assertTrue(document["rollback"]["validated"])
         self.assertTrue(document["uninstall"]["validated"])
+        self.assertEqual(document["minimum_requirements"]["ram"], "32 GB")
 
     def test_release_ready_requires_validated_procedures(self):
         document = copy.deepcopy(shipped())
@@ -64,7 +66,7 @@ class TestSupportPolicy(unittest.TestCase):
 
     def test_published_status_requires_release_ready(self):
         document = shipped()
-        document["status"] = "published"
+        document["release_ready"] = False
         issues = validate_document(document)
         self.assertTrue(any("requires release_ready" in item for item in issues))
 

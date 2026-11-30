@@ -25,7 +25,8 @@ wrong source and a second deploy workflow.
 
 ## Accuracy notes
 
-The roadmap is deliberately conservative:
+The roadmap reflects the stage actually reached and is deliberately explicit
+about its limits:
 
 - Signed 0.1.3 Qt/KF6 packages, repository and live/desktop ISOs booted under
   QEMU with a visible KAOS window; logind session actions are CI-checked but
@@ -34,9 +35,12 @@ The roadmap is deliberately conservative:
 - ROCm 10.2.0 was validated on `gfx1200`, but the exact Windows 11 25H2 host
   contract was not; the recorded host is 26H2.
 - The matrix records 43 cases (32 validated, 5 partial, 6 planned); native
-  desktop cases remain partial.
-- The local PoC is stable and the machine-checked release gate is blocked with
-  `release_ready=false`; public rollout is unauthorized.
+  desktop cases remain partial and those gaps are disclosed on the page.
+- The support policy is published and the release gate is unblocked with
+  `release_ready: true`. KAOS-OS v1.0.0 will be made public and released
+  officially when the declared minimal-stability stage is reached.
+- Only the validated rig is guaranteed: AMD Ryzen 5700X CPU, AMD Radeon RX
+  9060 XT GPU, 32 GB RAM and 50 GB storage. Other variants remain unvalidated.
 
 Run `py tools/ci/pages_workflow.py` to verify the deployment workflow and
 `py tools/ci/validate.py` for the full offline suite.

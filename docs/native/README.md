@@ -9,8 +9,9 @@ disk, booted through OVMF/EFI, rolled back
 from an observable bad state, and uninstalled. A separate desktop-test root also
 mapped a visible KAOS Qt window on an in-guest Xvfb display and produced a
 nonblank framebuffer capture. No real session manager, physical display or
-physical Secure Boot validation was exercised. The release gate remains
-`blocked` with `release_ready: false`.
+physical Secure Boot validation was exercised. Those limits are now disclosed
+on the public roadmap with a validated minimum rig, and the release gate is
+`ready` with `release_ready: true` for the announced v1.0.0 milestone.
 
 ## What changed
 
@@ -256,4 +257,6 @@ fe92ebc5cecaf61eb20d2ac352645ac4a982a2a00ea653eaa24e4edcc046b4bd  dist/native-de
   was exercised under a real session manager; lock and log out also remain
   unexercised there. A compositor and physical display integration are not
   present.
-- `native-image-flows` therefore stays open and public rollout stays blocked.
+- `native-image-flows` is therefore mitigated by disclosure of the validated
+  rig and the public roadmap, not by those missing validations. KAOS-OS v1.0.0
+  will be made public and released officially at the minimal-stability stage.

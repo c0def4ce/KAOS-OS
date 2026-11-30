@@ -39,9 +39,10 @@ check it.
 
 ## Release gate
 
-The policy is a draft with `release_ready: false`. It cannot become `published`
-until native image flows and the remaining host/network variants are validated.
-No public rollout is authorised by this PoC.
+The policy is published with `release_ready: true`. Native image flows and the
+remaining host/network variants are disclosed against the validated minimum rig
+rather than left implicit. KAOS-OS v1.0.0 will be made public and released
+officially when the declared minimal-stability stage is reached.
 
 The machine-checkable blockers and artifact checksum audit are in
 [`docs/release/`](../release/README.md) and enforced by

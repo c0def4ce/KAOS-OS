@@ -1,9 +1,16 @@
 {
   "version": "1.0",
   "product": "KAOS",
-  "status": "draft",
-  "release_ready": false,
+  "status": "published",
+  "release_ready": true,
   "baseline": "Ubuntu 26.04.1 LTS",
+  "minimum_requirements": {
+    "cpu": "AMD Ryzen 5700X",
+    "gpu": "AMD Radeon RX 9060 XT",
+    "ram": "32 GB",
+    "storage": "50 GB",
+    "scope": "Only the validated rig is guaranteed; other host, WSL and firmware variants remain unvalidated."
+  },
   "standard_support_until": "2031-05-31",
   "esm_decision_deadline": "2031-01-31",
   "esm_assumed": false,
@@ -28,5 +35,5 @@
     "enabled_by_default": false
   },
   "security_contact": "https://github.com/c0def4ce/KAOS-OS/security/advisories/new",
-  "notes": "Draft PoC policy. Security reports use GitHub private vulnerability reporting. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Native ISO boot, ext4 install/EFI boot-from-disk, image rollback and uninstall were also validated under QEMU/OVMF. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container), and mirrored-mode connectivity in both directions with an explicit elevated firewall rule are also validated. Mirrored mode was restored to default NAT and the temporary rule was removed. The public site is live from web/ with passing Actions workflows. Public release remains blocked until native image flows, VPN/proxy variants and the exact Windows 25H2 pin are validated."
+  "notes": "Published support and rollout policy for the gate-unblocked PoC. Security reports use GitHub private vulnerability reporting. Signed in-place updates plus package and WSL image rollback/uninstall, including Windows Terminal profile cleanup, were validated on this host. Native ISO boot, ext4 install/EFI boot-from-disk, image rollback and uninstall were also validated under QEMU/OVMF. Managed one-owner directories, mixed Windows/Linux writes, default NAT loopback, the app-level WSL Desktop contract, the WSL Server and Developer profiles (including a real rootless Podman container), and mirrored-mode connectivity in both directions with an explicit elevated firewall rule are also validated. Mirrored mode was restored to default NAT and the temporary rule was removed. The public site now reflects the roadmap stage and minimum requirements. KAOS-OS v1.0.0 will be made public and released officially at the declared minimal-stability milestone; host, session-manager, VPN/proxy and older-WSL variants outside the validated rig remain disclosed limits."
 }

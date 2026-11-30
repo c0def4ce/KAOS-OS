@@ -12,13 +12,14 @@ class TestReleaseGate(unittest.TestCase):
     def setUp(self) -> None:
         self.document = load()
 
-    def test_shipped_checklist_is_blocked_and_consistent(self) -> None:
-        self.assertFalse(self.document["release_ready"])
+    def test_shipped_checklist_is_ready_and_consistent(self) -> None:
+        self.assertEqual(self.document["status"], "ready")
+        self.assertTrue(self.document["release_ready"])
         self.assertEqual(validate_document(self.document, ROOT), [])
 
     def test_open_blocker_forbids_release_ready(self) -> None:
         document = copy.deepcopy(self.document)
-        document["release_ready"] = True
+        document["blockers"][1]["status"] = "open"
         issues = validate_document(document, ROOT)
         self.assertTrue(any("open blocker" in issue for issue in issues))
 

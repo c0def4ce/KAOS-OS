@@ -75,5 +75,6 @@ them. Terminal cleanup was exercised on an isolated `settings.json` containing
 comments: the KAOS profile and scheme were removed while an unrelated Ubuntu
 profile and Campbell scheme survived.
 
-`release_ready` remains false: native image flows and Windows Terminal profile
-cleanup are still outside this command set.
+The desktop package manifest still keeps `release_ready: false` for execution
+gating: native image flows and Windows Terminal profile cleanup are outside this
+command set. The overall release gate is separately unblocked for v1.0.0.

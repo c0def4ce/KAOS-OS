@@ -29,19 +29,25 @@ image rollback and uninstall now have real QEMU/OVMF evidence, and a separate
 desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. The
 0.1.3 shell maps its session actions to logind D-Bus and CI checks the mapping,
 but no privileged call was exercised under a real session manager. Physical
-Secure Boot also remains open, so `native-image-flows` stays open.
+Secure Boot also remains unexercised, so `native-image-flows` is recorded as
+mitigated by disclosure of the validated rig and published roadmap, not as a
+completed validation.
 
 ## Current decision
 
 The local PoC is stable: unit tests, offline CI checks, the validation matrix,
-signed manifests and the committed working tree are consistent. The checklist
-encodes this as `stability.local_poc = stable` and
-`stability.public_rollout = blocked`. The release gate is still **blocked** and
-`release_ready` remains `false`. No public rollout is authorised.
+signed manifests, the published support policy and the committed working tree
+are consistent. The public site now reflects the actual roadmap stage and the
+minimum system requirements, so the checklist records
+`stability.local_poc = stable` and
+`stability.public_rollout = announced for v1.0.0 at minimal stability`. The
+release gate is **unblocked** and `release_ready` is `true`. KAOS-OS v1.0.0 will
+be made public and released officially when the declared minimal-stability
+stage is reached.
 
 The audit cross-checks:
 
-- the support policy's `release_ready` value and draft status;
+- the support policy's `release_ready` value and published status;
 - the validation matrix summary and case evidence;
 - SHA256 of every signed model manifest/signature, public keyring, desktop
   manifest, licence manifest, support policy and the final `.wsl` image;
@@ -57,9 +63,9 @@ commands, ADR-0005 one-owner Connect behaviour, default NAT, the app-level WSL
 Desktop contract, the WSL Server service lifecycle and the WSL Developer profile
 with a real rootless Podman container are recorded as validated. Mirrored networking also passed in both
 directions with `firewall=true` and an explicit elevated per-port rule, then
-returned to default NAT with the rule removed. The matrix and support policy
-are marked partial because host-specific, native and VPN/proxy cases remain
-open.
+returned to default NAT with the rule removed. The matrix keeps native cases
+partial, while the published support policy and public roadmap disclose the
+host-specific, native and VPN/proxy limits of the validated rig.
 
 ## Open blockers
 

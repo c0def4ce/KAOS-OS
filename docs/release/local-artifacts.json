@@ -42,7 +42,7 @@
       "sha256": "fc0d84f47e307425e47e41bbd2ba3bd629681feeac96bc7ede2f9a98f5fce952",
       "kind": "release-notes",
       "local_only": true,
-      "notes": "TEST-only install and verification instructions; public rollout remains blocked."
+      "notes": "TEST-only install and verification instructions; public v1.0.0 rollout is announced for the minimal-stability milestone."
     },
     {
       "path": "dist/test-release/SHA256SUMS",
