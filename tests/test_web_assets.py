@@ -63,6 +63,27 @@ class TestWebAssets(unittest.TestCase):
             css_class,
         )
 
+    def test_hero_icon_has_no_inline_or_stylesheet_ring(self) -> None:
+        hero = section_between(
+            "<!-- CINEMATIC HERO SECTION -->", '<section id="architecture"'
+        )
+        emblem = next(
+            tag for tag in tags(hero) if attribute(tag, "src") == HERO_ICON
+        )
+        inline_style = attribute(emblem, "style")
+        self.assertEqual(inline_style, "")
+        related_css = "\n".join(
+            re.findall(r"\.animate-emblem\s*\{([^}]*)\}", CSS)
+        )
+        self.assertIsNone(
+            re.search(
+                r"\b(?:ring|border|rounded|orbital|box-shadow|cyan)\b",
+                inline_style + "\n" + related_css,
+                flags=re.IGNORECASE,
+            ),
+            inline_style + "\n" + related_css,
+        )
+
     def test_accent_is_not_labeled_as_mascot_or_ship(self) -> None:
         text = re.sub(r"<[^>]+>", " ", HTML)
         self.assertIsNone(re.search(r"\bmascot\b", text, flags=re.IGNORECASE))
