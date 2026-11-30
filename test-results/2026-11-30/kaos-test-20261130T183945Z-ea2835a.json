@@ -1,0 +1,94 @@
+{
+  "commit": "ea2835ac74d4737e57c226c4b90fe5a22aeff578",
+  "dirty": true,
+  "duration_s": 708.0,
+  "finished_at": "2026-11-30T18:51:33+00:00",
+  "generated_at": "2026-11-30T18:39:45+00:00",
+  "host": {
+    "adapter": "native",
+    "os": "Windows",
+    "python": "3.12.10",
+    "release": "11"
+  },
+  "overall": "pass",
+  "release": "1.0.0-test.1",
+  "run_id": "20261130T183945Z-ea2835a",
+  "schema": "kaos-test-results/1",
+  "stages": [
+    {
+      "duration_s": 10.1,
+      "id": "static",
+      "label": "T0 static",
+      "lane": "light",
+      "output_tail": "[OK] openapi\n[OK] adr-index\n[OK] licences\n[OK] desktop-manifest\n[OK] common-baseline\n[OK] stable-plan\n[OK] first-boot-inventory\n[OK] plane-coverage\n[OK] validation-matrix\n[OK] support-policy\n[OK] release-gate\n[OK] externals\n[OK] python-syntax\n[OK] shell-syntax\n[OK] wsl-config\n[OK] desktop-a11y\n[OK] desktop-session-actions\n[OK] ai-build\n[OK] local-artifacts\n    SKIP: kaos.wsl: verified locally\n    SKIP: dist/test-release/kaos.wsl: verified locally\n    SKIP: dist/test-release/manifest.json: verified locally\n    SKIP: dist/test-release/KAOS-OS-ab65f2b-source.tar.gz: verified locally\n    SKIP: dist/test-release/BUILD-INFO.json: verified locally\n    SKIP: dist/test-release/TEST-RELEASE.md: verified locally\n    SKIP: dist/test-release/SHA256SUMS: verified locally\n    SKIP: dist/test-release/SHA256SUMS.asc: verified locally\n    SKIP: dist/test-release/kaos-release-keyring.gpg: verified locally\n    SKIP: dist/native-desktop/kaos-26.04.1-live-test.iso: verified locally\n    SKIP: dist/native-desktop/kaos-26.04.1-desktop-test.iso: verified locally\n    SKIP: dist/native-desktop/kaos-26.04.1-data-test.iso: verified locally\n    SKIP: dist/native-desktop/debs/kaos-session_0.1.3_amd64.deb: verified locally\n    SKIP: dist/native-desktop/debs/kaos-settings_0.1.3_all.deb: verified locally\n    SKIP: dist/native-desktop/debs/kaos-ai-chat_0.1.3_all.deb: verified locally\n    SKIP: dist/native-desktop/debs/kaos-terminal_0.1.3_all.deb: verified locally\n    SKIP: dist/native-desktop/debs/kaos-files_0.1.3_all.deb: verified locally\n    SKIP: dist/native-desktop/repo/kaos-archive-keyring.gpg: verified locally\n    SKIP: dist/native-desktop/repo/kaos-archive-keyring.asc: verified locally\n    SKIP: dist/native-desktop/repo/dists/resolute/InRelease: verified locally\n    SKIP: dist/native-desktop/repo/dists/resolute/Release.gpg: verified locally\n[OK] pages-workflow\n[OK] test-stages\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Specs, ADRs, licences, release gate and syntax"
+    },
+    {
+      "duration_s": 8.2,
+      "id": "unit",
+      "label": "T1 unit",
+      "lane": "light",
+      "output_tail": "Report written: report.json\n----------------------------------------------------------------------\nRan 322 tests in 7.930s\n\nOK (skipped=2)\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Unit tests for every module"
+    },
+    {
+      "duration_s": 12.2,
+      "id": "export",
+      "label": "T2 clean export",
+      "lane": "light",
+      "output_tail": ": absent outside local validation host\n    SKIP: dist/test-release/manifest.json: absent outside local validation host\n    SKIP: dist/test-release/KAOS-OS-ab65f2b-source.tar.gz: absent outside local validation host\n    SKIP: dist/test-release/BUILD-INFO.json: absent outside local validation host\n    SKIP: dist/test-release/TEST-RELEASE.md: absent outside local validation host\n    SKIP: dist/test-release/SHA256SUMS: absent outside local validation host\n    SKIP: dist/test-release/SHA256SUMS.asc: absent outside local validation host\n    SKIP: dist/test-release/kaos-release-keyring.gpg: absent outside local validation host\n    SKIP: dist/native-desktop/kaos-26.04.1-live-test.iso: absent outside local validation host\n    SKIP: dist/native-desktop/kaos-26.04.1-desktop-test.iso: absent outside local validation host\n    SKIP: dist/native-desktop/kaos-26.04.1-data-test.iso: absent outside local validation host\n    SKIP: dist/native-desktop/debs/kaos-session_0.1.3_amd64.deb: absent outside local validation host\n    SKIP: dist/native-desktop/debs/kaos-settings_0.1.3_all.deb: absent outside local validation host\n    SKIP: dist/native-desktop/debs/kaos-ai-chat_0.1.3_all.deb: absent outside local validation host\n    SKIP: dist/native-desktop/debs/kaos-terminal_0.1.3_all.deb: absent outside local validation host\n    SKIP: dist/native-desktop/debs/kaos-files_0.1.3_all.deb: absent outside local validation host\n    SKIP: dist/native-desktop/repo/kaos-archive-keyring.gpg: absent outside local validation host\n    SKIP: dist/native-desktop/repo/kaos-archive-keyring.asc: absent outside local validation host\n    SKIP: dist/native-desktop/repo/dists/resolute/InRelease: absent outside local validation host\n    SKIP: dist/native-desktop/repo/dists/resolute/Release.gpg: absent outside local validation host\n[OK] pages-workflow\n[OK] test-stages\n\n== unit ==\nReport written: report.json\n----------------------------------------------------------------------\nRan 322 tests in 1.733s\n\nOK (skipped=6)\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Committed HEAD extracted to an empty tree, then validate and unit tests"
+    },
+    {
+      "duration_s": 4.7,
+      "id": "artifacts",
+      "label": "T3 local artifacts",
+      "lane": "light",
+      "output_tail": "Local artifacts: OK\n  SKIP: kaos.wsl: verified locally\n  SKIP: dist/test-release/kaos.wsl: verified locally\n  SKIP: dist/test-release/manifest.json: verified locally\n  SKIP: dist/test-release/KAOS-OS-ab65f2b-source.tar.gz: verified locally\n  SKIP: dist/test-release/BUILD-INFO.json: verified locally\n  SKIP: dist/test-release/TEST-RELEASE.md: verified locally\n  SKIP: dist/test-release/SHA256SUMS: verified locally\n  SKIP: dist/test-release/SHA256SUMS.asc: verified locally\n  SKIP: dist/test-release/kaos-release-keyring.gpg: verified locally\n  SKIP: dist/native-desktop/kaos-26.04.1-live-test.iso: verified locally\n  SKIP: dist/native-desktop/kaos-26.04.1-desktop-test.iso: verified locally\n  SKIP: dist/native-desktop/kaos-26.04.1-data-test.iso: verified locally\n  SKIP: dist/native-desktop/debs/kaos-session_0.1.3_amd64.deb: verified locally\n  SKIP: dist/native-desktop/debs/kaos-settings_0.1.3_all.deb: verified locally\n  SKIP: dist/native-desktop/debs/kaos-ai-chat_0.1.3_all.deb: verified locally\n  SKIP: dist/native-desktop/debs/kaos-terminal_0.1.3_all.deb: verified locally\n  SKIP: dist/native-desktop/debs/kaos-files_0.1.3_all.deb: verified locally\n  SKIP: dist/native-desktop/repo/kaos-archive-keyring.gpg: verified locally\n  SKIP: dist/native-desktop/repo/kaos-archive-keyring.asc: verified locally\n  SKIP: dist/native-desktop/repo/dists/resolute/InRelease: verified locally\n  SKIP: dist/native-desktop/repo/dists/resolute/Release.gpg: verified locally\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Local-only images match their recorded SHA256"
+    },
+    {
+      "duration_s": 114.2,
+      "id": "boot-live",
+      "label": "T4 boot live",
+      "lane": "boot",
+      "output_tail": "[1/2] Booting /mnt/c//Users/321/Desktop/KAOS-OS/dist/native-desktop/kaos-26.04.1-live-test.iso for up to 300s\n[2/2] Checking serial boot report\nKAOS_LIVE_BOOT=1\nUTC=2026-11-30T18:41:37Z\n7.0.0-44-generic\n827 /usr/bin/kaos-session\nLIVE_ISO_BOOT_VERIFIED=1\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Live ISO boots under QEMU and reports the shell smoke test"
+    },
+    {
+      "duration_s": 180.7,
+      "id": "boot-desktop",
+      "label": "T5 boot desktop",
+      "lane": "boot",
+      "output_tail": "WORK_DIR=/tmp/tmp.OhLPkZ8zGt\n[1/3] Booting /mnt/c//Users/321/Desktop/KAOS-OS/dist/native-desktop/kaos-26.04.1-desktop-test.iso for up to 900s\n[2/3] Checking visible Qt session evidence\n[3/3] Decoding and checking the window framebuffer\nXWD_HEADER=105 VERSION=7 DEPTH=24 SIZE=640x240 NCOLORS=256\nXWD_BYTES=617577 PIXEL_SAMPLE=200000 UNIQUE_BYTES=255\n             \u251c\u2500841 /usr/bin/kaos-session\nKAOS_WINDOW_ID=0x200007\n  dimensions:    800x600 pixels (203x152 millimeters)\nSERIAL_LOG=/tmp/tmp.OhLPkZ8zGt/desktop-boot.log\nXWD_OUTPUT=/tmp/tmp.OhLPkZ8zGt/kaos-window.xwd\nVISIBLE_DESKTOP_CAPTURE_VERIFIED=1\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Desktop-test ISO boots and shows a visible KAOS Qt window"
+    },
+    {
+      "duration_s": 413.1,
+      "id": "boot-plasma",
+      "label": "T6 boot plasma pilot",
+      "lane": "boot",
+      "output_tail": "WORK_DIR=/tmp/tmp.slrN00G56H\n[1/3] Booting /mnt/c//Users/321/Desktop/KAOS-OS/dist/native-desktop/kaos-26.04.1-plasma-pilot.iso for up to 1200s\n[2/3] Checking SDDM, KWin and logind evidence\n[3/3] Decoding and checking the Plasma framebuffer\nXWD_HEADER=107 VERSION=7 DEPTH=24 SIZE=800x600 NCOLORS=256\nXWD_BYTES=1923179 PIXEL_SAMPLE=400000 UNIQUE_BYTES=200\n[    0.000000] Linux version 7.0.0-44-generic (buildd@lcy02-amd64-068) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 (Ubuntu 7.0.0-44.44-generic 7.0.14)\nSDDM_ACTIVE=active\nKAOS_PLASMA_DISPLAY=:0\nKAOS_LOGIND_SESSION=1\nType=x11\nKWIN_PIDS=1178 /usr/bin/kwin_x11 --replace\nPLASMASHELL_PIDS=1207 /usr/bin/plasmashell --no-respawn\nKAOS_PLASMA_WINDOW_ID=0x1400072\nSERIAL_LOG=/tmp/tmp.slrN00G56H/plasma-boot.log\nXWD_OUTPUT=/tmp/tmp.slrN00G56H/plasma-root.xwd\nNATIVE_PLASMA_PILOT_VERIFIED=1\n",
+      "reason": "",
+      "status": "pass",
+      "title": "Plasma pilot ISO boots through SDDM into an upstream X11 session"
+    }
+  ],
+  "summary": {
+    "fail": 0,
+    "pass": 7,
+    "skip": 0
+  }
+}
