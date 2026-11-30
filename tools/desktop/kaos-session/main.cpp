@@ -6,6 +6,10 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QDateTime>
+#include <QDBusConnection>
+#include <QDBusInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -22,10 +26,50 @@
 #include <QSystemTrayIcon>
 #include <QTimer>
 #include <QToolBar>
+#include <QVariantList>
 #include <QVBoxLayout>
 #include <QWidget>
 
 #include <cstdio>
+
+namespace {
+constexpr char kLogin1Service[] = "org.freedesktop.login1";
+constexpr char kLogin1Path[] = "/org/freedesktop/login1";
+constexpr char kLogin1Interface[] = "org.freedesktop.login1.Manager";
+
+// All privileged session actions go through logind. A missing or failed call is
+// reported to the user instead of pretending that the action happened.
+bool requestLogin1(
+    const QString &method, const QVariantList &arguments, QString &detail)
+{
+    const QDBusConnection bus = QDBusConnection::systemBus();
+    if (!bus.isConnected()) {
+        detail = i18n("Session manager unavailable.");
+        return false;
+    }
+
+    QDBusInterface manager(
+        QString::fromLatin1(kLogin1Service), QString::fromLatin1(kLogin1Path),
+        QString::fromLatin1(kLogin1Interface), bus);
+    if (!manager.isValid()) {
+        detail = i18n("Session manager unavailable.");
+        return false;
+    }
+
+    // callWithArgumentList preserves logind's exact signatures: Lock takes no
+    // argument, TerminateSession takes a session id, and Reboot/PowerOff take a
+    // single boolean. Passing the QVariantList to call() would send it as one
+    // array-of-variants argument and be rejected by logind.
+    const QDBusMessage replyMessage =
+        manager.callWithArgumentList(QDBus::Block, method, arguments);
+    const QDBusReply<void> reply(replyMessage);
+    if (!reply.isValid()) {
+        detail = reply.error().message();
+        return false;
+    }
+    return true;
+}
+} // namespace
 
 int main(int argc, char **argv)
 {
@@ -43,6 +87,15 @@ int main(int argc, char **argv)
 
     if (app.arguments().contains(QStringLiteral("--print-status"))) {
         std::printf("%s\n", greeting.toUtf8().constData());
+        return 0;
+    }
+
+    if (app.arguments().contains(QStringLiteral("--print-session-actions"))) {
+        std::printf(
+            "service=%s\ninterface=%s\n"
+            "lock=Lock\nlogout=TerminateSession\n"
+            "restart=Reboot\nshutdown=PowerOff\n",
+            kLogin1Service, kLogin1Interface);
         return 0;
     }
 
@@ -152,21 +205,48 @@ int main(int argc, char **argv)
         window.statusBar()->showMessage(i18n("Settings updated."));
     };
 
+    auto reportSessionAction =
+        [tray, &window](const QString &label, bool ok, const QString &detail) {
+            const QString message = ok
+                ? i18n("%1 requested.").arg(label)
+                : i18n("%1 failed: %2.").arg(label, detail);
+            tray->showMessage(i18n("KAOS"), message);
+            window.statusBar()->showMessage(message);
+        };
+    auto requestSessionAction = [&reportSessionAction](
+                                    const QString &label, const QString &method,
+                                    const QVariantList &arguments) {
+        QString detail;
+        const bool ok = requestLogin1(method, arguments, detail);
+        reportSessionAction(label, ok, ok ? QString() : detail);
+    };
+
     auto *sessionMenu = new QMenu(panel);
     sessionMenu->addAction(i18n("Settings..."), openSettings);
     sessionMenu->addSeparator();
-    sessionMenu->addAction(i18n("Lock session"), [tray, &window]() {
-        tray->showMessage(i18n("KAOS"), i18n("Session locked."));
-        window.statusBar()->showMessage(i18n("Session locked."));
+    sessionMenu->addAction(i18n("Lock session"), [&requestSessionAction]() {
+        requestSessionAction(i18n("Lock session"), QStringLiteral("Lock"), {});
     });
-    sessionMenu->addAction(i18n("Log out"), &app, &QApplication::quit);
-    sessionMenu->addAction(i18n("Restart..."), [tray, &window]() {
-        tray->showMessage(i18n("KAOS"), i18n("Restart requires a session manager."));
-        window.statusBar()->showMessage(i18n("Restart requires a session manager."));
+    sessionMenu->addAction(i18n("Log out"), [&reportSessionAction]() {
+        const QString sessionId = qEnvironmentVariable("XDG_SESSION_ID");
+        if (sessionId.isEmpty()) {
+            reportSessionAction(i18n("Log out"), false,
+                i18n("Log out requires a logind session."));
+            return;
+        }
+        QString detail;
+        const bool ok = requestLogin1(
+            QStringLiteral("TerminateSession"), QVariantList{QVariant(sessionId)},
+            detail);
+        reportSessionAction(i18n("Log out"), ok, ok ? QString() : detail);
     });
-    sessionMenu->addAction(i18n("Shut down..."), [tray, &window]() {
-        tray->showMessage(i18n("KAOS"), i18n("Shutdown requires a session manager."));
-        window.statusBar()->showMessage(i18n("Shutdown requires a session manager."));
+    sessionMenu->addAction(i18n("Restart..."), [&requestSessionAction]() {
+        requestSessionAction(i18n("Restart..."), QStringLiteral("Reboot"),
+            QVariantList{QVariant(true)});
+    });
+    sessionMenu->addAction(i18n("Shut down..."), [&requestSessionAction]() {
+        requestSessionAction(i18n("Shut down..."), QStringLiteral("PowerOff"),
+            QVariantList{QVariant(true)});
     });
     auto *sessionButton = new QPushButton(i18n("Session"), panel);
     sessionButton->setMenu(sessionMenu);

@@ -141,8 +141,10 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 - **Phase 3**: Qt/KF6 `kaos-session` plus four helper packages were built,
   signed, installed and gate-checked in WSL. Accessibility markers, a German
   localisation catalogue and an expanded panel/launcher/notification/settings
-  shell were validated. A non-bootable data ISO was staged; no ISO or full
-  native desktop session has been booted.
+  shell were validated. A non-bootable data ISO was staged, then a bootable
+  live ISO and a persistent EFI install were exercised under QEMU. Version
+  0.1.3 wires the shell's lock/log out/restart/shutdown menu entries to logind
+  D-Bus; no privileged action was invoked in a real session.
 - **Phase 4**: validation matrix and draft support policy are enforced by CI.
   Signed in-place updates plus package and WSL image rollback/uninstall,
   including Windows Terminal profile cleanup with data retention, passed and
@@ -152,8 +154,10 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
   container), and mirrored-mode connectivity with an explicit elevated
   firewall rule in both directions are validated. The mirrored run was restored
   to default NAT and the temporary rule was removed. A machine-checked release
-  gate audits blockers and artifact checksums; native image flows and remaining
-  host/network variants stay open, so public rollout is blocked.
+   gate audits blockers and artifact checksums; logind session actions are
+   wired and CI-checked but unexercised under a real session manager. Native
+   image flows and remaining host/network variants stay open, so public rollout
+   is blocked.
 
 ## Important limitations
 

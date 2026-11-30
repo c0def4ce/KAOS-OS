@@ -92,23 +92,26 @@ msgstr "Einstellungen …"
 msgid "Lock session"
 msgstr "Sitzung sperren"
 
-msgid "Session locked."
-msgstr "Sitzung gesperrt."
-
 msgid "Log out"
 msgstr "Abmelden"
 
 msgid "Restart..."
 msgstr "Neustart …"
 
-msgid "Restart requires a session manager."
-msgstr "Für einen Neustart ist ein Sitzungsmanager erforderlich."
-
 msgid "Shut down..."
 msgstr "Herunterfahren …"
 
-msgid "Shutdown requires a session manager."
-msgstr "Für das Herunterfahren ist ein Sitzungsmanager erforderlich."
-
 msgid "Session"
 msgstr "Sitzung"
+
+msgid "%1 requested."
+msgstr "%1 angefordert."
+
+msgid "%1 failed: %2."
+msgstr "%1 fehlgeschlagen: %2."
+
+msgid "Session manager unavailable."
+msgstr "Sitzungsmanager nicht verfügbar."
+
+msgid "Log out requires a logind session."
+msgstr "Abmelden erfordert eine logind-Sitzung."

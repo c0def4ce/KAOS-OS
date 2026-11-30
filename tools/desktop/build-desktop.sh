@@ -90,7 +90,7 @@ mkdir -p "$SESSION_ROOT/DEBIAN"
 cp -a "$WORK_DIR/session-root/usr" "$SESSION_ROOT/usr"
 write_copyright "$SESSION_ROOT" "kaos-session"
 write_control "$SESSION_ROOT" "kaos-session" "amd64" \
-    "libqt6widgets6, libqt6gui6, libqt6core6t64, libkf6configcore6, libkf6i18n6, libkf6windowsystem6, kf6-breeze-icon-theme" \
+    "libqt6widgets6, libqt6gui6, libqt6dbus6, libqt6core6t64, libkf6configcore6, libkf6i18n6, libkf6windowsystem6, kf6-breeze-icon-theme" \
     "Minimal KAOS Qt/KDE session PoC" \
     "A small Qt 6 window that reads KConfig settings and uses KI18n."
 dpkg-deb --build --root-owner-group "$SESSION_ROOT" \

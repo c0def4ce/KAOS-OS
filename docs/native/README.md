@@ -1,10 +1,11 @@
 # Native desktop and ISO evidence (Phase 4 PoC)
 
 This record covers the native-only desktop shell, live ISO and install-flow work
-completed on 2026-11-29. It is **partial evidence**: the Qt/KF6 shell, signed
-packages and a bootable live ISO were built and booted under QEMU TCG to a live
-login with an offscreen shell smoke test. The same signed root was then
-provisioned into a persistent ext4 disk, booted through OVMF/EFI, rolled back
+completed on 2026-11-29 and its 0.1.3 logind follow-up on 2026-11-30. It is
+**partial evidence**: the Qt/KF6 shell, signed packages and a bootable live ISO
+were built and booted under QEMU TCG to a live login with an offscreen shell
+smoke test. The same signed root was then provisioned into a persistent ext4
+disk, booted through OVMF/EFI, rolled back
 from an observable bad state, and uninstalled. A separate desktop-test root also
 mapped a visible KAOS Qt window on an in-guest Xvfb display and produced a
 nonblank framebuffer capture. No real session manager, physical display or
@@ -16,8 +17,9 @@ physical Secure Boot validation was exercised. The release gate remains
 - `tools/desktop/kaos-session/main.cpp` provides a panel with launcher, clock and
   notification menus, a settings dialog, session lock/log out/restart and
   shutdown menu entries, a system-tray notification path, an accessible status
-  label and a `Ctrl+Q` shortcut. Restart and shutdown report that a real session
-  manager is still required; they are not wired to system power management.
+  label and a `Ctrl+Q` shortcut. Version 0.1.3 replaces the advisory lock/log
+  out/restart/shutdown messages with logind D-Bus calls; see the session-action
+  section below.
 - `tools/desktop/kaos-session/po/de.po` and `po/kaos-session.pot` cover the new
   strings. All user-facing text goes through KI18n.
 - `tools/build/build-iso.sh` now uses the repository ADR-0002 helper to detect
@@ -27,7 +29,7 @@ physical Secure Boot validation was exercised. The release gate remains
   non-bootable warning when no boot image is present. Paths can be overridden
   with `KAOS_ISO_BOOT_IMAGE`, `KAOS_ISO_BOOT_CATALOG` and `KAOS_ISO_EFI_IMAGE`.
 - `tools/build/prepare-live-root.sh` extracts the pinned WSL image, installs the
-  five signed 0.1.2 KAOS packages from the local signed apt repository, adds a
+  five signed 0.1.3 KAOS packages from the local signed apt repository, adds a
   generic kernel, `live-boot`, X11, disk/filesystem and EFI bootloader tools, and
   a `kaos` user with virtual-terminal and serial autologin.
 - `tools/build/build-live-iso.sh` assembles the ISO tree: isolinux BIOS boot, a
@@ -51,15 +53,17 @@ physical Secure Boot validation was exercised. The release gate remains
 
 ## Build evidence
 
-Inside `kaos-build`, with `KAOS_DESKTOP_VERSION=0.1.2`:
+Inside `kaos-build`, with `KAOS_DESKTOP_VERSION=0.1.3` (the 0.1.2 chain was
+rebuilt after the logind change; paths and hashes below refer to 0.1.3):
 
 1. `tools/desktop/build-desktop.sh` built all five `.deb` packages, including
    the expanded `kaos-session`, and published a signed apt repository.
 2. `python3 -m kaos desktop licenses`, `packages`, `validate`, `probe
-   --adapter native` and `launch --id kaos-session --adapter native` passed.
-3. `launch --execute` passed offscreen with an out-of-tree `packages.json`
-   temporarily marked `release_ready: true` and every package `signed`. The
-   shipped `docs/desktop/packages.json` is unchanged and remains
+   --adapter native` and `launch --id kaos-session --adapter native` were rerun
+   for 0.1.3 and passed; `desktop-cli.log` records the output.
+3. `launch --execute` passed offscreen in the earlier chain with an out-of-tree
+   `packages.json` temporarily marked `release_ready: true` and every package
+   `signed`. The shipped `docs/desktop/packages.json` is unchanged and remains
    `release_ready: false`.
 4. The apt `InRelease` file verifies against the exported keyring with GPG key
    `7A4B33AB11EE13763CC6E5B40F93EBE0C8CD7775` (`KAOS Native Desktop PoC
@@ -91,9 +95,10 @@ Inside `kaos-build`, with `KAOS_DESKTOP_VERSION=0.1.2`:
 
    ```text
    KAOS_LIVE_BOOT=1
-   UTC=2026-11-29T22:59:11Z
+   UTC=2026-11-30T05:40:22Z
    7.0.0-44-generic
-   841 /usr/bin/kaos-session
+   823 /usr/bin/kaos-session
+   LIVE_ISO_BOOT_VERIFIED=1
    ```
 
    `tools/build/verify-live-iso.sh` reproduced this result repeatedly with
@@ -111,23 +116,61 @@ only by Xvfb/X11 utilities and two test services. The resulting local-only ISO
 was booted with `tools/build/verify-desktop-iso.sh`. The serial log recorded:
 
 ```text
-Active: active (running) ... kaos-live-shell.service
-Main PID: 842 (kaos-session)
-842 /usr/bin/kaos-session
-QT_QPA_PLATFORM=xcb
-dimensions:    800x600 pixels (203x152 millimeters)
-0x200007 "KAOS": ("kaos-session" "kaos-session")  640x240+0+0  +0+0
+841 /usr/bin/kaos-session
 KAOS_WINDOW_ID=0x200007
+  dimensions:    800x600 pixels (203x152 millimeters)
 XWD_HEADER=105 VERSION=7 DEPTH=24 SIZE=640x240 NCOLORS=256
-XWD_BYTES=617577 PIXEL_SAMPLE=200000 UNIQUE_BYTES=255
+XWD_BYTES=617577 PIXEL_SAMPLE=200000 UNIQUE_BYTES=254
 VISIBLE_DESKTOP_CAPTURE_VERIFIED=1
 ```
 
 The decoded window capture is 617,577 bytes; a 200,000-byte pixel sample has
-255 distinct byte values, so the window is not a blank framebuffer. This proves
+254 distinct byte values, so the window is not a blank framebuffer. This proves
 that the packaged Qt/KF6 shell maps and renders a visible window inside the
 booted guest. Xvfb is a virtual X server in that guest: this is not a physical
 display, a compositor, or a real session manager.
+
+## Session action wiring (0.1.3)
+
+Version 0.1.3 links `Qt6::DBus` and declares `libqt6dbus6` as a runtime
+dependency. The panel's session menu now calls
+`org.freedesktop.login1.Manager` on the system bus:
+
+| Menu entry | logind method |
+|---|---|
+| Lock session | `Lock` |
+| Log out | `TerminateSession` with `XDG_SESSION_ID` |
+| Restart... | `Reboot` with `ask-for-auth=true` |
+| Shut down... | `PowerOff` with `ask-for-auth=true` |
+
+The helper uses `callWithArgumentList` so the D-Bus signatures match logind:
+`Lock` receives no argument, `TerminateSession` receives one session id string,
+and `Reboot`/`PowerOff` receive one boolean. Passing the `QVariantList` to
+`call()` would have sent a single array-of-variants argument and been rejected.
+
+A disconnected bus, an invalid manager or a rejected method call is reported in
+the status bar and tray; `Log out` without `XDG_SESSION_ID` reports that a
+logind session is required. In `kaos-build` the packaged binary printed:
+
+```text
+service=org.freedesktop.login1
+interface=org.freedesktop.login1.Manager
+lock=Lock
+logout=TerminateSession
+restart=Reboot
+shutdown=PowerOff
+```
+
+`kaos-session --print-status` returned `KAOS session is running` under both
+`C` and `de_DE.UTF-8` chroot invocations because the prepared root has no
+generated German locale; an earlier offscreen check with `de_DE.UTF-8` returned
+`KAOS-Sitzung läuft` from the German catalogue. The offscreen event loop stayed
+alive until its five-second timeout. `tools/ci/validate.py` enforces the
+D-Bus service, interface, methods, argument-list call, CMake link and package
+dependency through `desktop-session-actions`. **No privileged action was
+invoked**: reboot, power-off and session termination were not exercised under a
+real session manager, so this is wiring evidence, not a session-manager
+validation.
 
 ## Install, persistence, rollback and uninstall
 
@@ -140,12 +183,14 @@ the ESP, and booted from the disk with OVMF. The serial log recorded:
 ```text
 PARTITIONS_READY=1
 ROOT_FSTYPE=ext4
+ROOT_UUID=314ba2b9-c935-41c4-bcbf-f28fe2f24d36
+ESP_UUID=C4CB-0A6C
 BOOTLOADER_INSTALLED=1
 NATIVE_INSTALL_VERIFIED=1
 BOOT_MODE=OVMF-EFI
 Linux version 7.0.0-44-generic
 KAOS_LIVE_BOOT=1
-UTC=2026-11-29T22:45:17Z
+UTC=2026-11-30T05:43:05Z
 714 /usr/bin/kaos-session
 ```
 
@@ -156,12 +201,12 @@ installer running inside the live ISO.
 `tools/build/verify-native-rollback.sh` then:
 
 1. captured the known-good disk at SHA256
-   `ac2f248241d112a35818fe85c52758b4a2297ba20a6ca922fb3db33fd5116231`;
+   `9428361bc5684a4b265dc3191a4fffcc20535272356de2a665ba60d19b63fce6`;
 2. wrote `KAOS_ROLLBACK_BAD=1` to `/etc/issue` and booted it, observing the
    marker in the login banner (`BAD_STATE_BOOTED=1`);
 3. restored the exact snapshot, confirmed the restored SHA256 matched, booted
    again without the marker (`ROLLBACK_BOOTED=1`), and observed the boot report
-   with `542 /usr/bin/kaos-session`;
+   with `549 /usr/bin/kaos-session`;
 4. removed both local disk files (`UNINSTALL_OK=1`), leaving the evidence logs.
 
 The installed disk itself was deleted by the uninstall step; the hash above is
@@ -169,8 +214,10 @@ the exact recorded state. These are QEMU/OVMF results, not physical-firmware or
 production-installer results.
 
 Logs and capture files are kept outside git at
-`C:\Users\321\AppData\Local\Temp\opencode\native-iso-evidence\`, including
-`visible-desktop-boot-final.log` and `kaos-window-final.xwd`.
+`C:\Users\321\AppData\Local\Temp\opencode\native-iso-evidence-v013-final\`,
+including `desktop-cli.log`, `session-actions.log`, `live-boot.log`,
+`native-install.log`, `native-rollback.log`, `desktop-boot.log`,
+`inrelease-verify.log` and `artifact-sha256.txt`.
 
 ## Local artifacts
 
@@ -179,18 +226,18 @@ recorded in `docs/release/local-artifacts.json` and verified by
 `py tools/ci/local_artifacts.py --require-present` on this host.
 
 ```text
-d704d6e0c27d59a7c894c8653557524f088a362a38d8a8473e29ecc42f87cf88  dist/native-desktop/kaos-26.04.1-live-test.iso
-cd4bdd6b4247e577b4623a7400684fdb83eac3a5469dd4757413f9378f1e9fb1  dist/native-desktop/kaos-26.04.1-desktop-test.iso
+bb70090f0c9db007819c37101024dc1a6fc0dcb9771c6e968f802f0a37539ae7  dist/native-desktop/kaos-26.04.1-live-test.iso
+e5ddb250f3d3c043455f92846eaf4d511bb40164586abe1cd043a421dca61a5b  dist/native-desktop/kaos-26.04.1-desktop-test.iso
 6558e5209cabfc290bf72b7e606bb15f014c9c7f49562dc6d68390c588ac8a53  dist/native-desktop/kaos-26.04.1-data-test.iso
-4dd67e23523afbf92d5987428ec5134471918601471528c4b865c2e0eea6fd5e  dist/native-desktop/debs/kaos-session_0.1.2_amd64.deb
-7b6f9ae1d37c0884f9e8b921fab783ee6302f5dbc9b4d114092fe589bde5f9a6  dist/native-desktop/debs/kaos-settings_0.1.2_all.deb
-c3d325a99cd23e35decea1dbfd840963bfe21a2ecf96da3d71a68fd5c2ee74ff  dist/native-desktop/debs/kaos-ai-chat_0.1.2_all.deb
-3abcd389522c3d80721e34a1ca5479a3c20c6b4129fba36d1a9eeaf5679b230f  dist/native-desktop/debs/kaos-terminal_0.1.2_all.deb
-cf4acd11549554e80106174b474f3183463539d339592df5d5aa33614a1d65ef  dist/native-desktop/debs/kaos-files_0.1.2_all.deb
+12ca7b6508d9be557e699febdf14f462509a7bd479126f2902c906f0224df92d  dist/native-desktop/debs/kaos-session_0.1.3_amd64.deb
+a16cf6f42a1b8a52208bbe8fe73d28aa67385b79d532f9f17a3a4bb25da830bb  dist/native-desktop/debs/kaos-settings_0.1.3_all.deb
+746fd15e67ae242c076ab5172de10810981dc4bb9a3f3962f72181b3c057228c  dist/native-desktop/debs/kaos-ai-chat_0.1.3_all.deb
+1a0b1198dcb77de9cb4858d682ef0b349ac5fafadac8d55f133635a32658f775  dist/native-desktop/debs/kaos-terminal_0.1.3_all.deb
+1a47c079d5c981c889f4d297a49373c5a52b8be9a3b280f7d5f80954bd164c50  dist/native-desktop/debs/kaos-files_0.1.3_all.deb
 f79f48cc9cc2655a44ba407de1b5523259eda4c749e31c0caa1f7590e4c6d76d  dist/native-desktop/repo/kaos-archive-keyring.gpg
 cd39afabe78ce3b7ec18ab122a9735c09fd0fa5347a30ccc43a7791bd1ebccb8  dist/native-desktop/repo/kaos-archive-keyring.asc
-cd55b185085cb3fcdfbb71397683db5796a697091c3bd958fab739f69cef16e0  dist/native-desktop/repo/dists/resolute/InRelease
-4dd743a5c48b47fddc0ccb53335359bbd9353284cb3647f83b3b6e454cb29701  dist/native-desktop/repo/dists/resolute/Release.gpg
+78bad8e5ba0dc2855f178d1d9f77df79736c58be94ae6efdcc0c25282e66efb5  dist/native-desktop/repo/dists/resolute/InRelease
+fe92ebc5cecaf61eb20d2ac352645ac4a982a2a00ea653eaa24e4edcc046b4bd  dist/native-desktop/repo/dists/resolute/Release.gpg
 ```
 
 ## Still open
@@ -205,6 +252,8 @@ cd55b185085cb3fcdfbb71397683db5796a697091c3bd958fab739f69cef16e0  dist/native-de
   is present in the ISO and installed ESP but has not been validated against a
   real trust store.
 - Native ROCm/GPU behaviour is not validated outside WSL.
-- The shell menu entries for restart and shutdown are advisory only until a
-  session manager is integrated.
+- The restart and shutdown entries are wired to logind, but no privileged call
+  was exercised under a real session manager; lock and log out also remain
+  unexercised there. A compositor and physical display integration are not
+  present.
 - `native-image-flows` therefore stays open and public rollout stays blocked.

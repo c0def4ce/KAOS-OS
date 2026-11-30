@@ -3,7 +3,7 @@
   "milestone": "Phase 4 hardening / 1.0 readiness",
   "status": "blocked",
   "release_ready": false,
-  "summary": "The source-only PoC is stable for local validation. GitHub private vulnerability reporting and the public web/ Pages site are live; public release remains blocked by host-specific, native-image and VPN/proxy evidence gaps.",
+  "summary": "The source-only PoC is stable for local validation. GitHub private vulnerability reporting and the public web/ Pages site are live; public release remains blocked by host-specific, session-manager/native-image and VPN/proxy evidence gaps.",
   "required_checks": [
     {
       "id": "spec-and-adrs",
@@ -28,7 +28,7 @@
     {
       "id": "desktop-packages",
       "status": "validated",
-      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.2 shell was signed and staged into a bootable live ISO that booted under QEMU; shipped packages stay release_ready=false."
+      "evidence": "Real Qt 6.10.2 and KDE Frameworks 6.24.0 packages were built, signed, installed, updated in place and gate-checked; the expanded 0.1.3 shell with logind D-Bus session actions was signed and staged into a bootable live ISO that booted under QEMU; shipped packages stay release_ready=false."
     },
     {
       "id": "signed-lifecycle",
@@ -80,7 +80,7 @@
     {
       "id": "native-image-flows",
       "status": "open",
-      "detail": "A signed 0.1.2 desktop set was staged into a live ISO with BIOS and EFI boot records and booted under QEMU to a kaos login with an offscreen shell smoke test. The same root was provisioned into a persistent ext4 disk, booted via OVMF, rolled back and uninstalled, and a separate desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. A real session manager, physical display integration and physical Secure Boot verification remain unexercised, so native image cases stay partial."
+      "detail": "A signed 0.1.3 desktop set was staged into a live ISO with BIOS and EFI boot records and booted under QEMU to a kaos login with an offscreen shell smoke test. The same root was provisioned into a persistent ext4 disk, booted via OVMF, rolled back and uninstalled, and a separate desktop-test ISO mapped a nonblank visible KAOS Qt window on guest Xvfb. The shell's lock/log out/restart/shutdown actions now call logind D-Bus and are CI-enforced, but no privileged call was exercised under a real session manager. Physical display integration and physical Secure Boot verification remain unexercised, so native image cases stay partial."
     },
     {
       "id": "windows-25h2-pin",
@@ -122,7 +122,7 @@
     "local_artifacts": "docs/release/local-artifacts.json"
   },
   "artifact_checksums": {
-    "README.md": "1c30e9c5168ca567e3cc9b80c5126fac89c0040ab4a524ab7be7e882f508fd03",
+    "README.md": "3e51cae01cd16f6c07c890965be7780b807f306984dacdc77fb14e92f0d3c743",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json": "b5d3cb25d478623766322ec7c1e4e7ebca3ccc129b45af8c0fe61b13e0f3766a",
     "docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig": "799b7d04ed4baf426b0b69c0c2f46377d16d39a110d96b98811a58538dd85fa5",
     "docs/ai/qwen2.5-14b-instruct-q4-k-m.json": "40d6a87bb4971c95d5ff90eecb97d76d5e3f57c4ae7145db51c3879c79366478",
@@ -132,23 +132,23 @@
     "docs/ai/kaos-model-keyring.gpg": "88154eb4e673d3264402cd548f814ab42cc09414aefb21f402431a67e9514f61",
     "docs/desktop/packages.json": "184d16a24200856fdfcda0d4b1f255a65a3ecefd218efd3b053b3e8e3416c3a7",
     "docs/desktop/licenses.json": "6a9e781b71be3b4bd150fed403f49e4f08cd4f8ced8ae59d9d91cdbbd86ad989",
-    "docs/native/README.md": "e50a7b7eb5f2dad7e3e43f8bf917a5186ed2fb846add01c4ea315f48f7164750",
-    "docs/release/README.md": "1eb838671cec5ce0057f52e989d6e96a3696928b088e9a9589a488c9fb5d7808",
-    "docs/validation/matrix.json": "662a5f17ad04b72df2a643b1ada7bf89d96432b36576ce6bfa4e0d1ff67f9250",
+    "docs/native/README.md": "2d13796cd1954cd737e671ea4c59e68236d2a1866c87d9f911441e0e64c746a8",
+    "docs/release/README.md": "67b97263839977553dbe6a05df3efa3217b5bde95630deed37b8f1184e5466c9",
+    "docs/validation/matrix.json": "37f8454b93c0b0a12af108be9ca350850e12e8d8ce5abf439a99a73f657841c4",
     "docs/support/policy.json": "34868f9b84acd7a284c9fc63343f901da090df1b24444870f4bdd81080c3e6f6",
-    "docs/release/local-artifacts.json": "ab73bbc6157a09e8f81d985ab71af83cc8de934772e7b472d8f67e0f02b05116",
+    "docs/release/local-artifacts.json": "d5a10f37d1adb2767b4f10de15e41ad8a928c0010083c583f9b7eaf829cd9051",
     "tools/build/build-iso.sh": "5ce35643f03cf911bb518b0e4d06bbe1b1bc2024d4932450f084a7ec16984245",
-    "tools/build/prepare-live-root.sh": "19f08e363059cbbc1dddabd847a244d90dda052db728b0e585e50d0191d929f4",
+    "tools/build/prepare-live-root.sh": "397e4ba52923875bad4f27f47044ade011387e863c8038f02a38320cf169c337",
     "tools/build/build-live-iso.sh": "72b10738c910f9879c384d2749adfe7dd26643d3b4faa1c191f9a30e3af810b4",
     "tools/build/verify-live-iso.sh": "106ec9765fad26c0323741d3217532f2e24673ea65fece22be860cde4c58c623",
     "tools/build/verify-native-install.sh": "fb4f82f24d2f924458f642f77a154a94e4515f9a14f1aa0cf481ebb5218761c8",
     "tools/build/verify-native-rollback.sh": "96443e20cfa01b0d353cd78dbc0d4644e44136785cf412cf4953df80e6d0c199",
     "tools/build/prepare-desktop-root.sh": "061f6f0789d1a259ef6ca3a9e209fb40d17874cb553d92ba0b438ce8984eb86e",
     "tools/build/verify-desktop-iso.sh": "db222a831fafd30427368f8e6ddd95cde5a7eb71d531e1f01bb06c62b69bb866",
-    "tools/desktop/README.md": "d0bb6768b4eeb4ffd6e2d614283a82b030ad2a855487b1be38a319693c190ae1",
-    "tools/desktop/kaos-session/main.cpp": "ff04434189662b147fe1687777fc4af908410c33e2f8b208f2bda47b0dcde03e",
-    "tools/desktop/kaos-session/po/de.po": "7671311e811fb3dd062824994708c2482f5339d5d2b0cd095b4f9aadf48b7b51",
-    "tools/desktop/kaos-session/po/kaos-session.pot": "e9b6164308b19e465071ac83d87b9b3d1bb7918d53b8f6929ea9ee714c039635"
+    "tools/desktop/README.md": "10c004e070bad54e42065b2845f72a629ed5ff9483e110ba751cd1a8d0960527",
+    "tools/desktop/kaos-session/main.cpp": "a29df9d09672aa3a1dafff10561b9de88b0ac44fca4e77dbefce523728ff1e63",
+    "tools/desktop/kaos-session/po/de.po": "9c0c590444f8e1ffd686c3203a50a2dac8f31910fbe2bd8ed9cc63cddb600387",
+    "tools/desktop/kaos-session/po/kaos-session.pot": "adb0a0629672ba7f856e38cb6be3ade219e3cd6432e776d6bbc4d358381d42a8"
   },
   "stability": {
     "local_poc": "stable",

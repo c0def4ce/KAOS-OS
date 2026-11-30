@@ -87,23 +87,26 @@ msgstr ""
 msgid "Lock session"
 msgstr ""
 
-msgid "Session locked."
-msgstr ""
-
 msgid "Log out"
 msgstr ""
 
 msgid "Restart..."
 msgstr ""
 
-msgid "Restart requires a session manager."
-msgstr ""
-
 msgid "Shut down..."
 msgstr ""
 
-msgid "Shutdown requires a session manager."
+msgid "Session"
 msgstr ""
 
-msgid "Session"
+msgid "%1 requested."
+msgstr ""
+
+msgid "%1 failed: %2."
+msgstr ""
+
+msgid "Session manager unavailable."
+msgstr ""
+
+msgid "Log out requires a logind session."
 msgstr ""

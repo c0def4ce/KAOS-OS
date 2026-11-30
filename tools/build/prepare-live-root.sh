@@ -11,6 +11,9 @@ Usage: $(basename "$0") <wsl-image> <desktop-repo-dir> <root-dir>
 Extracts the pinned WSL image, installs KAOS desktop packages from the local
 signed apt repository, installs a generic kernel with live-boot and X11, then
 configures a kaos user with serial and virtual-terminal autologin.
+
+Environment overrides:
+  KAOS_DESKTOP_VERSION  package version to install (default: 0.1.3)
 EOF
 }
 
@@ -19,6 +22,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 WSL_IMAGE="${1:-}"
 REPO_DIR="${2:-}"
 ROOT_DIR="${3:-}"
+VERSION="${KAOS_DESKTOP_VERSION:-0.1.3}"
 
 [[ -n "$WSL_IMAGE" && -f "$WSL_IMAGE" ]] || { usage; die "WSL image is required"; }
 [[ -n "$REPO_DIR" && -d "$REPO_DIR/repo" ]] || { usage; die "signed repo directory is required"; }
@@ -68,13 +72,16 @@ apt-get update -qq
 apt-get -f install -y -qq || true
 '
 
-echo '[4/6] Installing signed KAOS desktop packages'
-sudo chroot "$ROOT_DIR" /bin/bash -c '
+echo "[4/6] Installing signed KAOS desktop packages ($VERSION)"
+sudo env KAOS_DESKTOP_VERSION="$VERSION" chroot "$ROOT_DIR" /bin/bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt-get install -y -qq --allow-downgrades \
-    kaos-session=0.1.2 kaos-settings=0.1.2 kaos-ai-chat=0.1.2 \
-    kaos-terminal=0.1.2 kaos-files=0.1.2
+    kaos-session="$KAOS_DESKTOP_VERSION" \
+    kaos-settings="$KAOS_DESKTOP_VERSION" \
+    kaos-ai-chat="$KAOS_DESKTOP_VERSION" \
+    kaos-terminal="$KAOS_DESKTOP_VERSION" \
+    kaos-files="$KAOS_DESKTOP_VERSION"
 '
 
 echo '[5/6] Installing kernel, live-boot and X11'

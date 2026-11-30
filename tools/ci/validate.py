@@ -315,6 +315,42 @@ def check_desktop_accessibility(root: Path = ROOT) -> Check:
     return result
 
 
+def check_desktop_session_actions(root: Path = ROOT) -> Check:
+    result = Check("desktop-session-actions")
+    session = root / "tools" / "desktop" / "kaos-session"
+    sources = {
+        "main.cpp": session / "main.cpp",
+        "CMakeLists.txt": session / "CMakeLists.txt",
+        "build-desktop.sh": root / "tools" / "desktop" / "build-desktop.sh",
+    }
+    texts: dict[str, str] = {}
+    for name, path in sources.items():
+        if not path.is_file():
+            result.error(f"missing {path.relative_to(root)}")
+        else:
+            texts[name] = path.read_text(encoding="utf-8")
+    if result.errors:
+        return result
+
+    for marker in (
+        "QDBusConnection::systemBus",
+        "callWithArgumentList",
+        "org.freedesktop.login1.Manager",
+        '"Lock"',
+        '"TerminateSession"',
+        '"Reboot"',
+        '"PowerOff"',
+        "--print-session-actions",
+    ):
+        if marker not in texts["main.cpp"]:
+            result.error(f"kaos-session is missing logind action marker: {marker}")
+    if "Qt6::DBus" not in texts["CMakeLists.txt"]:
+        result.error("kaos-session CMake target does not link Qt6::DBus")
+    if "libqt6dbus6" not in texts["build-desktop.sh"]:
+        result.error("kaos-session package does not declare libqt6dbus6")
+    return result
+
+
 def check_ai_build(root: Path = ROOT) -> Check:
     result = Check("ai-build")
     script = root / "tools" / "ai" / "build-llama.sh"
@@ -373,6 +409,7 @@ def run_all(root: Path = ROOT) -> list[Check]:
         check_shell_scripts(root),
         check_wsl_config(root),
         check_desktop_accessibility(root),
+        check_desktop_session_actions(root),
         check_ai_build(root),
         check_local_artifacts(root),
         check_pages_workflow(root),

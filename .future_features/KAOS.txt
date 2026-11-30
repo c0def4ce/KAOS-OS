@@ -502,9 +502,14 @@ Phase 3 — Native desktop (12–16 weeks) [planning scaffold delivered]
   - WSL gate smoke test: the full desktop gate passed in dry-run mode while
     `--execute` for kaos-session was blocked with an actionable unsigned-package
     error. No Qt or KDE packages were downloaded or built.
-  - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
-  - Remaining: implement the Qt shell itself, build and sign Qt/KDE packages
-    with recorded SPDX metadata, and validate WSLg integration on real hardware.
+  - The 0.1.2 Qt/KF6 shell chain was followed by rebuilt and re-signed 0.1.3
+    packages, repository and bootable native ISO evidence, all recorded in
+    docs/native/README.md. Version 0.1.3 wires the shell's lock/log
+    out/restart/shutdown menu entries to logind D-Bus, with a headless
+    `--print-session-actions` probe and an offline CI gate.
+  - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
+  - Remaining: exercise the logind calls under a real session manager and
+    validate physical display, compositor and Secure Boot integration.
 
 Phase 4 — Hardening and 1.0 [matrix and policy checks delivered]
   - tools/ci/validate.py checks the OpenAPI contract, ADR index consistency,
@@ -515,10 +520,9 @@ Phase 4 — Hardening and 1.0 [matrix and policy checks delivered]
   - docs/validation/matrix.json records 30 cases: 8 validated, 6 partial and
     16 planned, with evidence for the real WSL, WSLg, CPU/HIP and signed-model
     runs. docs/support/policy.json is a draft with release_ready=false.
-  - Current suite: 147 unit tests in tests/ (145 pass, 2 skipped).
-  - Remaining: pinned-stack hardware runs, real signed desktop packages,
-    accessibility and localisation, validated rollback/uninstall and a
-    published rollout/support policy.
+  - Current suite: 194 unit tests in tests/ (192 pass, 2 skipped).
+  - Remaining: real session-manager/Secure Boot runs, additional host and
+    network variants, and a published rollout/support policy.
 
 
 14. Decisions

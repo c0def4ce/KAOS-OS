@@ -15,6 +15,7 @@ from tools.ci.validate import (
     check_ai_build,
     check_desktop_accessibility,
     check_desktop_manifest,
+    check_desktop_session_actions,
     check_licences,
     check_openapi,
     check_python_sources,
@@ -117,6 +118,56 @@ class TestValidation(unittest.TestCase):
         errors = check_desktop_accessibility(self.root).errors
         self.assertTrue(any("setAccessibleName" in error for error in errors))
         self.assertTrue(any("German translation" in error for error in errors))
+
+    def test_shipped_desktop_session_actions_pass(self):
+        self.assertEqual(check_desktop_session_actions().errors, [])
+
+    def test_desktop_session_actions_detect_missing_logind_call(self):
+        session = self.root / "tools" / "desktop" / "kaos-session"
+        session.mkdir(parents=True)
+        (session / "main.cpp").write_text(
+            "int main() { return 0; }\n", encoding="utf-8"
+        )
+        (session / "CMakeLists.txt").write_text(
+            "project(kaos-session)\n", encoding="utf-8"
+        )
+        (self.root / "tools" / "desktop").mkdir(parents=True, exist_ok=True)
+        (self.root / "tools" / "desktop" / "build-desktop.sh").write_text(
+            "#!/usr/bin/env bash\n", encoding="utf-8"
+        )
+        errors = check_desktop_session_actions(self.root).errors
+        self.assertTrue(any("QDBusConnection::systemBus" in error for error in errors))
+        self.assertTrue(any("Qt6::DBus" in error for error in errors))
+        self.assertTrue(any("libqt6dbus6" in error for error in errors))
+
+    def test_desktop_session_actions_require_explicit_argument_list(self):
+        session = self.root / "tools" / "desktop" / "kaos-session"
+        session.mkdir(parents=True)
+        (session / "main.cpp").write_text(
+            "\n".join(
+                (
+                    "QDBusConnection::systemBus",
+                    "org.freedesktop.login1.Manager",
+                    '"Lock"',
+                    '"TerminateSession"',
+                    '"Reboot"',
+                    '"PowerOff"',
+                    "--print-session-actions",
+                    "manager.call(QDBus::Block, method, arguments);",
+                )
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (session / "CMakeLists.txt").write_text(
+            "target_link_libraries(kaos-session Qt6::DBus)\n", encoding="utf-8"
+        )
+        (self.root / "tools" / "desktop").mkdir(parents=True, exist_ok=True)
+        (self.root / "tools" / "desktop" / "build-desktop.sh").write_text(
+            "Depends: libqt6dbus6\n", encoding="utf-8"
+        )
+        errors = check_desktop_session_actions(self.root).errors
+        self.assertTrue(any("callWithArgumentList" in error for error in errors))
 
     def test_ai_build_check_detects_missing_pin(self):
         ai_dir = self.root / "tools" / "ai"
