@@ -100,6 +100,20 @@
         "Files stream directly between devices without a man-in-the-middle store",
         "Transfers stay inside the existing loopback and Connect security boundary"
       ]
+    },
+    {
+      "id": "universal-installer-compatibility",
+      "title": "KAOS Universal Installation Compatibility",
+      "horizon": "post-1.0",
+      "adapters": ["native"],
+      "status": "planned",
+      "source": ".future_features/KAOS Universal Installation Compatibility.txt",
+      "inputs": ["hardware-detection", "firmware-detection", "partition-manager", "bootloader-manager", "recovery-manager", "compatibility-database"],
+      "acceptance": [
+        "Firmware mode and partition table are detected independently before any disk operation",
+        "The installation preview lists every planned disk operation and never silently converts a partition table or overwrites an EFI System Partition",
+        "BIOS, UEFI, GPT and MBR installation paths boot in a VM with signed boot-chain validation where Secure Boot is available"
+      ]
     }
   ]
 }
