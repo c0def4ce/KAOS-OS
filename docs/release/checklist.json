@@ -219,7 +219,7 @@
     "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
     "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
     "kaos/core/log_report.py": "ad10666399101195336db3081078f316a5ad2c9aa6804a7a774e523b5e14131d",
-    "tests/test_cli_log_report.py": "3cf8f23b2bb4c0bf3a61992ac108cc436f79e0187b42fecbe56d43f2c97cc41f",
+    "tests/test_cli_log_report.py": "a298c50f955032a9449ad05c8b492242175708ab1fdf19f43bde24918aca3669",
     "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c"
   },
   "stability": {
