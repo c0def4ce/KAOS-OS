@@ -172,6 +172,20 @@ def validate_document(
         checksums = {}
     for relative, expected in checksums.items():
         target = _safe_target(root, str(relative))
+        if target is not None and (
+            target == future_root or future_root in target.parents
+        ):
+            issues.append(
+                f"checksum {relative}: .future_features notes are provenance only, not release evidence"
+            )
+            continue
+        if target is not None and (
+            target == issues_root or issues_root in target.parents
+        ):
+            issues.append(
+                f"checksum {relative}: uploaded diagnostic reports are not release evidence"
+            )
+            continue
         if target is None or not target.is_file():
             issues.append(f"checksum {relative}: missing or unsafe path")
             continue

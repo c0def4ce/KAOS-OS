@@ -98,6 +98,24 @@ class TestReleaseGate(unittest.TestCase):
             any("uploaded diagnostic reports" in issue for issue in issues)
         )
 
+    def test_future_note_checksum_is_rejected(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["artifact_checksums"][".future_features/KAOS.txt"] = "0" * 64
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(
+            any("not release evidence" in issue for issue in issues)
+        )
+
+    def test_uploaded_report_checksum_is_rejected(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["artifact_checksums"][
+            "issues/2026-11-30/kaos-log-2026-11-30T13-57-48-00-00-native.json"
+        ] = "0" * 64
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(
+            any("not release evidence" in issue for issue in issues)
+        )
+
     def test_diagnostic_log_report_check_is_recorded(self) -> None:
         check = next(
             (

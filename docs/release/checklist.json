@@ -58,7 +58,7 @@
     {
       "id": "planning-notes-unbundled",
       "status": "validated",
-      "evidence": "No .future_features/ notes are tracked in git, and .gitignore excludes the directory from source archives; local copies remain untouched. CI verifies the ignore rule and, where git metadata exists, that no notes are tracked."
+      "evidence": "No .future_features/ notes are tracked in git, and .gitignore excludes the directory from source archives; local copies remain untouched. CI verifies the ignore rule and, where git metadata exists, that no notes are tracked, and the release gate rejects note paths in evidence and checksum entries."
     },
     {
       "id": "signed-lifecycle",
@@ -68,7 +68,7 @@
     {
       "id": "diagnostic-log-report",
       "status": "validated",
-      "evidence": "kaos log report and kaos log -report write structured redacted JSON with no raw environment, token, audit or journal data. --upload is opt-in, reads only KAOS_GITHUB_TOKEN, targets the dated GitHub issue directory through the Contents API, and was verified live with a redacted one-file commit. CI rejects bare GitHub token patterns, Bearer headers, non-GitHub remotes, token CLI options and raw environment values; the release gate forbids uploaded reports from being release evidence."
+      "evidence": "kaos log report and kaos log -report write structured redacted JSON with no raw environment, token, audit or journal data. --upload is opt-in, reads only KAOS_GITHUB_TOKEN, targets the dated GitHub issue directory through the Contents API, and was verified live with a redacted one-file commit. CI rejects bare GitHub token patterns, Bearer headers, non-GitHub remotes, token CLI options and raw environment values; the release gate forbids uploaded reports from being release evidence or checksum entries."
     },
     {
       "id": "connect-ownership-and-nat",
