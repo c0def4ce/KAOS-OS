@@ -116,6 +116,18 @@ class TestReleaseGate(unittest.TestCase):
             any("not release evidence" in issue for issue in issues)
         )
 
+    def test_local_artifact_is_not_release_evidence(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["evidence"]["spec"] = "dist/test-release/SHA256SUMS"
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(any("local-only" in issue for issue in issues))
+
+    def test_local_artifact_checksum_is_rejected(self) -> None:
+        document = copy.deepcopy(self.document)
+        document["artifact_checksums"]["dist/test-release/SHA256SUMS"] = "0" * 64
+        issues = validate_document(document, ROOT, require_local_artifacts=False)
+        self.assertTrue(any("local-only" in issue for issue in issues))
+
     def test_diagnostic_log_report_check_is_recorded(self) -> None:
         check = next(
             (
