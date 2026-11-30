@@ -61,6 +61,11 @@
       "evidence": "Dry-run-by-default kaos update check, rollback and uninstall were exercised on signed apt packages and signed WSL images with data retention."
     },
     {
+      "id": "diagnostic-log-report",
+      "status": "validated",
+      "evidence": "kaos log report and kaos log -report write structured redacted JSON with no raw environment, token, audit or journal data. --upload is opt-in, reads only KAOS_GITHUB_TOKEN, targets the dated GitHub issue directory through the Contents API, and was verified live with a redacted one-file commit. CI rejects bare GitHub token patterns, Bearer headers, non-GitHub remotes, token CLI options and raw environment values; the release gate forbids uploaded reports from being release evidence."
+    },
+    {
       "id": "connect-ownership-and-nat",
       "status": "validated",
       "evidence": "ADR-0005 one-owner locks, mixed Windows/Linux writes, case behaviour, UNC access and host-to-WSL NAT loopback passed in real WSL."
@@ -83,7 +88,7 @@
     {
       "id": "ci-and-tests",
       "status": "validated",
-      "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check reports only the known CRLF normalization warnings for three tracked files."
+      "evidence": "tools/ci/validate.py and the stdlib unittest suite pass locally; git diff --check reports only known CRLF normalization warnings where affected tracked files are modified."
     },
     {
       "id": "validation-matrix",
@@ -148,7 +153,8 @@
     "native_notes": "docs/native/README.md",
     "website_notes": "web/README.md",
     "pages_workflow": ".github/workflows/jekyll-gh-pages.yml",
-    "local_artifacts": "docs/release/local-artifacts.json"
+    "local_artifacts": "docs/release/local-artifacts.json",
+    "log_report_notes": "docs/log/README.md"
   },
   "artifact_checksums": {
     "README.md": "e475c8a59c4973ba3615149262413d81c27ef583ac718126f68e4e0362e62ea4",
@@ -211,7 +217,10 @@
     "kaos/packaging/first_boot.py": "0de53ddd11c5d1afc222b8f25bf150032f6f284f37d2c8b857c2dbe5080e3ee6",
     "tests/test_first_boot_inventory.py": "6f5a98ef68eebb194ecfa72fef7e5a725bce48a0f2ad1f0d9313172d14fe440c",
     "kaos/packaging/plane_coverage.py": "671c1224f5a633dc9998f60a7a49ff30b1edf0f891f8ad643df660a052a9a307",
-    "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648"
+    "tests/test_plane_coverage.py": "7f7a405264fe350b826b7757c78091f053daad13d938c44c4e14e9d77dd43648",
+    "kaos/core/log_report.py": "ad10666399101195336db3081078f316a5ad2c9aa6804a7a774e523b5e14131d",
+    "tests/test_cli_log_report.py": "3cf8f23b2bb4c0bf3a61992ac108cc436f79e0187b42fecbe56d43f2c97cc41f",
+    "docs/log/README.md": "0f4c1ee4d0887bfcac95d2cd57fe920a94e6dd3b4f7c4ab5e62dd3e150d4049c"
   },
   "stability": {
     "local_poc": "stable",

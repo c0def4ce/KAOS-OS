@@ -98,6 +98,24 @@ class TestReleaseGate(unittest.TestCase):
             any("uploaded diagnostic reports" in issue for issue in issues)
         )
 
+    def test_diagnostic_log_report_check_is_recorded(self) -> None:
+        check = next(
+            (
+                item
+                for item in self.document["required_checks"]
+                if item.get("id") == "diagnostic-log-report"
+            ),
+            None,
+        )
+        self.assertIsNotNone(check)
+        self.assertEqual(check["status"], "validated")
+        evidence = str(check["evidence"])
+        self.assertIn("KAOS_GITHUB_TOKEN", evidence)
+        self.assertNotIn("issues/", evidence)
+        self.assertEqual(
+            self.document["evidence"]["log_report_notes"], "docs/log/README.md"
+        )
+
     def test_checklist_never_calls_future_notes_authoritative(self) -> None:
         for check in self.document["required_checks"]:
             evidence = str(check.get("evidence", ""))
