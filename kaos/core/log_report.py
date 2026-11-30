@@ -413,7 +413,14 @@ def upload_report(
             f"{TOKEN_ENV} is required for upload; set it in the environment and never pass it on the command line"
         )
     validate_repo(repo)
-    validate_issues_dir(path.rsplit("/", 1)[0])
+    directory, separator, filename = path.rpartition("/")
+    if (
+        not separator
+        or not SEGMENT_RE.fullmatch(filename)
+        or filename in (".", "..")
+    ):
+        raise ReportError(f"invalid report path: {path!r}")
+    validate_issues_dir(directory)
     if not re.fullmatch(r"[\w.-]+", branch) or branch in (".", ".."):
         raise ReportError(f"invalid branch: {branch!r}")
 

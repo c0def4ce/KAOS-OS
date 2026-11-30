@@ -319,6 +319,14 @@ class TestLogReportCommand(unittest.TestCase):
         with self.assertRaisesRegex(log_report.ReportError, "KAOS_GITHUB_TOKEN"):
             log_report.upload_report({}, "owner/repo", "issues/report.json", "main", "")
 
+    def test_upload_report_rejects_dot_path_filename(self) -> None:
+        for path in ("..", "issues/2026-11-30/..", "issues/2026-11-30/."):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(log_report.ReportError, "invalid report path"):
+                    log_report.upload_report(
+                        {}, "owner/repo", path, "main", "ghp_token"
+                    )
+
     def test_upload_report_rejects_dot_branch(self) -> None:
         with self.assertRaisesRegex(log_report.ReportError, "invalid branch"):
             log_report.upload_report(
