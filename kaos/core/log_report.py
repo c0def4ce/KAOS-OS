@@ -328,6 +328,9 @@ def validate_repo(repo: str) -> str:
     value = repo.strip()
     if not REPO_RE.fullmatch(value):
         raise ReportError(f"invalid GitHub repository: {repo!r}; expected owner/name")
+    owner, name = value.split("/", 1)
+    if owner in (".", "..") or name in (".", ".."):
+        raise ReportError(f"invalid GitHub repository: {repo!r}; expected owner/name")
     return value
 
 
@@ -378,7 +381,11 @@ def validate_issues_dir(value: str) -> str:
 def github_report_path(issues_dir: str, filename: str, generated_at: str) -> str:
     directory = validate_issues_dir(issues_dir)
     date = generated_at[:10]
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not SEGMENT_RE.fullmatch(filename):
+    if (
+        not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)
+        or not SEGMENT_RE.fullmatch(filename)
+        or filename in (".", "..")
+    ):
         raise ReportError("invalid report path components")
     return f"{directory}/{date}/{filename}"
 
@@ -398,7 +405,7 @@ def upload_report(
         )
     validate_repo(repo)
     validate_issues_dir(path.rsplit("/", 1)[0])
-    if not re.fullmatch(r"[\w.-]+", branch):
+    if not re.fullmatch(r"[\w.-]+", branch) or branch in (".", ".."):
         raise ReportError(f"invalid branch: {branch!r}")
 
     content = json.dumps(report, indent=2, sort_keys=True).encode("utf-8")

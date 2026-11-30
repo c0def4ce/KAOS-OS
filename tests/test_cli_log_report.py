@@ -209,6 +209,12 @@ class TestLogReportCommand(unittest.TestCase):
         with self.assertRaises(log_report.ReportError):
             log_report.github_report_path("../secrets", "x.json", "2026-11-30T00:00:00")
 
+    def test_github_report_path_rejects_dot_filename(self) -> None:
+        with self.assertRaises(log_report.ReportError):
+            log_report.github_report_path(
+                "issues", "..", "2026-11-30T05:40:22+00:00"
+            )
+
     def test_resolve_repo_reads_github_remote(self) -> None:
         with (
             patch.dict(os.environ, {}, clear=True),
@@ -269,6 +275,11 @@ class TestLogReportCommand(unittest.TestCase):
         with self.assertRaises(log_report.ReportError):
             log_report.validate_repo("https://private.example.com/team/repo")
 
+    def test_validate_repo_rejects_dot_segments(self) -> None:
+        for value in ("owner/..", "../repo", "./repo", "owner/."):
+            with self.subTest(value=value), self.assertRaises(log_report.ReportError):
+                log_report.validate_repo(value)
+
     def test_upload_report_sends_authenticated_request(self) -> None:
         report = {
             "schema": "kaos-log-report/1",
@@ -307,6 +318,12 @@ class TestLogReportCommand(unittest.TestCase):
     def test_upload_report_requires_token(self) -> None:
         with self.assertRaisesRegex(log_report.ReportError, "KAOS_GITHUB_TOKEN"):
             log_report.upload_report({}, "owner/repo", "issues/report.json", "main", "")
+
+    def test_upload_report_rejects_dot_branch(self) -> None:
+        with self.assertRaisesRegex(log_report.ReportError, "invalid branch"):
+            log_report.upload_report(
+                {}, "owner/repo", "issues/report.json", "..", "ghp_token"
+            )
 
     def test_cmd_log_is_local_only_without_upload(self) -> None:
         report = {
