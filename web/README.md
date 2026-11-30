@@ -26,11 +26,12 @@ wrong source and a second deploy workflow.
 ## Visual assets
 
 `assets/images/kaos_main_icon.png` is the hero image, derived from
-`KAOS_main_icon.png`. `assets/images/kaos_mascot.png` is the ship's mascot,
-derived from `KAOS_Mascot.jpg` (space-pirate axolotl). Both derivatives normalize
-near-black background pixels to the site background `#010101`; the Tailwind
-`kaos.bg`, `body` and scrollbar track use the same value so image edges blend
-into the page without a visible seam.
+`KAOS_main_icon.png`. `assets/images/kaos_accent.png` is the secondary supplied
+artwork, used only as unlabeled decoration in the navbar and footer. Both
+derivatives normalize near-black background pixels to the site background
+`#010101`; the Tailwind `kaos.bg`, `body` and scrollbar track use the same value
+so image edges blend into the page without a visible seam. The hero has no ring
+or border around it.
 
 ## Accuracy notes
 

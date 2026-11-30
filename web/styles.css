@@ -116,24 +116,6 @@ background-color: rgba(0, 229, 255, 0.08);
 50% { transform: translateY(-10px); }
 }
 
-@keyframes spinSlow {
-from { transform: rotate(0deg); }
-to { transform: rotate(360deg); }
-}
-
-@keyframes reverseSlow {
-from { transform: rotate(360deg); }
-to { transform: rotate(0deg); }
-}
-
 .animate-emblem {
 animation: floatSlow 6s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-animation: spinSlow 36s linear infinite;
-}
-
-.animate-reverse-slow {
-animation: reverseSlow 28s linear infinite;
 }
