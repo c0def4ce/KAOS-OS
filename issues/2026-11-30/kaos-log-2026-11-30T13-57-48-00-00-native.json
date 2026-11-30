@@ -1,0 +1,159 @@
+{
+  "doctor": {
+    "exit_code": 1,
+    "ok": true,
+    "report": {
+      "adapter": "native",
+      "api_available": false,
+      "checks": [
+        {
+          "detail": "Not reachable; using local probes",
+          "hint": "Start the KAOS Platform API to get adapter-authoritative results",
+          "name": "Platform API",
+          "status": "WARN"
+        },
+        {
+          "detail": "Detected native adapter",
+          "hint": "",
+          "name": "Adapter",
+          "status": "PASS"
+        },
+        {
+          "detail": "Ubuntu unknown; expected 26.04.1",
+          "hint": "Use Ubuntu 26.04.1 LTS as the build base",
+          "name": "Base release",
+          "status": "FAIL"
+        },
+        {
+          "detail": "Native adapter; not applicable",
+          "hint": "",
+          "name": "WSL build / Windows build",
+          "status": "SKIP"
+        },
+        {
+          "detail": "ROCm version unknown",
+          "hint": "Set KAOS_ROCM_VERSION",
+          "name": "ROCm",
+          "status": "WARN"
+        },
+        {
+          "detail": "Native adapter; driver reported by kernel",
+          "hint": "",
+          "name": "Adrenalin",
+          "status": "SKIP"
+        },
+        {
+          "detail": "GPU architecture unknown",
+          "hint": "Expose via Platform API /v0/gpu",
+          "name": "GPU architecture",
+          "status": "WARN"
+        },
+        {
+          "detail": "No authoritative GPU support result",
+          "hint": "",
+          "name": "GPU stack",
+          "status": "WARN"
+        },
+        {
+          "detail": "No bundled weights in this image",
+          "hint": "",
+          "name": "Model licence gate",
+          "status": "PASS"
+        }
+      ],
+      "generated_at": "2026-11-30T13:57:57+00:00"
+    }
+  },
+  "generated_at": "2026-11-30T13:57:48+00:00",
+  "hardware": {
+    "windows_cpu": {
+      "command": "powershell.exe -NoProfile -Command (Get-CimInstance Win32_Processor).Name",
+      "exit_code": 0,
+      "ok": true,
+      "output": "AMD Ryzen 7 5700X 8-Core Processor"
+    },
+    "windows_gpu": {
+      "command": "powershell.exe -NoProfile -Command (Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join '; '",
+      "exit_code": 0,
+      "ok": true,
+      "output": "AMD Radeon RX 9060 XT"
+    },
+    "windows_memory": {
+      "command": "powershell.exe -NoProfile -Command (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+      "exit_code": 0,
+      "ok": true,
+      "output": "34255245312"
+    },
+    "windows_storage": {
+      "command": "powershell.exe -NoProfile -Command (Get-CimInstance Win32_DiskDrive | ForEach-Object { \"$($_.Model):$($_.Size)\" }) -join '; '",
+      "exit_code": 0,
+      "ok": true,
+      "output": "CT1000P3PSSD8:1000202273280; ST2000DM008-2FR102:2000396321280; Lexar SSD EQ790 1TB:1000202273280"
+    }
+  },
+  "host": {
+    "adapter": "native",
+    "architecture": "64bit",
+    "kernel_release": "11",
+    "machine": "AMD64",
+    "os_release": "",
+    "release": "11",
+    "system": "Windows",
+    "version": "10.0.26300"
+  },
+  "kaos": {
+    "api": {
+      "capabilities": {
+        "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>",
+        "ok": false
+      },
+      "gpu": {
+        "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>",
+        "ok": false
+      },
+      "system_info": {
+        "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>",
+        "ok": false
+      }
+    },
+    "config": {
+      "adapter": "auto",
+      "api_url": "http://127.0.0.1:7610",
+      "model_dir": "/opt/kaos/models",
+      "shared_dirs_file": "",
+      "telemetry": false
+    },
+    "config_path": "~/.config/kaos/config.json",
+    "revision": "88e9d0a"
+  },
+  "packages": {},
+  "redaction": {
+    "policy": "No raw environment, token, agent audit or journal data is collected. Home paths, URLs with user info, secrets and email addresses are redacted."
+  },
+  "schema": "kaos-log-report/1",
+  "session": {
+    "environment_flags": {
+      "DISPLAY": false,
+      "WAYLAND_DISPLAY": false,
+      "WSL_DISTRO_NAME": false,
+      "XDG_CURRENT_DESKTOP": false,
+      "XDG_SESSION_ID": false
+    },
+    "secure_boot": {
+      "command": "powershell.exe -NoProfile -Command try { Confirm-SecureBootUEFI } catch { 'unavailable' }",
+      "exit_code": 0,
+      "ok": true,
+      "output": "unavailable"
+    },
+    "wsl": {
+      "command": "wsl.exe --version",
+      "exit_code": 0,
+      "ok": true,
+      "output": "WSL version: 3.0.5.0\n\nKernel version: 6.18.58.1-1\n\nWSLg version: 1.0.79\n\nMSRDC version: 1.2.7391\n\nDirect3D version: 1.611.1-81528511\n\nDXCore version: 10.0.26100.1-240331-1435.ge-release\n\nWindows version: 10.0.26300.9974"
+    }
+  },
+  "tool": {
+    "command": "python -m kaos log report",
+    "python": "3.12.10"
+  }
+}
