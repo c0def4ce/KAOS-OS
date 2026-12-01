@@ -150,12 +150,14 @@ bash /mnt/c/Users/321/Desktop/KAOS-OS/tools/connect/validate-filesystem.sh
 
 ## Current status
 
-**v1.0.0 at a glance (30 Nov 2026):** the minimal-stability release gate is
+**v1.0.0 at a glance (1 Dec 2026):** the minimal-stability release gate is
 reached (`release_ready: true`, no open blockers). The stable v1.0.0 release
 stage is not reached yet: all five v1.0.0 capability planes are still planned,
 and the stable plan remains `release_ready: false`. Three blockers are closed,
-four are mitigated and none are open. The full breakdown, with what remains, is
-in [`docs/release/v1-progress.md`](docs/release/v1-progress.md).
+four are mitigated and none are open. The first-boot services plane now has a
+marker-gated unit and a verified installed-boot cycle; the other four planes
+remain unbuilt. The full breakdown, with what remains, is in
+[`docs/release/v1-progress.md`](docs/release/v1-progress.md).
 
 - **Phase 0**: real WSL image build, install, OOBE and doctor validation passed.
 - **Phase 1**: WSLg, signed apt repository, signed `.deb` install and tamper
@@ -199,9 +201,13 @@ in [`docs/release/v1-progress.md`](docs/release/v1-progress.md).
    and unbooted. The Calamares installer inputs are declared native-only in the
    same baseline, with no installer built or booted. The media codec inputs are
    also declared native-only, with no audio, Bluetooth or hardware-decode
-   pipeline built or booted. The first-boot inputs are
-   declared in a marker/secret-checked inventory, with no unit implemented or
-   booted. ADR-0009 and ADR-0010 add native-only Plasma groundwork: an
+   pipeline built or booted. The first-boot inputs are now declared in a marker/secret-checked inventory and a
+   marker-gated systemd unit was implemented: it creates the first user, enables
+   ufw with deny-incoming/allow-outgoing and loopback only, and enables automatic
+   security updates, writing `/var/lib/kaos/first-boot-complete` only after
+   success. A persistent EFI install path was verified under QEMU with a full
+   first-boot and reboot cycle. ADR-0009 and ADR-0010 add native-only Plasma
+   groundwork: an
    upstream binary licence channel and a planned second native session. A local
    pilot installed and booted unmodified upstream Plasma/KWin/SDDM on Xvfb and
    captured a nonblank framebuffer; the shipped session remains Qt/KF6, the
@@ -216,6 +222,11 @@ in [`docs/release/v1-progress.md`](docs/release/v1-progress.md).
    a backing inventory for every v1.0.0 plane; post-1.0 directions are
    intentionally unbacked. The untracked notes remain unbundled and are not
    release evidence.
+
+   A test-stage runner (`py tools/test/run.py`) runs seven labelled stages T0 to
+   T6, from static checks through live, desktop and Plasma boots, and uploads a
+   redacted result to `test-results/` by default. A human-readable progress
+   report is published at `docs/release/v1-progress.md`.
 
 ## Important limitations
 
