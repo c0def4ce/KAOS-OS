@@ -1,280 +1,199 @@
-// --- Toast Helper ---
+// KAOS-OS project website interactions.
+// Keep status descriptions aligned with docs/release and docs/validation in the repository.
+
 function showToast(message) {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const toast = document.createElement('div');
-  toast.className = 'px-4 py-2.5 rounded-xl bg-kaos-elevated border border-kaos-cyan text-xs font-mono text-white shadow-xl transition-opacity duration-300';
+  toast.className = 'px-4 py-2.5 rounded-xl bg-kaos-elevated border border-kaos-cyan text-xs font-mono text-white shadow-xl';
   toast.textContent = message;
   container.appendChild(toast);
-  setTimeout(() => {
+  window.setTimeout(() => {
     toast.style.opacity = '0';
-    setTimeout(() => toast.remove(), 300);
-  }, 2800);
+    window.setTimeout(() => toast.remove(), 250);
+  }, 2400);
 }
 
-function copyTextToClipboard(text, label) {
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
+async function copyTextToClipboard(value, label) {
   try {
-    document.execCommand('copy');
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Clipboard unavailable');
+    }
     showToast(`Copied ${label}`);
-  } catch (err) {
-    showToast('Copy failed');
+  } catch (error) {
+    showToast('Copy failed — select the text manually');
   }
-  document.body.removeChild(textarea);
 }
 
-// --- Mobile Menu ---
-const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-if (mobileMenuBtn) {
-  mobileMenuBtn.addEventListener('click', () => {
-    const menu = document.getElementById('mobile-menu');
-    if (menu) menu.classList.toggle('hidden');
-  });
-}
-
-// --- Interactive 5-Layer Architecture Explorer ---
 const archLayers = {
   core: {
-    number: 'LAYER 01',
-    accent: 'cyan',
-    title: 'KAOS Core',
-    subtitle: 'Ubuntu 26.04.1 LTS Foundation, Services & Security',
-    description: 'The bedrock of the operating system. KAOS Core manages declarative system state, GPG-signed .deb repositories, interactive OOBE provisioning, and environment diagnostics via the kaos CLI.',
-    capabilities: [
-      'Built on Ubuntu 26.04.1 LTS ("Resolute Raccoon") with 10-year security support window',
-      'GPG-signed apt repositories with tamper rejection and package rollback',
-      'Preflight diagnostics via kaos doctor checking WSL build, drivers, and mounts',
-      'Zero-telemetry default policy with explicit operator control'
+    number:'LAYER 01', title:'KAOS Core', subtitle:'Ubuntu 26.04.1 LTS foundation, packages and services',
+    description:'The Ubuntu-based foundation for the WSL-first platform. The tracked implementation includes signed package workflows, WSL provisioning and diagnostics through the kaos CLI; native system integration continues separately.',
+    status:'WSL foundation validated · native integration in progress',
+    capabilities:[
+      'Ubuntu 26.04.1 LTS base and shared package foundation',
+      'GPG-signed package workflows and tamper verification',
+      'WSL provisioning, OOBE and preflight diagnostics through kaos doctor',
+      'Native installer and full system integration remain part of the stable-v1 work'
     ],
-    snippetTitle: 'kaos/ & tools/doctor/',
-    snippet: `$ python3 -m kaos doctor
-[OK] Base OS      : Ubuntu 26.04.1 LTS (Resolute Raccoon)
-[OK] Package Repo : GPG signature verified (tamper-check passed)
-[OK] Adapter      : wsl2 (Store build 2.4.4+)
-[OK] Telemetry    : disabled (0 events emitted)`
+    snippet:'$ python3 -m kaos doctor\\n[OK] Base OS      : Ubuntu 26.04.1 LTS\\n[OK] Package Repo : GPG signature verified\\n[OK] Adapter      : wsl2\\n[INFO] Native     : development target'
   },
   ai: {
-    number: 'LAYER 02',
-    accent: 'magenta',
-    title: 'KAOS AI',
-    subtitle: 'Local Inference, Model Management & GPU Acceleration',
-    description: 'First-class local intelligence built around cryptographic model verification and hardware-aware serving. Models stay decoupled from the lean 396 MB base rootfs and run on CPU or AMD ROCm/HIP.',
-    capabilities: [
-      'GPG manifest and signature verification before installing any GGUF model',
-      'Pinned llama.cpp server compiled for CPU or AMD RDNA 4 (gfx1200) ROCm/HIP',
-      'Live VRAM preflight checks via Platform API /v0/gpu before loading weights',
-      'Modular model tiers from compact 0.5B/4B assistants to multi-agent runtimes'
+    number:'LAYER 02', title:'KAOS AI', subtitle:'Local inference, signed models and hardware-aware serving',
+    description:'Local intelligence built around model verification and hardware-aware serving. The repository includes CPU and AMD ROCm/HIP inference paths, with VRAM preflight through the Platform API.',
+    status:'CPU and AMD ROCm/HIP inference validated',
+    capabilities:[
+      'GPG manifest and signature verification before model installation',
+      'Pinned llama.cpp server for CPU or AMD RDNA 4 (gfx1200) ROCm/HIP',
+      'Live VRAM preflight checks through Platform API /v0/gpu',
+      'Model selection depends on available system memory and GPU resources'
     ],
-    snippetTitle: 'kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m',
-    snippet: `$ python3 -m kaos ai manifest-verify \\
-    --manifest docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json \\
-    --signature docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig \\
-    --keyring docs/ai/kaos-model-keyring.gpg
-[VERIFIED] SHA256 & GPG signature valid (Apache-2.0)
-[GPU] /v0/gpu -> gfx1200 detected (14.9 GB VRAM free) • API on :7612`
+    snippet:'$ python3 -m kaos ai manifest-verify --help\\n[VERIFIED] Model manifest and signature\\n[GPU] /v0/gpu -> device preflight\\n[INFO] Runtime  : CPU or ROCm/HIP'
   },
   connect: {
-    number: 'LAYER 03',
-    accent: 'cyan',
-    title: 'KAOS Connect',
-    subtitle: 'Windows/Linux Interoperability, Shared Storage & Networking',
-    description: 'Bridges Windows 11 and Linux cleanly through the frozen Platform API v0 boundary—eliminating fragile path hacks, filesystem lock corruption, and ad-hoc port scripts.',
-    capabilities: [
-      'Managed bidirectional /home/<user>/Shared directories with explicit ownership & locking',
-      'Bidirectional win32 <-> posix path translation (/v0/paths/translate)',
-      'Windows Credential Manager secret vault integration on WSL 2',
-      'Loopback-bound service exposure with clear port forwarding metadata'
+    number:'LAYER 03', title:'KAOS Connect', subtitle:'Windows/Linux interoperability and shared storage',
+    description:'The WSL interoperability boundary. Connect provides managed shared-directory ownership, path translation and service integration; it should not be described as unrestricted automatic bidirectional filesystem synchronisation.',
+    status:'WSL integration and shared-directory controls have evidence',
+    capabilities:[
+      'Managed shared directories with explicit ownership and locking',
+      'Windows (Win32) and Linux (POSIX) path translation',
+      'Windows Credential Manager integration on WSL 2',
+      'Loopback-bound service exposure and network metadata'
     ],
-    snippetTitle: 'Platform API v0 (/v0/paths/translate & /v0/services/expose)',
-    snippet: `{
-  "adapterId": "wsl2",
-  "sharedDir": "/home/kaos/Shared",
-  "ownerPolicy": "linux-authoritative (lockd active)",
-  "secretsBackend": "windows-credential-manager",
-  "apiBind": "127.0.0.1 (loopback-only)"
-}`
+    snippet:'{\\n  "adapterId": "wsl2",\\n  "sharedDir": "/home/kaos/Shared",\\n  "ownerPolicy": "linux-authoritative",\\n  "apiBind": "127.0.0.1"\\n}'
   },
   desktop: {
-    number: 'LAYER 04',
-    accent: 'magenta',
-    title: 'KAOS Desktop',
-    subtitle: 'Custom Qt/KF6 Desktop Shell & WSLg App Integration',
-    description: 'Adapts the graphical experience to the host environment: a full custom Qt/KF6 shell (kaos-session) on native hardware, or seamless individual Linux GUI windows on Windows 11 via WSLg.',
-    capabilities: [
-      'Custom Qt6 + KDE Frameworks (KF6) desktop session for bare-metal Linux',
-      'Individual X11/Wayland GUI app windows on Windows 11 via WSLg',
-      'Start-menu shortcuts, taskbar pinning, and Windows Terminal profile templates',
-      'WSL Desktop validated for individual apps; full shell is native-only per ADR-0001',
-      'Validated via python3 -m kaos desktop validate, probe & tools/desktop/validate-wsl-profile.sh'
+    number:'LAYER 04', title:'KAOS Desktop', subtitle:'Qt/KF6 shell development and WSLg applications',
+    description:'The graphical experience adapts to the host. WSL supports individual Linux GUI applications through WSLg. The custom Qt/KF6 shell is a native Linux development target; its stable shipped session is not yet complete.',
+    status:'WSLg app integration validated · native session partial',
+    capabilities:[
+      'Individual X11/Wayland GUI applications through WSLg',
+      'Qt6 and KDE Frameworks 6 shell packages built and signed',
+      'Native shell and virtual-machine pilot evidence exists',
+      'A stable shipped Wayland desktop session remains planned'
     ],
-    snippetTitle: 'python3 -m kaos desktop probe',
-    snippet: `$ python3 -m kaos desktop probe
-[OK] Toolkit      : Qt6 + KDE Frameworks 6 (KF6)
-[OK] WSL Mode     : WSLg individual app integration active
-[OK] Native Target: signed Qt/KF6 deps; package manifest release_ready=false`
+    snippet:'$ python3 -m kaos desktop probe\\n[OK] Toolkit      : Qt6 + KF6 packages\\n[OK] WSL Mode     : WSLg app integration\\n[INFO] Native     : session release_ready=false'
   },
   developer: {
-    number: 'LAYER 05',
-    accent: 'cyan',
-    title: 'KAOS Developer',
-    subtitle: 'Coding Agents, Terminals, Git & Guardrailed Automation',
-    description: 'A high-velocity workspace combining native Linux ext4 filesystem throughput with guardrailed AI coding agents, pre-wired toolchains, and deterministic CI validation.',
-    capabilities: [
-      'Native Linux ext4 I/O speed for Git repositories, builds, and containers',
-      'MCP agent tool execution is deny-by-default and requires explicit operator approval',
-      'Scoped filesystem access governed strictly by local configuration',
-      'Full Python, C/C++, ROCm/HIP SDKs, and offline CI validation suites'
+    number:'LAYER 05', title:'KAOS Developer', subtitle:'Toolchains, coding agents and reproducible validation',
+    description:'A developer-oriented environment with guardrailed agent tooling and reproducible validation. The WSL Developer profile and rootless Podman have evidence; the expanded cross-adapter toolchain matrix remains planned.',
+    status:'Core developer profile evidence · expanded matrix planned',
+    capabilities:[
+      'Agent tool execution defaults to deny and requires explicit approval',
+      'Scoped filesystem access governed by local configuration',
+      'WSL Developer profile and rootless Podman validation',
+      'Expanded C/C++ toolchain acceptance across WSL and native adapters remains planned'
     ],
-    snippetTitle: 'Guardrailed Agent & Workspace Policy',
-    snippet: `# KAOS Agent & MCP Execution Policy
-mcp_tools_default   = "deny"          # Explicit user approval required
-filesystem_scope    = "/home/kaos/workspace"
-git_auto_push       = false           # Never pushes without consent
-workspace_fs        = "ext4 (native Linux throughput)"`
+    snippet:'# KAOS agent policy\\nmcp_tools_default = "deny"\\nfilesystem_scope  = "/home/kaos/workspace"\\ngit_auto_push     = false'
   }
 };
 
 function selectArchLayer(key) {
   const layer = archLayers[key];
   if (!layer) return;
-
-  const isMagenta = layer.accent === 'magenta';
-  const badgeColor = isMagenta ? 'text-kaos-magenta bg-kaos-magenta/15 border-kaos-magenta/30' : 'text-kaos-cyan bg-kaos-cyan/15 border-kaos-cyan/30';
-  const dotColor = isMagenta ? 'text-kaos-magenta' : 'text-kaos-cyan';
-
-  // Update left stack card styles
-  ['developer', 'desktop', 'connect', 'ai', 'core'].forEach((k, idx) => {
-    const btn = document.getElementById(`layer-btn-${k}`);
-    if (!btn) return;
-    const item = archLayers[k];
-    const numStr = String(5 - idx).padStart(2, '0');
-    const itemMagenta = item.accent === 'magenta';
-
-    if (k === key) {
-      btn.className = itemMagenta
-        ? 'arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border-2 border-kaos-magenta bg-kaos-magenta/5 transition flex items-center justify-between group shadow-lg'
-        : 'arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border-2 border-kaos-cyan bg-kaos-cyan/5 transition flex items-center justify-between group shadow-lg';
-      btn.innerHTML = `
-        <div class="flex items-center gap-4">
-          <span class="w-9 h-9 rounded-xl ${itemMagenta ? 'bg-kaos-magenta text-white' : 'bg-kaos-cyan text-kaos-bg'} flex items-center justify-center font-mono text-xs font-bold">${numStr}</span>
-          <div>
-            <div class="font-bold text-white text-base">${item.title}</div>
-            <div class="text-xs text-slate-300">${item.subtitle.split(',')[0]}</div>
-          </div>
-        </div>
-        <span class="font-mono text-xs font-bold ${itemMagenta ? 'text-kaos-magenta' : 'text-kaos-cyan'}">ACTIVE</span>
-      `;
-    } else {
-      btn.className = 'arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-slate-600 transition flex items-center justify-between group';
-      btn.innerHTML = `
-        <div class="flex items-center gap-4">
-          <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold ${itemMagenta ? 'text-kaos-magenta' : 'text-kaos-cyan'}">${numStr}</span>
-          <div>
-            <div class="font-bold text-white text-base">${item.title}</div>
-            <div class="text-xs text-slate-400">${item.subtitle.split(',')[0]}</div>
-          </div>
-        </div>
-        <span class="font-mono text-xs text-slate-500">→</span>
-      `;
-    }
+  Object.keys(archLayers).forEach((name) => {
+    const button = document.getElementById(`layer-btn-${name}`);
+    if (!button) return;
+    const active = name === key;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', String(active));
+    if (active) button.setAttribute('tabindex', '0');
+    else button.setAttribute('tabindex', '-1');
   });
-
-  // Render right detail panel
   const panel = document.getElementById('arch-detail-panel');
-  if (panel) {
-    panel.innerHTML = `
-      <div class="space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="px-3 py-1 rounded-full border font-mono text-xs font-bold ${badgeColor}">${layer.number}</span>
-          <span class="font-mono text-xs text-slate-400">${layer.snippetTitle}</span>
-        </div>
-
-        <div>
-          <h3 class="text-2xl sm:text-3xl font-extrabold text-white">${layer.title}</h3>
-          <p class="font-mono text-xs sm:text-sm ${dotColor} mt-1">${layer.subtitle}</p>
-        </div>
-
-        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-          ${layer.description}
-        </p>
-
-        <ul class="space-y-2.5 pt-1 text-xs sm:text-sm text-slate-300">
-          ${layer.capabilities.map(cap => `
-            <li class="flex items-start gap-2.5">
-              <span class="${dotColor} font-mono font-bold mt-0.5">▸</span>
-              <span>${cap}</span>
-            </li>
-          `).join('')}
-        </ul>
-      </div>
-
-      <div class="mt-6 pt-5 border-t border-kaos-border">
-        <div class="font-mono text-[11px] uppercase tracking-wider text-slate-500 mb-2">Live Layer Interface</div>
-        <pre class="p-4 rounded-2xl bg-[#05060a] border border-kaos-border font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">${layer.snippet}</pre>
-      </div>
-    `;
-  }
+  if (!panel) return;
+  panel.replaceChildren();
+  const kicker = document.createElement('div');
+  kicker.className = 'detail-kicker';
+  const number = document.createElement('span');
+  number.textContent = layer.number;
+  const status = document.createElement('span');
+  status.textContent = layer.status;
+  kicker.append(number, status);
+  const heading = document.createElement('h3');
+  heading.textContent = layer.title;
+  const subtitle = document.createElement('p');
+  subtitle.className = 'detail-subtitle';
+  subtitle.textContent = layer.subtitle;
+  const description = document.createElement('p');
+  description.className = 'detail-description';
+  description.textContent = layer.description;
+  const list = document.createElement('ul');
+  layer.capabilities.forEach((item) => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    list.appendChild(li);
+  });
+  const code = document.createElement('pre');
+  code.textContent = layer.snippet;
+  panel.append(kicker, heading, subtitle, description, list, code);
 }
 
-// --- Hero / Quickstart Terminal Tabs ---
 const terminalSnippets = {
-  install: `# 1. Import KAOS into WSL 2 (Windows PowerShell)
-PS> wsl --install --from-file .\\kaos.wsl
-PS> wsl -d kaos --exec kaos doctor
-
-# 2. Or run directly from the repo inside WSL
-$ export PYTHONPATH="$PWD"
-$ python3 -m kaos status
-$ python3 -m kaos profile list`,
-  ai: `# Verify GPG signature & install a local GGUF model
-$ python3 -m kaos ai manifest-verify \\
-    --manifest docs/ai/qwen2.5-0.5b-instruct-q4-k-m.json \\
-    --signature docs/ai/qwen2.5-0.5b-instruct-q4-k-m.sig \\
-    --keyring docs/ai/kaos-model-keyring.gpg
-
-$ python3 -m kaos ai install --catalog-id qwen2.5-0.5b-instruct-q4-k-m
-
-# Serve on CPU or AMD ROCm/HIP (with /v0/gpu VRAM preflight)
-$ python3 -m kaos.platform_api.server &
-$ python3 -m kaos ai serve --id qwen2.5-0.5b-instruct-q4-k-m`,
-  desktop: `# Validate Qt/KF6 desktop components in WSLg
-$ python3 -m kaos desktop validate
-$ python3 -m kaos desktop probe
-
-# Build signed desktop .deb packages & local apt repo
-$ ./tools/desktop/build-desktop.sh /tmp/kaos-desktop-artifacts \\
-    'KAOS Desktop <desktop@kaos.invalid>'`
+  install: `# Import a built KAOS WSL package (PowerShell)\\nwsl --install --from-file .\\\\kaos.wsl\\n\\n# Run the preflight diagnostic inside the distribution\\nwsl -d kaos --exec kaos doctor`,
+  ai: `# Inspect the AI commands available in this checkout\\npython3 -m kaos ai --help\\n\\n# Verify a model manifest using the repository's documented inputs\\npython3 -m kaos ai manifest-verify --help\\n\\n# Check the GPU preflight endpoint after starting the platform API\\ncurl http://127.0.0.1:7612/v0/gpu`,
+  test: `# Run the repository validation entry points\\npy tools/ci/validate.py\\npy tools/ci/release_gate.py --json\\npy -m unittest discover -s tests -q\\npy tools/test/run.py --local-only`
 };
-
 let activeTerminal = 'install';
 
 function switchTerminalTab(key) {
+  if (!Object.prototype.hasOwnProperty.call(terminalSnippets, key)) return;
   activeTerminal = key;
-  ['install', 'ai', 'desktop'].forEach(k => {
-    const btn = document.getElementById(`term-tab-${k}`);
-    if (!btn) return;
-    if (k === key) {
-      btn.classList.add('tab-active');
-      btn.classList.remove('border-transparent', 'text-slate-400');
-    } else {
-      btn.classList.remove('tab-active');
-      btn.classList.add('border-transparent', 'text-slate-400');
-    }
+  Object.keys(terminalSnippets).forEach((name) => {
+    const button = document.getElementById(`term-tab-${name}`);
+    if (!button) return;
+    const active = name === key;
+    button.classList.toggle('tab-active', active);
+    button.setAttribute('aria-selected', String(active));
+    button.setAttribute('tabindex', active ? '0' : '-1');
   });
-  const out = document.getElementById('terminal-output');
-  if (out) out.textContent = terminalSnippets[key];
+  const output = document.getElementById('terminal-output');
+  if (output) output.textContent = terminalSnippets[key];
 }
 
 function copyCurrentTerminal() {
   copyTextToClipboard(terminalSnippets[activeTerminal], 'commands');
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
+  const menuButton = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (menuButton && menu) {
+    menuButton.addEventListener('click', () => {
+      const open = menu.classList.toggle('hidden') === false;
+      menuButton.setAttribute('aria-expanded', String(open));
+    });
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      menuButton.setAttribute('aria-expanded', 'false');
+    }));
+  }
   selectArchLayer('ai');
   switchTerminalTab('install');
+
+  // Keyboard support for the architecture tabs.
+  document.querySelectorAll('[role="tab"][id^="layer-btn-"]').forEach((tab) => {
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const tabs = [...document.querySelectorAll('[role="tab"][id^="layer-btn-"]')];
+      const index = tabs.indexOf(tab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 :
+        (index + (event.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      const key = tabs[next].id.replace('layer-btn-', '');
+      selectArchLayer(key);
+    });
+  });
 });

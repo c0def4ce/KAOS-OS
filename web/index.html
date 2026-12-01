@@ -1,480 +1,208 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KAOS — Intelligence Without Boundaries</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/kaos4.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/kaos5.png" />
-  <link rel="apple-touch-icon" href="assets/images/kaos6.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#010101">
+  <meta name="description" content="KAOS-OS is a WSL-first Ubuntu platform for local AI, Windows/Linux interoperability and developer tooling. Explore the architecture, release evidence and roadmap.">
+  <title>KAOS-OS — Project, Architecture &amp; Development</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/kaos4.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/kaos5.png">
+  <link rel="apple-touch-icon" href="assets/images/kaos6.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            kaos: {
-              bg: '#010101',
-              surface: '#0b0e17',
-              elevated: '#121726',
-              border: '#1d253b',
-              cyan: '#00e5ff',
-              magenta: '#ff2a85',
-            }
-          }
-        }
-      }
+      theme: { extend: {
+        fontFamily: { sans: ['Inter','system-ui','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+        colors: { kaos: { bg:'#010101', surface:'#0b0e17', elevated:'#121726', border:'#1d253b', cyan:'#00e5ff', magenta:'#ff2a85' } }
+      }}
     };
   </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-kaos-bg text-slate-200 antialiased selection:bg-kaos-cyan selection:text-kaos-bg">
+<body class="bg-kaos-bg text-slate-200 antialiased">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 w-full bg-kaos-bg/80 backdrop-blur-xl border-b border-kaos-border/80">
+  <header class="site-header sticky top-0 z-40 border-b border-kaos-border/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-3 group">
-        <img src="assets/images/kaos_accent.png" alt="" class="h-9 w-9 object-contain opacity-90" />
+      <a href="#" class="flex items-center gap-3" aria-label="KAOS-OS home">
+        <img src="assets/images/kaos_accent.png" alt="" class="h-9 w-9 object-contain">
         <span class="font-mono font-bold text-lg tracking-widest text-white">KAOS</span>
-        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono tracking-wider bg-kaos-cyan/10 text-kaos-cyan border border-kaos-cyan/30">
-          UBUNTU 26.04.1 LTS
-        </span>
+        <span class="hidden sm:inline-block px-2 py-1 rounded-full text-[10px] font-mono tracking-wider bg-kaos-cyan/10 text-kaos-cyan border border-kaos-cyan/30">UBUNTU 26.04.1</span>
       </a>
-
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-        <a href="#architecture" class="hover:text-kaos-cyan transition">Architecture</a>
-        <a href="#targets" class="hover:text-kaos-cyan transition">WSL 2 vs. Native</a>
-        <a href="#quickstart" class="hover:text-kaos-cyan transition">Quick Start</a>
-        <a href="#roadmap" class="hover:text-kaos-cyan transition">Roadmap</a>
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300" aria-label="Main navigation">
+        <a href="#architecture">Architecture</a><a href="#targets">Deployment</a><a href="#quickstart">Quick start</a><a href="#project-status">Project status</a><a href="#roadmap">Roadmap</a>
       </nav>
-
       <div class="flex items-center gap-3">
-        <a href="#quickstart" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-kaos-cyan text-kaos-bg hover:bg-cyan-300 transition shadow-lg shadow-kaos-cyan/25">
-          Get Started with WSL 2
-        </a>
-        <button id="mobile-menu-btn" aria-label="Menu" class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white bg-kaos-surface border border-kaos-border">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
+        <a href="https://github.com/c0def4ce/KAOS-OS" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold border border-kaos-border hover:border-kaos-cyan transition">View source ↗</a>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-kaos-surface border border-kaos-border" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
-
-    <div id="mobile-menu" class="hidden md:hidden bg-kaos-surface border-b border-kaos-border px-4 py-3 space-y-1">
-      <a href="#architecture" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Architecture</a>
-      <a href="#targets" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">WSL 2 vs. Native</a>
-      <a href="#quickstart" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Quick Start</a>
-      <a href="#roadmap" class="block px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-kaos-elevated">Roadmap</a>
-    </div>
+    <nav id="mobile-menu" class="hidden lg:hidden bg-kaos-surface border-t border-kaos-border px-4 py-3 space-y-1" aria-label="Mobile navigation">
+      <a href="#architecture">Architecture</a><a href="#targets">Deployment</a><a href="#quickstart">Quick start</a><a href="#project-status">Project status</a><a href="#roadmap">Roadmap</a>
+      <a href="https://github.com/c0def4ce/KAOS-OS" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+    </nav>
   </header>
 
-  <!-- CINEMATIC HERO SECTION -->
-  <section class="relative bg-kaos-bg border-b border-kaos-border pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
-    <!-- Animated Cyan & Magenta Energy Flows -->
-    <div class="energy-orb energy-orb-cyan"></div>
-    <div class="energy-orb energy-orb-magenta"></div>
-    <div class="energy-stream"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        
-        <!-- Left: Strong Editorial Headline & Actions -->
-        <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-kaos-surface/90 border border-kaos-border font-mono text-xs text-slate-300 backdrop-blur-md">
-            <span class="w-2 h-2 rounded-full bg-kaos-cyan animate-ping"></span>
-            <span class="text-kaos-cyan font-semibold">KINETIC AI ORCHESTRATION SYSTEM</span>
-          </div>
-
-          <h1 class="text-4xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight text-white leading-[1.06]">
-            KAOS — <span class="text-gradient-kaos block sm:inline">Intelligence without boundaries.</span>
-          </h1>
-
-          <p class="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
-            A unified AI-powered Linux environment built to bring local intelligence, developer tooling, and cross-platform computing together.
-          </p>
-
-          <p class="font-mono text-sm sm:text-base font-semibold tracking-wide text-kaos-cyan">
-            Run locally. Build freely. Stay in control.
-          </p>
-
-          <!-- Primary Actions -->
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
-            <a href="#targets" class="px-6 py-3.5 rounded-xl bg-kaos-cyan text-kaos-bg font-bold text-sm hover:bg-cyan-300 transition shadow-xl shadow-kaos-cyan/25">
-              Explore KAOS
-            </a>
-            <a href="#architecture" class="px-6 py-3.5 rounded-xl bg-kaos-surface/90 text-white font-semibold text-sm border border-kaos-border hover:border-kaos-magenta transition backdrop-blur-md">
-              Discover the architecture
-            </a>
-            <a href="#quickstart" class="px-5 py-3.5 rounded-xl bg-transparent text-slate-300 hover:text-kaos-cyan font-mono text-xs sm:text-sm border border-transparent hover:border-kaos-border transition">
-              Get started with WSL 2 →
-            </a>
-          </div>
-
-          <!-- Supporting Foundation Strip -->
-          <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 font-mono text-xs text-slate-400">
-            <span>• Ubuntu 26.04.1 LTS Base</span>
-            <span>• Windows 11 WSL 2 &amp; Bare Metal</span>
-            <span>• Local GGUF &amp; AMD ROCm/HIP</span>
-          </div>
-        </div>
-
-        <!-- Right: KAOS emblem -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center">
-          <img
-            src="assets/images/kaos_main_icon.png"
-            alt="KAOS"
-            class="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-emblem"
-          />
-          <img
-            src="assets/images/kaos_kinetic_ai_orchestration_system.png"
-            alt="Kinetic AI Orchestration System"
-            class="mt-6 h-7 sm:h-8 object-contain opacity-90"
-          />
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- INTERACTIVE 5-LAYER ARCHITECTURE EXPLORER -->
-  <section id="architecture" class="py-24 border-b border-kaos-border relative">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mb-14">
-        <div class="font-mono text-xs uppercase tracking-widest text-kaos-cyan mb-2">Interactive System Blueprint</div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Five-Layer KAOS Architecture</h2>
-        <p class="mt-3 text-slate-400 text-base leading-relaxed">
-          Select any layer in the stack to inspect how KAOS unifies an Ubuntu 26.04.1 LTS foundation, local GPU inference, Windows interoperability, a Qt/KF6 shell, and agentic developer workflows.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        <!-- Left: Interactive Vertical Stack Selector (5 Layers) -->
-        <div class="lg:col-span-5 space-y-3" role="tablist" aria-label="KAOS Architecture Layers">
-          <!-- Layer 5: KAOS Developer -->
-          <button onclick="selectArchLayer('developer')" id="layer-btn-developer" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
-            <div class="flex items-center gap-4">
-              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">05</span>
-              <div>
-                <div class="font-bold text-white text-base">KAOS Developer</div>
-                <div class="text-xs text-slate-400">Coding agents, terminals, Git &amp; automation</div>
-              </div>
+  <main>
+    <section class="hero relative overflow-hidden border-b border-kaos-border">
+      <div class="energy-orb energy-orb-cyan"></div><div class="energy-orb energy-orb-magenta"></div><div class="energy-stream"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-kaos-surface border border-kaos-border font-mono text-xs text-kaos-cyan"><span class="w-2 h-2 rounded-full bg-kaos-cyan"></span>KINETIC AI ORCHESTRATION SYSTEM</div>
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-tight">KAOS-OS <span class="text-gradient-kaos block">A platform built around local intelligence.</span></h1>
+            <p class="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">A WSL-first Ubuntu platform bringing local AI, developer tooling and Windows/Linux interoperability together—with a native Linux path under active development.</p>
+            <p class="font-mono text-sm font-semibold tracking-wide text-kaos-cyan">Run locally. Build freely. Stay in control.</p>
+            <div class="flex flex-wrap justify-center lg:justify-start gap-3 pt-2">
+              <a href="#project-status" class="primary-action">Explore project status</a>
+              <a href="#architecture" class="secondary-action">Explore architecture</a>
+              <a href="https://github.com/c0def4ce/KAOS-OS" target="_blank" rel="noopener noreferrer" class="text-link">Source on GitHub ↗</a>
             </div>
-            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
-          </button>
-
-          <!-- Layer 4: KAOS Desktop -->
-          <button onclick="selectArchLayer('desktop')" id="layer-btn-desktop" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-magenta/60 transition flex items-center justify-between group">
-            <div class="flex items-center gap-4">
-              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-magenta group-hover:bg-kaos-magenta group-hover:text-white transition">04</span>
-              <div>
-                <div class="font-bold text-white text-base">KAOS Desktop</div>
-                <div class="text-xs text-slate-400">Custom Qt/KF6 desktop shell &amp; WSLg apps</div>
-              </div>
-            </div>
-            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-magenta">→</span>
-          </button>
-
-          <!-- Layer 3: KAOS Connect -->
-          <button onclick="selectArchLayer('connect')" id="layer-btn-connect" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
-            <div class="flex items-center gap-4">
-              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">03</span>
-              <div>
-                <div class="font-bold text-white text-base">KAOS Connect</div>
-                <div class="text-xs text-slate-400">Windows/Linux interop, shared storage &amp; APIs</div>
-              </div>
-            </div>
-            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
-          </button>
-
-          <!-- Layer 2: KAOS AI -->
-          <button onclick="selectArchLayer('ai')" id="layer-btn-ai" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border-2 border-kaos-magenta bg-kaos-magenta/5 transition flex items-center justify-between group">
-            <div class="flex items-center gap-4">
-              <span class="w-9 h-9 rounded-xl bg-kaos-magenta text-white flex items-center justify-center font-mono text-xs font-bold">02</span>
-              <div>
-                <div class="font-bold text-white text-base">KAOS AI</div>
-                <div class="text-xs text-slate-300">Local inference, model registry &amp; GPU acceleration</div>
-              </div>
-            </div>
-            <span class="font-mono text-xs text-kaos-magenta">ACTIVE</span>
-          </button>
-
-          <!-- Layer 1: KAOS Core -->
-          <button onclick="selectArchLayer('core')" id="layer-btn-core" class="arch-layer-card w-full text-left p-4 rounded-2xl bg-kaos-surface border border-kaos-border hover:border-kaos-cyan/60 transition flex items-center justify-between group">
-            <div class="flex items-center gap-4">
-              <span class="w-9 h-9 rounded-xl bg-kaos-elevated border border-kaos-border flex items-center justify-center font-mono text-xs font-bold text-kaos-cyan group-hover:bg-kaos-cyan group-hover:text-kaos-bg transition">01</span>
-              <div>
-                <div class="font-bold text-white text-base">KAOS Core</div>
-                <div class="text-xs text-slate-400">Ubuntu 26.04.1 foundation, services &amp; security</div>
-              </div>
-            </div>
-            <span class="font-mono text-xs text-slate-500 group-hover:text-kaos-cyan">→</span>
-          </button>
-        </div>
-
-        <!-- Right: Dynamic Layer Detail Inspector -->
-        <div class="lg:col-span-7">
-          <div id="arch-detail-panel" class="rounded-3xl bg-kaos-surface border border-kaos-border p-6 sm:p-8 shadow-2xl min-h-[420px] flex flex-col justify-between">
-            <!-- Populated dynamically by script.js -->
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- PROMINENT WSL 2 vs NATIVE LINUX COMPARISON -->
-  <section id="targets" class="py-24 bg-kaos-surface/40 border-b border-kaos-border">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-16">
-        <div class="font-mono text-xs uppercase tracking-widest text-kaos-magenta mb-2">Dual-Target Architecture</div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Two Experiences. One Unified Platform.</h2>
-        <p class="mt-3 text-slate-400 text-base">
-          Whether you live inside Windows 11 or run dedicated Linux hardware, KAOS adapts cleanly through the Platform API v0 boundary without compromising performance or ergonomics.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- WSL 2 Experience -->
-        <div class="rounded-3xl bg-kaos-bg border border-kaos-cyan/40 p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between glow-cyan">
-          <div class="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl bg-kaos-cyan/15 border-b border-l border-kaos-cyan/30 font-mono text-xs font-bold text-kaos-cyan">
-            WINDOWS 11 + WSL 2
-          </div>
-
-          <div class="space-y-5">
-            <div class="w-12 h-12 rounded-2xl bg-kaos-cyan/10 border border-kaos-cyan/30 flex items-center justify-center font-mono font-bold text-kaos-cyan text-lg">
-              WSL
-            </div>
-            <h3 class="text-2xl sm:text-3xl font-bold text-white">App-Integrated Windows Workflow</h3>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Designed for developers who want native Linux <code class="text-kaos-cyan font-mono">ext4</code> speed and local AI right alongside their Windows tools—without dual-booting or running a heavy VM desktop.
-            </p>
-
-            <div class="space-y-3 pt-2 text-sm text-slate-300">
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">WSLg Individual App Windows:</strong> Linux GUI apps appear natively in your Windows Start menu, taskbar, and Alt+Tab switcher.</span>
-              </div>
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">KAOS Connect Bridge:</strong> Managed <code class="font-mono text-xs text-slate-200">/home/&lt;user&gt;/Shared</code> folders, <code class="font-mono text-xs text-slate-200">wslpath</code> translation, and Windows Credential Manager secrets.</span>
-              </div>
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-cyan font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">WDDM GPU Pass-Through:</strong> Local <code class="font-mono text-xs text-slate-200">llama.cpp</code> inference on AMD ROCm/HIP (<code class="font-mono text-xs text-slate-200">gfx1200</code>) or universal CPU fallback.</span>
-              </div>
+            <div class="pt-4 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 font-mono text-xs text-slate-400">
+              <span>Ubuntu 26.04.1 LTS base</span><span>WSL 2 first</span><span>Native Linux in progress</span><span>Local CPU / AMD ROCm-HIP AI</span>
             </div>
           </div>
-
-          <div class="mt-8 pt-6 border-t border-kaos-border flex flex-wrap items-center justify-between gap-4">
-            <span class="font-mono text-xs text-slate-400">396 MB .wsl rootfs • Store build 2.4.4+</span>
-            <button onclick="copyTextToClipboard('wsl --install --from-file .\\kaos.wsl', 'WSL 2 install command')" class="px-4 py-2.5 rounded-xl bg-kaos-cyan text-kaos-bg font-bold text-xs hover:bg-cyan-300 transition">
-              Copy WSL Install Command
-            </button>
-          </div>
-        </div>
-
-        <!-- Native Linux Experience -->
-        <div class="rounded-3xl bg-kaos-bg border border-kaos-magenta/40 p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between glow-magenta">
-          <div class="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl bg-kaos-magenta/15 border-b border-l border-kaos-magenta/30 font-mono text-xs font-bold text-kaos-magenta">
-            NATIVE BARE METAL
-          </div>
-
-          <div class="space-y-5">
-            <div class="w-12 h-12 rounded-2xl bg-kaos-magenta/10 border border-kaos-magenta/30 flex items-center justify-center font-mono font-bold text-kaos-magenta text-lg">
-              OS
-            </div>
-            <h3 class="text-2xl sm:text-3xl font-bold text-white">Full Custom Qt/KF6 Desktop Session</h3>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Built for dedicated AI workstations and servers running directly on bare metal—delivering a cohesive graphical shell, direct PCIe hardware access, and atomic rollback.
-            </p>
-
-            <div class="space-y-3 pt-2 text-sm text-slate-300">
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">Custom Qt/KF6 Shell (<code class="font-mono text-xs text-slate-200">kaos-session</code>):</strong> Purpose-built launcher, panel, notifications, and system controls backed by KDE Frameworks.</span>
-              </div>
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">Direct Kernel &amp; ROCm Stack:</strong> Native <code class="font-mono text-xs text-slate-200">amdgpu</code> + ROCm compute with zero virtualization or WDDM translation overhead.</span>
-              </div>
-              <div class="flex items-start gap-3">
-                <span class="text-kaos-magenta font-mono font-bold mt-0.5">✓</span>
-                <span><strong class="text-white">10-Year LTS Foundation:</strong> Ubuntu 26.04.1 LTS ("Resolute Raccoon") with signed <code class="font-mono text-xs text-slate-200">.deb</code> packages and snapshot rollback.</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-8 pt-6 border-t border-kaos-border flex flex-wrap items-center justify-between gap-4">
-            <span class="font-mono text-xs text-slate-400">Desktop, Developer &amp; Server Profiles</span>
-            <button onclick="copyTextToClipboard('./tools/desktop/build-desktop.sh /tmp/kaos-desktop-artifacts \'KAOS Desktop <desktop@kaos.invalid>\'', 'Desktop build command')" class="px-4 py-2.5 rounded-xl bg-kaos-surface hover:bg-kaos-elevated text-white border border-kaos-magenta/50 font-semibold text-xs transition">
-              Copy Desktop Build Command
-            </button>
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <img src="assets/images/kaos_main_icon.png" alt="KAOS emblem" class="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-emblem">
+            <img src="assets/images/kaos_kinetic_ai_orchestration_system.png" alt="Kinetic AI Orchestration System" class="mt-6 h-7 sm:h-8 object-contain opacity-90">
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- DEVELOPER QUICK START TERMINAL -->
-  <section id="quickstart" class="py-24 border-b border-kaos-border">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <div class="font-mono text-xs uppercase tracking-widest text-kaos-cyan mb-2">Hands-On CLI</div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Up and Running in Minutes</h2>
-        <p class="mt-3 text-slate-400">
-          Import the WSL image, verify signed local models, or inspect your GPU runtime directly from the terminal.
-        </p>
-      </div>
-
-      <div class="rounded-3xl bg-kaos-surface border border-kaos-border overflow-hidden shadow-2xl glow-cyan">
-        <div class="flex items-center justify-between px-5 py-3.5 bg-kaos-elevated border-b border-kaos-border">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
-            <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
-            <span class="ml-2 font-mono text-xs text-slate-400">kaos-cli — bash / powershell</span>
+    <section id="architecture" class="section-shell border-b border-kaos-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-heading">
+          <div class="eyebrow">System blueprint</div><h2>Five layers. One coherent platform.</h2>
+          <p>This is the project architecture, not a claim that every layer is complete. Select a layer to see its purpose and the current implementation boundary.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 space-y-3" role="tablist" aria-label="KAOS architecture layers">
+            <button class="arch-layer-card" id="layer-btn-developer" role="tab" aria-controls="arch-detail-panel" aria-selected="false" onclick="selectArchLayer('developer')"><span class="layer-number">05</span><span class="layer-copy"><strong>KAOS Developer</strong><small>Toolchains, agents, Git and validation</small></span><span class="layer-arrow">→</span></button>
+            <button class="arch-layer-card" id="layer-btn-desktop" role="tab" aria-controls="arch-detail-panel" aria-selected="false" onclick="selectArchLayer('desktop')"><span class="layer-number">04</span><span class="layer-copy"><strong>KAOS Desktop</strong><small>Qt/KF6 shell and WSLg application support</small></span><span class="layer-arrow">→</span></button>
+            <button class="arch-layer-card" id="layer-btn-connect" role="tab" aria-controls="arch-detail-panel" aria-selected="false" onclick="selectArchLayer('connect')"><span class="layer-number">03</span><span class="layer-copy"><strong>KAOS Connect</strong><small>Windows/Linux interoperability</small></span><span class="layer-arrow">→</span></button>
+            <button class="arch-layer-card is-active" id="layer-btn-ai" role="tab" aria-controls="arch-detail-panel" aria-selected="true" onclick="selectArchLayer('ai')"><span class="layer-number">02</span><span class="layer-copy"><strong>KAOS AI</strong><small>Local inference, model verification and GPU support</small></span><span class="layer-arrow">ACTIVE</span></button>
+            <button class="arch-layer-card" id="layer-btn-core" role="tab" aria-controls="arch-detail-panel" aria-selected="false" onclick="selectArchLayer('core')"><span class="layer-number">01</span><span class="layer-copy"><strong>KAOS Core</strong><small>Ubuntu foundation, packages and system services</small></span><span class="layer-arrow">→</span></button>
           </div>
-          <button onclick="copyCurrentTerminal()" class="text-xs font-mono text-slate-300 hover:text-kaos-cyan px-3 py-1 rounded-lg bg-kaos-bg border border-kaos-border transition">
-            Copy Commands
-          </button>
-        </div>
-
-        <div class="flex border-b border-kaos-border bg-kaos-bg/70 font-mono text-xs overflow-x-auto">
-          <button onclick="switchTerminalTab('install')" id="term-tab-install" class="px-5 py-3 border-b-2 tab-active whitespace-nowrap transition">
-            1. Import &amp; Preflight
-          </button>
-          <button onclick="switchTerminalTab('ai')" id="term-tab-ai" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">
-            2. Verify &amp; Serve Local AI
-          </button>
-          <button onclick="switchTerminalTab('desktop')" id="term-tab-desktop" class="px-5 py-3 border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">
-            3. Qt/KF6 Desktop Build
-          </button>
-        </div>
-
-        <div class="p-6 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto min-h-[260px] bg-[#040509]">
-          <pre id="terminal-output" class="text-slate-200 whitespace-pre"></pre>
+          <div class="lg:col-span-7"><div id="arch-detail-panel" class="detail-panel" role="tabpanel" aria-live="polite"></div></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ROADMAP -->
-  <section id="roadmap" class="py-24 border-b border-kaos-border">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mb-12">
-        <div class="font-mono text-xs uppercase tracking-widest text-kaos-magenta mb-2">Engineering Progress</div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Roadmap to KAOS-OS 1.0.0</h2>
-        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-          This roadmap reflects the stage actually reached: WSL, AI, signed packaging, the 0.1.3 native desktop evidence and local virtual-instance testing are in place. <code class="text-slate-200 font-mono">kaos log report</code> produces redacted diagnostics with explicit GitHub issues upload. A shared package baseline is now wired into both image builds. The release gate is unblocked with <code class="text-slate-200 font-mono">release_ready: true</code>; a local native Plasma pilot has booted SDDM/KWin and captured a nonblank framebuffer, while the shipped Plasma session remains planned.
-        </p>
+    <section id="targets" class="section-shell bg-kaos-surface/40 border-b border-kaos-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-heading centered"><div class="eyebrow magenta">Deployment model</div><h2>One platform. Different deployment targets.</h2><p>Shared platform contracts separate common KAOS behaviour from host-specific integration. WSL 2 is the primary validated target; native Linux is being brought forward through image and desktop work.</p></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <article class="target-card target-cyan">
+            <div class="target-label">PRIMARY VALIDATED TARGET</div><div class="target-icon">WSL</div><h3>Windows 11 + WSL 2</h3>
+            <p>Designed for a Linux development environment that works alongside the Windows desktop without requiring dual boot or a full virtual desktop.</p>
+            <ul class="feature-list cyan-list">
+              <li><strong>WSLg application integration:</strong> individual Linux GUI applications can appear within the Windows desktop.</li>
+              <li><strong>KAOS Connect:</strong> managed shared directories, Windows/Linux path translation and credential integration.</li>
+              <li><strong>Local AI:</strong> CPU inference and AMD ROCm/HIP support are represented in the published validation evidence.</li>
+              <li><strong>Package lifecycle:</strong> signed package workflows and WSL image provisioning have end-to-end evidence.</li>
+            </ul>
+            <div class="target-footer"><span>WSL image and lifecycle validated</span><button class="copy-button" onclick="copyTextToClipboard('wsl --install --from-file .\\\\kaos.wsl','WSL install command')">Copy WSL install command</button></div>
+          </article>
+          <article class="target-card target-magenta">
+            <div class="target-label">ACTIVE DEVELOPMENT · PARTIAL EVIDENCE</div><div class="target-icon">OS</div><h3>Native Linux</h3>
+            <p>The native target reuses the Ubuntu and package foundations while adding installation, desktop-session and direct hardware integration.</p>
+            <ul class="feature-list magenta-list">
+              <li><strong>Bootable images:</strong> live and desktop images have been booted under QEMU; virtual profiles have recorded runtime checks.</li>
+              <li><strong>Qt/KF6 shell:</strong> packages and the custom shell have been built and exercised, but the stable shipped desktop session is not complete.</li>
+              <li><strong>Hardware coverage:</strong> physical Secure Boot, full display/session-manager coverage and broader hardware testing remain outstanding.</li>
+              <li><strong>Stable v1 requirements:</strong> Calamares, a Wayland Plasma session and the remaining native capability planes are still planned.</li>
+            </ul>
+            <div class="target-footer"><span>Native image / desktop evidence is partial</span><a href="#roadmap" class="text-link">See remaining work →</a></div>
+          </article>
+        </div>
+        <p class="notice-line">Do not interpret a bootable development ISO or a successful VM pilot as a finished, generally supported native release.</p>
       </div>
+    </section>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
-          <div class="font-mono text-xs text-emerald-400 font-bold">PHASE 0–1 • COMPLETE</div>
-          <h3 class="font-bold text-white text-lg mt-2">WSL Image &amp; Signed Apt</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            Real <code class="text-slate-200 font-mono">.wsl</code> build, OOBE user setup, <code class="text-slate-200 font-mono">kaos doctor</code>, WSLg apps, signed lifecycle and GPG-signed <code class="text-slate-200 font-mono">.deb</code> packages validated end to end.
-          </p>
+    <section id="quickstart" class="section-shell border-b border-kaos-border">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-heading centered"><div class="eyebrow">Hands-on</div><h2>Quick start and developer workflows</h2><p>Use the repository's README and current release notes as the authoritative instructions. The snippets below are illustrative entry points; they are not a substitute for checking the exact artifact and release instructions.</p></div>
+        <div class="terminal-card">
+          <div class="terminal-top"><div class="terminal-lights"><i></i><i></i><i></i></div><span>KAOS CLI · example commands</span><button class="copy-button" onclick="copyCurrentTerminal()">Copy snippet</button></div>
+          <div class="terminal-tabs" role="tablist" aria-label="Quick start examples">
+            <button id="term-tab-install" role="tab" aria-selected="true" class="tab-active" onclick="switchTerminalTab('install')">WSL import</button>
+            <button id="term-tab-ai" role="tab" aria-selected="false" onclick="switchTerminalTab('ai')">Local AI</button>
+            <button id="term-tab-test" role="tab" aria-selected="false" onclick="switchTerminalTab('test')">Validation</button>
+          </div>
+          <pre id="terminal-output" class="terminal-output" aria-live="polite"></pre>
         </div>
-
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
-          <div class="font-mono text-xs text-emerald-400 font-bold">PHASE 2 • COMPLETE</div>
-          <h3 class="font-bold text-white text-lg mt-2">Local CPU &amp; HIP AI</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            Signed GGUF inference running locally on CPU and AMD ROCm/HIP (<code class="text-slate-200 font-mono">gfx1200</code>) with <code class="text-slate-200 font-mono">/v0/gpu</code> VRAM preflight and deny-by-default agent tooling.
-          </p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/50">
-          <div class="font-mono text-xs text-kaos-cyan font-bold">PHASE 3 • NATIVE EVIDENCE PARTIAL</div>
-          <h3 class="font-bold text-white text-lg mt-2">Qt/KF6 Shell &amp; Native ISOs</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            0.1.3 packages, a signed repository and live/desktop ISOs booted under QEMU. Four local virtual profiles passed boot/runtime checks, and the highspec desktop run produced a nonblank 640x240 KAOS window capture. Lock/log out/restart/shutdown call logind D-Bus and are CI-checked; real session-manager, physical display and Secure Boot runs remain documented limits.
-          </p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
-          <div class="font-mono text-xs text-emerald-400 font-bold">PHASE 4 • GATE UNBLOCKED</div>
-          <h3 class="font-bold text-white text-lg mt-2">Hardening &amp; Release Gate</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            48 matrix cases (33 validated, 5 partial, 10 planned), published support policy, signed lifecycle, one-owner Connect and mirrored/NAT networking. Redacted diagnostic reports can be uploaded explicitly to GitHub issues. The gate is ready; remaining host and variant gaps are disclosed rather than hidden.
-          </p>
-        </div>
-      </div>
-
-      <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-emerald-500/40">
-          <div class="font-mono text-xs text-emerald-400 font-bold">KAOS-OS v1.0.0 • PUBLIC RELEASE TARGET</div>
-          <h3 class="font-bold text-white text-lg mt-2">Official release at minimal stability</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            When KAOS-OS reaches the declared minimal-stability stage, v1.0.0 will be made public on GitHub and released officially. The gate is unblocked now; the release itself is tied to that final stability milestone, not to an undated promise.
-          </p>
-        </div>
-        <div class="p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/40">
-          <div class="font-mono text-xs text-kaos-cyan font-bold">MINIMUM SYSTEM REQUIREMENTS</div>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-            Only the following validated rig is guaranteed at this stage:
-          </p>
-          <ul class="mt-3 space-y-1 text-sm text-slate-300">
-            <li><span class="font-mono text-slate-500">CPU:</span> AMD Ryzen 5700X</li>
-            <li><span class="font-mono text-slate-500">GPU:</span> AMD Raedon 9060 XT</li>
-            <li><span class="font-mono text-slate-500">RAAM:</span> 32 GB</li>
-            <li><span class="font-mono text-slate-500">Storage:</span> 50 GB</li>
-          </ul>
+        <div class="quick-links">
+          <a href="https://github.com/c0def4ce/KAOS-OS/blob/main/README.md" target="_blank" rel="noopener noreferrer">Read installation instructions ↗</a>
+          <a href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/testing" target="_blank" rel="noopener noreferrer">Testing documentation ↗</a>
+          <a href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/validation" target="_blank" rel="noopener noreferrer">Validation matrix ↗</a>
         </div>
       </div>
+    </section>
 
-      <div class="mt-6 p-6 rounded-2xl bg-kaos-surface border border-kaos-magenta/40">
-        <div class="font-mono text-xs text-kaos-magenta font-bold">STABLE V1.0.0 PLAN • PLANNED</div>
-        <h3 class="font-bold text-white text-lg mt-2">Shared packages now; next planes defined</h3>
-        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-          A versioned common package baseline is consumed by both image builds. The stable plan records Calamares installation, native Plasma, expanded developer toolchains, first-boot services and media codecs as planned v1.0.0 planes; the server hub and direct cloud transfer are post-1.0 directions. A local native Plasma pilot has booted SDDM/KWin and captured a nonblank 800x600 framebuffer, but the shipped session remains Qt/KF6 and all five v1.0.0 planes remain planned. Developer toolchains are declared for both adapters; Calamares, Plasma and media codecs are declared native-only; and first-boot services are declared with marker/secret checks. The local Plasma pilot is x11-only; no Wayland session or other stable plane has been built or booted.
-        </p>
+    <section id="project-status" class="section-shell bg-kaos-surface/40 border-b border-kaos-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-heading"><div class="eyebrow">Repository-backed status</div><h2>What exists today—and what does not.</h2><p>KAOS-OS is an active engineering project, not a finished general-purpose Linux distribution. The status below distinguishes working implementation, partial validation and planned stable-release work.</p></div>
+        <div class="status-grid">
+          <article class="status-card status-done"><div class="status-label">VALIDATED BASE</div><h3>WSL 2 and local AI</h3><p>The WSL image, OOBE, diagnostics, signed package lifecycle, CPU inference and AMD ROCm/HIP inference have recorded end-to-end evidence.</p></article>
+          <article class="status-card status-partial"><div class="status-label">PARTIAL EVIDENCE</div><h3>Native Linux and desktop</h3><p>Bootable images, virtual installs and Qt/KF6 shell work have been exercised locally. Physical hardware, Secure Boot and a shipped Wayland desktop remain unvalidated.</p></article>
+          <article class="status-card status-planned"><div class="status-label">PLANNED FOR STABLE V1</div><h3>Five capability planes</h3><p>Calamares, native Plasma, expanded toolchains, first-boot services and media codecs remain planned in the machine-checked stable v1.0.0 plan.</p></article>
+        </div>
+        <div class="release-panel">
+          <div class="release-header"><div><div class="eyebrow">Release gate</div><h3>Minimal stability is not stable v1.0.0</h3></div><span class="release-pill">MINIMAL GATE: READY</span></div>
+          <p>The repository's minimal-stability gate is open with no open blockers. This is distinct from a stable v1.0.0 release: the machine-checked stable plan remains <code>release_ready: false</code>, with all five v1.0.0 planes still marked planned.</p>
+          <div class="metrics-row"><div><strong>48</strong><span>validation cases</span></div><div><strong>33</strong><span>validated</span></div><div><strong>5</strong><span>partial</span></div><div><strong>10</strong><span>planned</span></div><div><strong>324</strong><span>unit tests passing*</span></div></div>
+          <p class="fine-print">*The 324-pass / 2-skipped figure is from the repository's 30 November 2026 progress report. Check the live validation files for newer results before quoting it as current.</p>
+          <div class="reconcile-note"><strong>First-boot status needs reconciliation.</strong> The README's 1 December update describes a marker-gated first-boot unit and a verified EFI first-boot cycle. The release progress report and machine-checked stable plan still classify the native first-boot plane as planned/partial. Until the release evidence and machine-readable status are reconciled, this site does not count native first-boot services as a completed stable-v1 capability.</div>
+        </div>
+        <div class="docs-block"><h3>Project documentation</h3><div class="docs-grid">
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS" target="_blank" rel="noopener noreferrer"><strong>Source repository</strong><span>Code, issues and contribution history ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/blob/main/README.md" target="_blank" rel="noopener noreferrer"><strong>README and quick start</strong><span>Project overview and getting started ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/adr" target="_blank" rel="noopener noreferrer"><strong>Architecture decisions</strong><span>ADRs and platform boundaries ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/api" target="_blank" rel="noopener noreferrer"><strong>Platform API</strong><span>API contracts and adapters ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/validation" target="_blank" rel="noopener noreferrer"><strong>Validation evidence</strong><span>Machine-readable test matrix ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/blob/main/docs/release/stable-v1-plan.json" target="_blank" rel="noopener noreferrer"><strong>Stable v1.0.0 plan</strong><span>Capability planes and acceptance criteria ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/blob/main/docs/release/v1-progress.md" target="_blank" rel="noopener noreferrer"><strong>Release progress report</strong><span>Milestones, blockers and remaining work ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/testing" target="_blank" rel="noopener noreferrer"><strong>Testing guide</strong><span>Validation workflow and test stages ↗</span></a>
+          <a class="doc-link" href="https://github.com/c0def4ce/KAOS-OS/tree/main/docs/support" target="_blank" rel="noopener noreferrer"><strong>Support policy</strong><span>Validated hardware and support scope ↗</span></a>
+        </div></div>
       </div>
+    </section>
 
-      <div class="mt-6 p-6 rounded-2xl bg-kaos-surface border border-kaos-cyan/40">
-        <div class="font-mono text-xs text-kaos-cyan font-bold">V1.0.0 PROGRESS • 30 NOV 2026</div>
-        <h3 class="font-bold text-white text-lg mt-2">Minimal-stability gate reached; stable stage in progress</h3>
-        <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-400 leading-relaxed list-disc pl-5">
-          <li>Minimal-stability gate: reached. <code class="text-slate-200 font-mono">release_ready: true</code>, no open blockers.</li>
-          <li>Stable v1.0.0 stage: not reached. All five v1.0.0 capability planes are still planned; the stable plan stays <code class="text-slate-200 font-mono">release_ready: false</code>.</li>
-          <li>Blockers: 3 closed, 4 mitigated, 0 open. The mitigated items are physical Secure Boot and the logind console matrix, the Windows 25H2 host pin, VPN/proxy networking, and older WSL and Windows builds.</li>
-          <li>Verification: 324 unit tests pass. The test stage <code class="text-slate-200 font-mono">1.0.0-test.1</code> runs seven labelled stages, including the live, desktop and Plasma boots.</li>
-        </ul>
-        <p class="text-xs sm:text-sm text-slate-400 mt-4 leading-relaxed">
-          Remaining for stable v1.0.0: Calamares install with BIOS and UEFI VM checks, a Wayland Plasma session, the expanded developer toolchain, first-boot services, and the media codec pipeline. The full plan, acceptance criteria and evidence are in
-          <a class="text-kaos-cyan hover:underline" href="https://github.com/c0def4ce/KAOS-OS/blob/main/docs/release/v1-progress.md">docs/release/v1-progress.md</a>.
-        </p>
+    <section id="roadmap" class="section-shell border-b border-kaos-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="section-heading"><div class="eyebrow magenta">Engineering roadmap</div><h2>Roadmap to stable v1.0.0</h2><p>The roadmap separates completed milestones from partial evidence and planned release requirements. The machine-checked release plan and validation matrix take precedence when narrative documentation disagrees.</p></div>
+        <div class="roadmap-grid">
+          <article class="roadmap-card done"><span>PHASE 0–1 · COMPLETE</span><h3>WSL image and signed packages</h3><p>Real <code>.wsl</code> build, OOBE user setup, <code>kaos doctor</code>, WSLg apps, signed lifecycle and GPG-signed packages validated end to end.</p></article>
+          <article class="roadmap-card done"><span>PHASE 2 · COMPLETE</span><h3>Local CPU and HIP AI</h3><p>Signed GGUF inference on CPU and AMD ROCm/HIP (<code>gfx1200</code>) with VRAM preflight and deny-by-default agent tooling.</p></article>
+          <article class="roadmap-card partial"><span>PHASE 3 · PARTIAL</span><h3>Native images and Qt/KF6 shell</h3><p>Signed packages and live/desktop images booted under QEMU. Virtual profile and shell evidence exists; real session-manager, physical display and Secure Boot coverage remain limited.</p></article>
+          <article class="roadmap-card partial"><span>PHASE 4 · GATE UNBLOCKED</span><h3>Hardening and release gate</h3><p>Validation matrix, published support policy, signed lifecycle, Connect ownership and network checks. The gate is ready, but mitigated host and variant gaps remain.</p></article>
+        </div>
+        <div class="planned-panel"><div class="eyebrow magenta">Stable v1.0.0 · planned work</div><h3>Five release capability planes</h3><ol>
+          <li><strong>Native installer:</strong> Calamares installation and BIOS/UEFI VM install proof.</li>
+          <li><strong>Native desktop:</strong> shipped Wayland Plasma session; current local Plasma pilot is X11-only.</li>
+          <li><strong>Developer toolchains:</strong> expanded C/C++ and related toolchain validation across WSL and native adapters.</li>
+          <li><strong>First-boot services:</strong> marker-gated native first-login setup, security baseline and update hygiene; status awaits evidence reconciliation.</li>
+          <li><strong>Media pipeline:</strong> native codecs, AMD VAAPI, PipeWire/Bluetooth and thumbnail support.</li>
+        </ol><p>Post-v1 directions include the server hub, direct cloud transfer, universal installer compatibility and an application installer framework.</p></div>
+        <div class="support-panel"><h3>Published reference hardware</h3><p>The current support documentation identifies a validated reference rig—not universal minimum requirements.</p><div class="hardware-grid"><span>CPU <strong>AMD Ryzen 7 5700X</strong></span><span>GPU <strong>AMD Radeon RX 9060 XT</strong></span><span>Memory <strong>32 GB RAM</strong></span><span>Storage <strong>50 GB</strong></span></div><p class="fine-print">Support scope and hardware coverage can change. Consult the repository support policy for the current authoritative position.</p></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- FOOTER -->
-  <footer class="py-12 bg-kaos-bg text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img src="assets/images/kaos_accent.png" alt="" class="h-7 w-7 object-contain" />
-        <span class="font-mono font-bold text-white text-sm tracking-wider">KAOS</span>
-        <span>Kinetic AI Orchestration System</span>
-      </div>
-      <div class="font-mono text-slate-500">
-        Ubuntu 26.04.1 LTS • WSL 2 &amp; Native Linux
-      </div>
+  <footer class="py-10 bg-kaos-bg text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div class="flex items-center gap-3"><img src="assets/images/kaos_accent.png" alt="" class="h-7 w-7 object-contain"><div><strong class="font-mono text-white tracking-wider">KAOS-OS</strong><p class="mt-1">Kinetic AI Orchestration System</p></div></div>
+      <div class="flex flex-wrap gap-5"><a href="https://github.com/c0def4ce/KAOS-OS" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://github.com/c0def4ce/KAOS-OS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License ↗</a><a href="#project-status">Project status</a><span class="font-mono">WSL 2 first · Native Linux in progress</span></div>
     </div>
   </footer>
-
   <script src="script.js"></script>
 </body>
 </html>
