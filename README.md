@@ -206,8 +206,10 @@ remain unbuilt. The full breakdown, with what remains, is in
    ufw with deny-incoming/allow-outgoing and loopback only, and enables automatic
    security updates, writing `/var/lib/kaos/first-boot-complete` only after
    success. A persistent EFI install path was verified under QEMU with a full
-   first-boot and reboot cycle. ADR-0009 and ADR-0010 add native-only Plasma
-   groundwork: an
+   first-boot and reboot cycle. The same image preparation path produces a
+   USB-installable disk image that fills the target drive and resets first-boot
+   state, so a tester can boot from USB and run the setup interactively. ADR-0009
+   and ADR-0010 add native-only Plasma groundwork: an
    upstream binary licence channel and a planned second native session. A local
    pilot installed and booted unmodified upstream Plasma/KWin/SDDM on Xvfb and
    captured a nonblank framebuffer; the shipped session remains Qt/KF6, the
