@@ -9,6 +9,7 @@
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusMessage>
+#include <QScreen>
 #include <QDBusReply>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -264,12 +265,15 @@ int main(int argc, char **argv)
     statusLabel->setAccessibleDescription(i18n("Shows the current KAOS session state."));
     layout->addWidget(statusLabel);
     window.setCentralWidget(central);
-    window.resize(640, 240);
     window.statusBar()->showMessage(i18n("Press Ctrl+Q to exit."));
 
     auto *quit = new QShortcut(QKeySequence::Quit, &window);
     QObject::connect(quit, &QShortcut::activated, &app, &QApplication::quit);
 
+    window.setWindowState(Qt::WindowFullScreen);
+    if (const auto *screen = QApplication::primaryScreen()) {
+        window.setGeometry(screen->geometry());
+    }
     window.show();
     return app.exec();
 }

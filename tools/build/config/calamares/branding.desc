@@ -1,44 +1,31 @@
 ---
-# KAOS Calamares branding
 componentName: kaos
-displayName: KAOS
-shortName: KAOS
-version: 1.0.0
-shortVersion: 1.0
-versionedName: KAOS 1.0.0
-logo: /usr/share/pixmaps/kaos-logo.png
-windowTitle: Install KAOS
-windowIcon: /usr/share/pixmaps/kaos-logo.png
-slideshow: /usr/share/calamares/slideshow
-style: "Fusion"
 
-# Colors matching the KAOS site palette
-colors:
-  text: "#e2e8f0"
-  textHighlight: "#00e5ff"
-  background: "#010101"
-  windowBackground: "#0b0e17"
+windowExpanding: normal
+windowSize: 800px,520px
+windowPlacement: center
+sidebar: widget
+navigation: widget
 
-# Welcome message
-welcome:
-  title: "Welcome to KAOS"
-  text: "KAOS is a WSL-first Ubuntu platform with a native Qt/KDE desktop, local AI and Windows interop. This installer will set up KAOS on your system."
+strings:
+  productName: KAOS
+  shortProductName: KAOS
+  version: 1.0.0
+  shortVersion: 1.0
+  versionedName: KAOS 1.0.0
+  shortVersionedName: KAOS 1.0
+  bootloaderEntryName: KAOS
 
-# Finished message
-finished:
-  title: "Installation Complete"
-  text: "KAOS has been installed. Remove the installation media and reboot."
+images:
+  productIcon: "squid.png"
+  productLogo: "squid.png"
+  productWelcome: "languages.png"
 
-# Slideshow
+style:
+  SidebarBackground: "#0b0e17"
+  SidebarText: "#e2e8f0"
+  SidebarTextCurrent: "#00e5ff"
+  SidebarBackgroundCurrent: "#010101"
+
+slideshow: []
 slideshowAPI: 2
-slideshow:
-  - image: /usr/share/calamares/slideshow/01.png
-    title: "WSL and native"
-    text: "One platform, two adapters. WSL 2 is the primary validated target; native Linux is growing."
-  - image: /usr/share/calamares/slideshow/02.png
-    title: "Local AI"
-    text: "CPU and AMD ROCm/HIP inference with signed model manifests."
-  - image: /usr/share/calamares/slideshow/03.png
-    title: "Signed packages"
-    text: "GPG-signed apt repository with licence and package manifests."
-EOF

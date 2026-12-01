@@ -35,7 +35,7 @@ rm -f "$LOG" "$OUT"
 
 echo "[1/3] Booting $ISO for up to ${TIMEOUT}s"
 timeout -s TERM "${TIMEOUT}s" qemu-system-x86_64 \
-    -machine pc,accel=tcg -m 4096 -smp 4 \
+    -machine pc,accel=tcg -m 4096 -smp 2 \
     -cdrom "$ISO" -boot d -display none -monitor none \
     -serial "file:$LOG" -no-reboot || true
 [[ -s "$LOG" ]] || die "QEMU wrote no serial log"
@@ -43,6 +43,7 @@ timeout -s TERM "${TIMEOUT}s" qemu-system-x86_64 \
 echo '[2/3] Checking SDDM, KWin and logind evidence'
 grep -q 'Linux version' "$LOG" || { tail -30 "$LOG" >&2; die "kernel did not boot"; }
 grep -q '^SDDM_ACTIVE=active' "$LOG" || { tail -30 "$LOG" >&2; die "SDDM did not stay active"; }
+grep -q '^KAOS_PLASMA_APPS_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "selected Plasma desktop apps are missing"; }
 grep -q '^KAOS_PLASMA_DISPLAY=:' "$LOG" || { tail -30 "$LOG" >&2; die "no Plasma display was found"; }
 grep -q 'dimensions:    800x600 pixels' "$LOG" || { tail -30 "$LOG" >&2; die "Xvfb display was not available"; }
 grep -q 'kwin_x11' "$LOG" || { tail -30 "$LOG" >&2; die "KWin X11 did not start"; }

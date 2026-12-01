@@ -9,8 +9,10 @@ Usage: $(basename "$0") <image.iso>
 
 Boots the ISO with QEMU TCG, a serial console and no display. The boot report
 service in the live image prints KAOS_LIVE_BOOT=1 and the pid of kaos-session
-once the shell smoke test is running. The timeout can be changed with
-KAOS_BOOT_TIMEOUT (seconds, default 300). TCG boot times vary by host load.
+once the shell smoke test is running. Build the image with
+KAOS_LIVE_TEST_MODE=1 so the test-only reporter is included and powers off the
+guest after reporting. The timeout can be changed with KAOS_BOOT_TIMEOUT
+(seconds, default 300). TCG boot times vary by host load.
 EOF
 }
 

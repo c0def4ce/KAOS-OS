@@ -9,7 +9,9 @@ Usage: $(basename "$0") <root-dir> <output.iso> [stage-dir]
 
 Builds an ISO with isolinux BIOS boot, a signed shim/GRUB EFI image, a generic
 kernel/initrd and an xz-compressed squashfs of the prepared rootfs. The rootfs
-must come from tools/build/prepare-live-root.sh.
+must come from tools/build/prepare-live-root.sh. By default, the ISO is an
+interactive live image. Set KAOS_LIVE_TEST_MODE=1 to include the test-only
+report service, which powers the guest off after reporting a successful boot.
 EOF
 }
 
@@ -21,6 +23,19 @@ STAGE="${3:-/tmp/kaos-live-iso}"
 
 [[ -n "$ROOT_DIR" && -d "$ROOT_DIR" ]] || { usage; die "prepared root directory is required"; }
 [[ -n "$OUT" ]] || { usage; die "output ISO path is required"; }
+LIVE_TEST_MODE="${KAOS_LIVE_TEST_MODE:-0}"
+LIVE_TEST_EXCLUDES=()
+case "$LIVE_TEST_MODE" in
+    0)
+        LIVE_TEST_EXCLUDES=(
+            -e etc/systemd/system/multi-user.target.wants/kaos-live-report.service
+            -e etc/systemd/system/kaos-live-report.service
+            -e usr/local/bin/kaos-live-report
+        )
+        ;;
+    1) ;;
+    *) die "KAOS_LIVE_TEST_MODE must be 0 or 1" ;;
+esac
 for tool in sudo cp install find sort xorriso mksquashfs mkfs.fat mmd mcopy truncate sha256sum; do
     command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
@@ -45,9 +60,15 @@ sudo cp "$KERNEL" "$ISO_DIR/live/vmlinuz"
 sudo cp "$INITRD" "$ISO_DIR/live/initrd.img"
 
 echo '[2/6] Creating squashfs'
+if [[ "$LIVE_TEST_MODE" == 1 ]]; then
+    echo '      Test mode: retaining the boot reporter and its shutdown.'
+else
+    echo '      Interactive mode: omitting the test boot reporter.'
+fi
 sudo mksquashfs "$ROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
     -noappend -comp xz -no-progress -quiet \
-    -e boot -e var/cache/apt/archives -e usr/lib/debug -e tmp -e run 1>/dev/null
+    -e boot -e var/cache/apt/archives -e usr/lib/debug -e tmp -e run \
+    "${LIVE_TEST_EXCLUDES[@]}" 1>/dev/null
 
 echo '[3/6] Writing bootloader configuration'
 sudo tee "$ISO_DIR/isolinux/isolinux.cfg" >/dev/null <<EOF

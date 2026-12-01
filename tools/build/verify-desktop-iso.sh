@@ -9,7 +9,8 @@ Usage: $(basename "$0") <image.iso> [work-dir]
 
 Boots an ISO prepared by prepare-desktop-root.sh under QEMU TCG with a serial
 console. The guest writes an XWD capture of the mapped KAOS Qt window to the
-serial log; this script decodes it and asserts a nonblank 640x240 framebuffer.
+serial log; this script decodes it and asserts a nonblank 800x600 fullscreen
+framebuffer.
 It proves a visible Qt window, not a real session manager. Work files are kept
 in work-dir (default: a new temporary directory). KAOS_BOOT_TIMEOUT defaults to
 900 seconds because TCG boots and Qt startup are slow.
@@ -79,7 +80,7 @@ offset = header + ncolors * 12
 pixels = blob[offset:offset + 200000]
 print(f"XWD_HEADER={header} VERSION={version} DEPTH={depth} SIZE={width}x{height} NCOLORS={ncolors}")
 print(f"XWD_BYTES={len(blob)} PIXEL_SAMPLE={len(pixels)} UNIQUE_BYTES={len(set(pixels))}")
-assert (width, height) == (640, 240), "unexpected KAOS window size"
+assert (width, height) == (800, 600), "KAOS window did not fill the X display"
 assert len(set(pixels)) > 20, "framebuffer appears blank"
 PY
 

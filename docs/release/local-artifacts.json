@@ -73,6 +73,20 @@
       "notes": "ISO with isolinux BIOS and signed shim/GRUB EFI El Torito records; booted under QEMU TCG to a live kaos login with an offscreen 0.1.3 kaos-session smoke test. Its prepared root was also provisioned into an ext4 disk with a signed EFI chain, booted, rolled back and uninstalled. The visible-window proof uses a separate desktop-test ISO; session-manager actions and Secure Boot remain unvalidated."
     },
     {
+      "path": "dist/native-desktop/kaos-26.04.1-plasma-test.iso",
+      "sha256": "e37bceaa6bba19b7cddf5e397e892cc2a9e50a60c358efe2ecd5deb4c84cd276",
+      "kind": "bootable-live-iso",
+      "local_only": true,
+      "notes": "Xvfb Plasma test profile; QEMU TCG verified SDDM, KWin X11, plasmashell and a nonblank 800x600 framebuffer. This does not validate physical display/input or the interactive installer."
+    },
+    {
+      "path": "dist/native-desktop/kaos-26.04.1-plasma-live.iso",
+      "sha256": "343c51bfdf68fc539b682e462ebac32c74f94d07d123bfc98f5d423b1ea70928",
+      "kind": "bootable-live-iso",
+      "local_only": true,
+      "notes": "Interactive Plasma live profile with Calamares, BIOS hybrid boot records and signed shim/GRUB EFI records. Calamares module startup was smoke-tested; a real interactive install and physical Secure Boot remain unvalidated."
+    },
+    {
       "path": "dist/native-desktop/kaos-26.04.1-desktop-test.iso",
       "sha256": "e5ddb250f3d3c043455f92846eaf4d511bb40164586abe1cd043a421dca61a5b",
       "kind": "bootable-live-iso",

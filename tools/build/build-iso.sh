@@ -14,7 +14,9 @@ single-file limit.
 El Torito boot images are used when an isolinux/isolinux.bin, a
 boot/grub/i386-pc/eltorito.img, or a FAT boot/efi.img exists in the staging
 tree. Without one of those, the result is a data ISO and is explicitly labelled
-as non-bootable. Paths can be overridden with KAOS_ISO_BOOT_IMAGE,
+as non-bootable. When available, /usr/lib/ISOLINUX/isohdpfx.bin is included
+for legacy-BIOS USB boot; override its path with KAOS_ISO_HYBRID_MBR.
+Other boot paths can be overridden with KAOS_ISO_BOOT_IMAGE,
 KAOS_ISO_BOOT_CATALOG and KAOS_ISO_EFI_IMAGE.
 EOF
 }
@@ -53,6 +55,10 @@ BOOT_ARGS=()
 BOOT_IMAGE="${KAOS_ISO_BOOT_IMAGE:-}"
 BOOT_CATALOG="${KAOS_ISO_BOOT_CATALOG:-}"
 EFI_IMAGE="${KAOS_ISO_EFI_IMAGE:-}"
+HYBRID_MBR="${KAOS_ISO_HYBRID_MBR:-}"
+if [[ -z "$HYBRID_MBR" && -f /usr/lib/ISOLINUX/isohdpfx.bin ]]; then
+    HYBRID_MBR="/usr/lib/ISOLINUX/isohdpfx.bin"
+fi
 
 if [[ -z "$BOOT_IMAGE" && -f "$STAGING/boot/grub/i386-pc/eltorito.img" ]]; then
     BOOT_IMAGE="boot/grub/i386-pc/eltorito.img"
@@ -77,6 +83,13 @@ if [[ -n "$BOOT_IMAGE" ]]; then
     [[ -n "$BOOT_CATALOG" ]] || die "El Torito boot image needs KAOS_ISO_BOOT_CATALOG"
     BOOT_ARGS+=(-b "$BOOT_IMAGE" -c "$BOOT_CATALOG" -no-emul-boot -boot-load-size 4 -boot-info-table)
     echo "      BIOS El Torito image: $BOOT_IMAGE"
+    if [[ -n "$HYBRID_MBR" ]]; then
+        [[ -f "$HYBRID_MBR" ]] || die "hybrid MBR not found: $HYBRID_MBR"
+        BOOT_ARGS+=(-isohybrid-mbr "$HYBRID_MBR")
+        echo "      Legacy BIOS USB MBR: $HYBRID_MBR"
+    else
+        echo "      WARNING: no hybrid MBR detected; raw USB boot may fail in legacy BIOS."
+    fi
 else
     echo "      No BIOS El Torito image detected."
 fi

@@ -44,20 +44,49 @@ review file is present in the staging tree. `prepare-live-root.sh` installs the
 same upstream baseline as WSL and then the pinned KAOS packages from the signed
 repository for the native adapter.
 
-## Native Plasma pilot (local only)
+`build-live-iso.sh` creates an interactive live image by default; it omits the
+test-only boot reporter that shuts down automated QEMU boots. Set
+`KAOS_LIVE_TEST_MODE=1` when building an image for `verify-live-iso.sh`.
+When `/usr/lib/ISOLINUX/isohdpfx.bin` is available, `build-iso.sh` adds the
+hybrid MBR needed for legacy-BIOS USB boot.
+
+The prepared live root installs Xorg's libinput driver for mouse and keyboard
+input, and the KAOS session opens full-screen. This is still a minimal Qt/KDE
+shell PoC, not the planned Plasma desktop.
+
+## Native Plasma live image
 
 ```bash
 ./prepare-plasma-root.sh /path/to/prepared/root 300
 ./verify-plasma-iso.sh kaos-26.04.1-plasma-pilot.iso /path/to/evidence
 ```
 
-`prepare-plasma-root.sh` extends a root prepared by `prepare-live-root.sh` with
+The default `test` mode extends a root prepared by `prepare-live-root.sh` with
 unmodified upstream Plasma, KWin X11, SDDM and Xvfb from the signed Ubuntu
 archive; it wraps Xvfb to drop SDDM's Xorg-only VT argument. The verifier boots
-the ISO under QEMU TCG and checks SDDM autologin, KWin, `plasmashell`, a logind
-x11 session and a nonblank XWD framebuffer. Results stay in local `dist/vm-test/`
-and `kaos-plasma-session` remains planned/failure-closed; no KAOS Plasma package
-is built or signed.
+that test ISO under QEMU TCG and checks SDDM autologin, KWin, `plasmashell`, a
+logind X11 session and a nonblank XWD framebuffer. Results stay local.
+
+For an interactive physical-display image, prepare the same root in live mode,
+then add the installer and build the ISO:
+
+```bash
+KAOS_PLASMA_MODE=live ./prepare-plasma-root.sh /path/to/prepared/root
+./prepare-calamares-root.sh /path/to/prepared/root
+./build-live-iso.sh /path/to/prepared/root kaos-26.04.1-plasma-live.iso
+```
+
+Live mode configures SDDM autologin to Plasma X11, the graphical target,
+NetworkManager, Dolphin, Konsole, System Settings and the Plasma network
+applet. The Calamares installer is available as **Install KAOS** in the app
+launcher; it does not run automatically. The QEMU Plasma verifier covers the
+separate Xvfb test mode, and `verify-calamares-install.sh` provisions a
+disposable disk from a prepared root rather than driving the Calamares wizard.
+The installer configuration unpacks the live SquashFS, removes the live
+`kaos` account and SDDM autologin, requests a new account, and waits for
+Calamares' final install confirmation before disk changes. Its startup and
+module loading are smoke-tested, but the interactive disk-install flow has not
+been run end to end.
 
 ## Notes
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure a prepared KAOS live root for a native-only Plasma pilot.
+# Configure a prepared KAOS live root for Plasma testing or live use.
 # Usage: prepare-plasma-root.sh <root-dir> [capture-delay-seconds]
 set -euo pipefail
 
@@ -7,13 +7,10 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") <root-dir> [capture-delay-seconds]
 
-Adds unmodified upstream Plasma, KWin X11 and SDDM binaries from the signed
-Ubuntu archive to a root prepared by prepare-live-root.sh. SDDM is configured
-for autologin on Xvfb, and a oneshot service captures the Plasma root window
-plus logind session actions to the serial console before powering off.
-
-This is an end-to-end pilot on a virtual X server. It does not create a KAOS
-Plasma package and does not change the shipped kaos-plasma-session status.
+Adds unmodified upstream Plasma, KWin X11, SDDM and desktop utilities from
+the signed Ubuntu archive to a root prepared by prepare-live-root.sh. The
+default test mode uses Xvfb and captures the session to serial. Set
+KAOS_PLASMA_MODE=live to configure an interactive physical-display session.
 EOF
 }
 
@@ -21,8 +18,10 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 ROOT="${1:-}"
 DELAY="${2:-150}"
+MODE="${KAOS_PLASMA_MODE:-test}"
 [[ -n "$ROOT" && -d "$ROOT" ]] || { usage; die "prepared root directory is required"; }
 [[ "$DELAY" =~ ^[0-9]+$ ]] || die "capture delay must be an integer number of seconds"
+[[ "$MODE" == "test" || "$MODE" == "live" ]] || die "KAOS_PLASMA_MODE must be test or live"
 for tool in sudo mount chroot; do
     command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
@@ -48,20 +47,29 @@ sudo mount --bind /dev/pts "$ROOT/dev/pts"
 sudo mount -t proc proc "$ROOT/proc"
 sudo mount -t sysfs sys "$ROOT/sys"
 
-sudo chroot "$ROOT" env KAOS_CAPTURE_DELAY="$DELAY" /bin/bash -s <<'CHROOT'
+sudo chroot "$ROOT" env KAOS_CAPTURE_DELAY="$DELAY" KAOS_PLASMA_MODE="$MODE" /bin/bash -s <<'CHROOT'
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
 # Use the package lists already staged by prepare-live-root.sh. Updating here
 # would require gpgv in the minimal live root and is not needed for the pilot.
 apt-get install -y -qq --no-install-recommends \
-    plasma-desktop plasma-session-x11 kwin-x11 sddm xvfb x11-apps x11-utils dbus-x11
+    plasma-desktop plasma-session-x11 kwin-x11 sddm dolphin konsole \
+    systemsettings plasma-nm network-manager polkit-kde-agent-1 dbus-x11
+if [ "$KAOS_PLASMA_MODE" = test ]; then
+    apt-get install -y -qq --no-install-recommends xvfb x11-apps x11-utils
+fi
 
-for binary in /usr/bin/startplasma-x11 /usr/bin/kwin_x11 /usr/bin/sddm /usr/bin/Xvfb; do
+for binary in /usr/bin/startplasma-x11 /usr/bin/kwin_x11 /usr/bin/sddm \
+              /usr/bin/dolphin /usr/bin/konsole /usr/bin/systemsettings; do
     test -x "$binary" || { echo "missing $binary" >&2; exit 1; }
 done
 test -f /usr/share/xsessions/plasmax11.desktop || { echo "missing plasmax11.desktop" >&2; exit 1; }
 
+if [ "$KAOS_PLASMA_MODE" = test ]; then
+test -x /usr/bin/Xvfb || { echo "missing /usr/bin/Xvfb" >&2; exit 1; }
+
+rm -f /etc/sddm.conf.d/kaos-live.conf
 # SDDM appends an Xorg-style VT argument that Xvfb rejects. Keep the displayfd
 # and auth arguments intact while dropping the bare vtN token.
 cat > /usr/local/bin/kaos-xvfb <<'EOF'
@@ -101,7 +109,14 @@ sleep "${KAOS_CAPTURE_DELAY}"
     echo "KAOS_PLASMA_CAPTURE_BEGIN"
     date -u +"UTC=%Y-%m-%dT%H:%M:%SZ"
     uname -r
-    dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm || true
+    for package in plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager polkit-kde-agent-1; do
+        dpkg-query -W -f='${db:Status-Status}\n' "$package" 2>/dev/null | grep -qx installed || {
+            echo "KAOS_MISSING_PACKAGE=${package}"
+            exit 1
+        }
+    done
+    echo "KAOS_PLASMA_APPS_READY=1"
+    dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager polkit-kde-agent-1
     echo "SDDM_ACTIVE=$(systemctl is-active sddm.service 2>/dev/null || true)"
     systemctl status sddm.service --no-pager -l 2>&1 | head -25
     echo "SDDM_PIDS=$(pgrep -a sddm | head -5 || true)"
@@ -184,6 +199,30 @@ done
 # A kernel console=ttyS0 makes systemd regenerate serial-getty even when the
 # unit is disabled, so mask it to keep the Plasma session as the only session.
 systemctl mask serial-getty@ttyS0.service 2>/dev/null || true
+else
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/kaos-live.conf <<'EOF'
+[Autologin]
+User=kaos
+Session=plasmax11.desktop
+Relogin=false
+
+[General]
+DisplayServer=x11
+Numlock=none
+EOF
+rm -f /etc/sddm.conf.d/kaos-pilot.conf
+rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+rm -f /etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf
+systemctl set-default graphical.target
+systemctl enable sddm.service NetworkManager.service
+for unit in getty@tty1.service kaos-live-shell.service kaos-live-report.service \
+            kaos-desktop-capture.service kaos-plasma-capture.service; do
+    systemctl disable "$unit" 2>/dev/null || true
+    rm -f "/etc/systemd/system/multi-user.target.wants/$unit"
+done
+systemctl mask getty@tty1.service serial-getty@ttyS0.service 2>/dev/null || true
+fi
 CHROOT
 
-echo 'PLASMA_ROOT_READY=1'
+echo "PLASMA_ROOT_READY=1 MODE=$MODE"

@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
 # Prepare a KAOS live root with Calamares installer for native ISO.
-# Usage: prepare-calamares-root.sh <prepared-live-root-dir> <calamares-repo-dir>
+# Usage: prepare-calamares-root.sh <prepared-live-root-dir>
 set -euo pipefail
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") <prepared-live-root-dir> <calamares-repo-dir>
+Usage: $(basename "$0") <prepared-live-root-dir>
 
 Adds Calamares and its KAOS settings to a root prepared by prepare-live-root.sh.
-calamares-repo-dir must contain the signed Calamares .deb and settings package.
-The root is modified in place.
+Packages are installed from the root's configured signed Ubuntu repositories.
+The root is modified in place; the installer starts only when launched by user.
 EOF
 }
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 ROOT="${1:-}"
-REPO="${2:-}"
 [[ -n "$ROOT" && -d "$ROOT" ]] || { usage; die "prepared root directory is required"; }
-[[ -n "$REPO" && -d "$REPO" ]] || { usage; die "calamares repo directory is required"; }
 [[ -x "$ROOT/usr/bin/kaos-session" ]] || die "root is not a prepared KAOS root"
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIG_DIR="$REPO_ROOT/tools/build/config/calamares"
@@ -46,10 +44,18 @@ sudo cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
 sudo chroot "$ROOT" /bin/bash -s <<CHROOT
 set -e
 export DEBIAN_FRONTEND=noninteractive
-# Install Calamares from the local signed repository
+# Install packages from the root's configured signed Ubuntu repositories.
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data grub-pc grub-efi-amd64 shim-signed
+apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data pkexec grub-pc-bin grub-efi-amd64 shim-signed
 CHROOT
+
+sudo chroot "$ROOT" env QT_QPA_PLATFORM=offscreen /usr/bin/calamares --version >/dev/null
+
+# Add an explicit launcher; never start the destructive installer at boot.
+sudo install -d -m 0755 "$ROOT/usr/share/applications"
+sudo install -m 0644 "$CONFIG_DIR/kaos-installer.desktop" \
+    "$ROOT/usr/share/applications/kaos-installer.desktop"
+sudo sed -i 's/\r$//' "$ROOT/usr/share/applications/kaos-installer.desktop"
 
 # Install Calamares configuration
 sudo install -d -m 0755 "$ROOT/etc/calamares"
@@ -58,9 +64,17 @@ sudo install -d -m 0755 "$ROOT/etc/calamares/modules"
 for conf in "$CONFIG_DIR"/modules/*.conf; do
     sudo install -m 0644 "$conf" "$ROOT/etc/calamares/modules/$(basename "$conf")"
 done
+[[ -x "$ROOT/usr/bin/calamares" ]] || die "Calamares executable was not installed"
+[[ -x "$ROOT/usr/bin/pkexec" ]] || die "pkexec was not installed"
+grep -qx 'Exec=pkexec calamares' "$ROOT/usr/share/applications/kaos-installer.desktop" \
+    || die "installer launcher does not use pkexec"
 
 # Install branding
 sudo install -d -m 0755 "$ROOT/usr/share/calamares/branding/kaos"
+sudo install -m 0644 "$ROOT/usr/share/calamares/branding/default/squid.png" \
+    "$ROOT/usr/share/calamares/branding/kaos/squid.png"
+sudo install -m 0644 "$ROOT/usr/share/calamares/branding/default/languages.png" \
+    "$ROOT/usr/share/calamares/branding/kaos/languages.png"
 sudo install -m 0644 "$CONFIG_DIR/branding.desc" \
     "$ROOT/usr/share/calamares/branding/kaos/branding.desc"
 

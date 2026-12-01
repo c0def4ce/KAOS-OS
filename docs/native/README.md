@@ -20,7 +20,8 @@ on the public roadmap with a validated minimum rig, and the release gate is
   shutdown menu entries, a system-tray notification path, an accessible status
   label and a `Ctrl+Q` shortcut. Version 0.1.3 replaces the advisory lock/log
   out/restart/shutdown messages with logind D-Bus calls; see the session-action
-  section below.
+  section below. The session now opens full-screen rather than in a fixed-size
+  640x240 window.
 - `tools/desktop/kaos-session/po/de.po` and `po/kaos-session.pot` cover the new
   strings. All user-facing text goes through KI18n.
 - `tools/build/build-iso.sh` now uses the repository ADR-0002 helper to detect
@@ -32,14 +33,16 @@ on the public roadmap with a validated minimum rig, and the release gate is
 - `tools/build/prepare-live-root.sh` extracts the pinned WSL image, installs the
   five signed 0.1.3 KAOS packages from the local signed apt repository, adds a
   generic kernel, `live-boot`, X11, disk/filesystem and EFI bootloader tools, and
-  a `kaos` user with virtual-terminal and serial autologin.
+  a `kaos` user with virtual-terminal and serial autologin. Xorg's libinput
+  driver is installed so the live session can receive keyboard and mouse input.
 - `tools/build/build-live-iso.sh` assembles the ISO tree: isolinux BIOS boot, a
   FAT EFI image containing signed shim and signed GRUB, kernel/initrd and an
   xz-compressed squashfs of the prepared rootfs.
 - `tools/build/verify-live-iso.sh` boots an ISO under QEMU TCG and asserts the
   kernel, live autologin, boot report and shell smoke test in the serial log.
-  The live report service powers the guest off after writing, so the log is
-  flushed cleanly.
+  Build with `KAOS_LIVE_TEST_MODE=1` to include the test reporter, which powers
+  the guest off after writing so the log is flushed cleanly. The default live
+  image omits that reporter and remains running for interactive use.
 - `tools/build/verify-native-install.sh` provisions a GPT disk with a FAT ESP and
   ext4 root from the prepared signed root through a loop device, installs the
   signed shim/GRUB EFI chain, and boots the disk under OVMF.
@@ -109,7 +112,7 @@ rebuilt after the logind change; paths and hashes below refer to 0.1.3):
    That offscreen report alone is **not** a visible desktop session and does not
    imply a session manager.
 
-## Visible Qt window evidence
+## Visible Qt window evidence (0.1.3)
 
 A separate desktop-test root was derived from the same signed root with
 `tools/build/prepare-desktop-root.sh`. It differs from the shipped live-test ISO
@@ -130,6 +133,24 @@ The decoded window capture is 617,577 bytes; a 200,000-byte pixel sample has
 that the packaged Qt/KF6 shell maps and renders a visible window inside the
 booted guest. Xvfb is a virtual X server in that guest: this is not a physical
 display, a compositor, or a real session manager.
+
+## Fullscreen follow-up (0.1.5)
+
+The session now requests fullscreen and explicitly sets its window geometry to
+the primary display. The geometry is necessary because this minimal live shell
+does not run a window manager to honor fullscreen state requests. The desktop
+test ISO was rebuilt with `kaos-session` 0.1.5 and booted under QEMU TCG; its
+XWD capture reported:
+
+```text
+XWD_HEADER=105 VERSION=7 DEPTH=24 SIZE=800x600 NCOLORS=256
+XWD_BYTES=1923177 PIXEL_SAMPLE=200000 UNIQUE_BYTES=253
+VISIBLE_DESKTOP_CAPTURE_VERIFIED=1
+```
+
+The live root also contains `xserver-xorg-input-libinput`. The QEMU capture
+uses Xvfb and does not verify physical keyboard or mouse input on the
+OptiPlex; that still needs a hardware retest.
 
 ## Session action wiring (0.1.3)
 
@@ -252,19 +273,42 @@ is declaration and policy enforcement only: no unit is implemented, no
 marker-gated first login has been booted, and the current live root still uses
 autologin and the recorded `root:kaos` / `kaos:kaos` test credentials.
 
+## Plasma live profile and installer
+
+`tools/build/prepare-plasma-root.sh` keeps the verified Xvfb pilot as its
+default `test` mode and adds an explicit `KAOS_PLASMA_MODE=live` profile. The
+live profile configures SDDM for Plasma X11 on a physical display, enables the
+graphical target and NetworkManager, and includes Dolphin, Konsole, System
+Settings and the Plasma network applet. It disables the earlier serial-shell
+autologin so the Plasma session is the visible live desktop.
+
+`tools/build/prepare-calamares-root.sh` adds the existing KAOS Calamares
+configuration and an **Install KAOS** app-menu entry that invokes Calamares
+through `pkexec`. The installer unpacks the live SquashFS, removes the live
+`kaos` account and SDDM autologin, prompts for an installed user, and requires
+Calamares' final confirmation before disk changes. The wizard is never launched
+automatically. Its configuration and startup are smoke-tested, but
+`verify-calamares-install.sh` provisions a disposable disk from a prepared
+rootfs rather than driving the interactive wizard, so installation remains
+unverified end to end. This local profile does not change the stable release
+plan or install anything onto the OptiPlex's internal disk.
+
 ## Still open
 
 - The stable Plasma plane declares `plasma-workspace-wayland`, `sddm`,
   `breeze-gtk-theme` and `kde-config-gtk-style` native-only in the common
-  baseline, but only the x11 pilot was booted; Wayland remains open.
+  baseline, but only the x11 pilot is configured; Wayland remains open.
 - The media codec inputs are declared native-only in the common baseline, but
   no VA-API/VDPAU, PipeWire/Bluetooth or Dolphin thumbnail pipeline was booted.
 - Native install here means host-side provisioning from the signed prepared root
   into an ext4 disk, not an interactive installer inside the live ISO.
-- A visible KAOS Qt window is proven under an in-guest Xvfb display; there is no
-  real session manager, compositor or physical display integration.
-- The shipped live and installed images are still smoke-tested offscreen; the
-  visible-window proof uses a separate local-only test ISO.
+- A visible KAOS Qt window is proven under an in-guest Xvfb display; that
+  minimal Qt shell still has no session manager or compositor. The separate
+  Plasma profile uses SDDM and KWin, but physical Xorg, display and input
+  integration still need a hardware retest.
+- The previous interactive USB image was confirmed by the user on the
+  OptiPlex, including working mouse and keyboard. That test predates the new
+  Plasma profile and does not validate it.
 - Secure Boot was not verified on physical firmware. The signed shim/GRUB chain
   is present in the ISO and installed ESP but has not been validated against a
   real trust store.
