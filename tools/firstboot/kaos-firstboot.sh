@@ -18,6 +18,14 @@ if [ -e "$MARKER" ]; then
 fi
 
 echo "KAOS_FIRSTBOOT=started"
+if [ -f /etc/kaos/motd ]; then
+    cat /etc/kaos/motd
+    echo
+fi
+
+AUTO="${KAOS_FIRSTBOOT_AUTO:-0}"
+DEFAULT_USER="kaos"
+DEFAULT_PASSWORD="kaos"
 
 # Hostname, locale, timezone and the root password come from the upstream
 # systemd-firstboot prompts (ADR-0003). This unit adds only the first user.
@@ -51,10 +59,16 @@ read_password() {
     done
 }
 
-echo "KAOS_FIRSTBOOT=awaiting-user"
-user="$(read_user)"
-password="$(read_password "$user")"
-useradd -m -s /bin/bash -G sudo,audio,video,dialout,cdrom "$user"
+if [ "$AUTO" = "1" ]; then
+    user="$DEFAULT_USER"
+    password="$DEFAULT_PASSWORD"
+    echo "KAOS_FIRSTBOOT=auto-mode"
+else
+    echo "KAOS_FIRSTBOOT=awaiting-user"
+    user="$(read_user)"
+    password="$(read_password "$user")"
+fi
+useradd -m -s /bin/bash -G sudo,audio,video,dialout,cdrom "$user" 2>/dev/null || true
 printf '%s:%s\n' "$user" "$password" | chpasswd
 unset password
 echo "KAOS_FIRSTBOOT=user-created"

@@ -52,6 +52,7 @@ mkdir -p "$TMP/etc/kaos" "$TMP/usr/lib/wsl"
 install -m 0644 "$CONFIG_DIR/wsl-distribution.conf" "$TMP/etc/wsl-distribution.conf"
 install -m 0644 "$CONFIG_DIR/wsl.conf" "$TMP/etc/wsl.conf"
 install -m 0755 "$CONFIG_DIR/kaos-oobe.sh" "$TMP/etc/kaos/oobe.sh"
+install -m 0644 "$REPO_ROOT/tools/build/config/kaos-motd" "$TMP/etc/kaos/motd"
 install -m 0644 "$CONFIG_DIR/kaos-terminal-profile.json" "$TMP/usr/lib/wsl/kaos-terminal-profile.json"
 base64 -d "$ASSETS_DIR/kaos.ico.b64" > "$TMP/usr/lib/wsl/kaos.ico"
 

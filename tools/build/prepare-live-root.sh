@@ -198,6 +198,8 @@ EOF
 systemctl enable kaos-live-report.service
 '
 
+sudo install -d -m 0755 "$ROOT_DIR/etc/kaos"
+sudo install -m 0644 "$REPO_ROOT/tools/build/config/kaos-motd" "$ROOT_DIR/etc/kaos/motd"
 sudo test -x "$ROOT_DIR/usr/bin/kaos-session" || die "kaos-session missing"
 sudo find "$ROOT_DIR/boot" -maxdepth 1 -type f -name 'vmlinuz-*' -print -quit | grep -q . \
     || die "no generic kernel in staged root"

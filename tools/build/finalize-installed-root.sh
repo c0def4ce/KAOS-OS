@@ -90,7 +90,10 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends ufw unattended-upgrades
 '
 
-echo "[5/6] Installing the KAOS first-boot unit and script"
+echo "[5/6] Installing the KAOS first-boot unit, script and terminal banner"
+sudo install -d -m 0755 "$ROOT/etc/kaos"
+sudo install -m 0644 "$REPO_ROOT/tools/build/config/kaos-motd" "$ROOT/etc/kaos/motd"
+echo "[6/6] Installing the KAOS first-boot unit and script"
 sudo install -D -m 0755 "$FIRSTBOOT_SCRIPT" \
     "$ROOT/usr/lib/kaos/firstboot/kaos-firstboot.sh"
 sudo install -D -m 0644 "$FIRSTBOOT_UNIT" \

@@ -5,6 +5,10 @@ set -ue
 DEFAULT_UID="1000"
 DEFAULT_GROUPS='adm,cdrom,sudo,dip,plugdev'
 
+if [ -f /etc/kaos/motd ]; then
+    cat /etc/kaos/motd
+    echo
+fi
 echo 'Welcome to KAOS (Kinetic AI Orchestration System).'
 echo 'This distribution is based on Ubuntu 26.04.1 LTS.'
 echo
