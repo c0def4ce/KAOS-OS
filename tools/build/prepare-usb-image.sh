@@ -72,6 +72,12 @@ rm -f "$MNT/var/lib/dbus/machine-id"
 printf 'uninitialized\n' > "$MNT/etc/machine-id"
 chroot "$MNT" /bin/bash -c 'id kaostest >/dev/null 2>&1 && userdel -r kaostest || true'
 rm -rf "$MNT/home/kaostest"
+# Test images run non-interactively: auto-create the kaos/kaos account.
+mkdir -p "$MNT/etc/systemd/system/kaos-firstboot.service.d"
+cat > "$MNT/etc/systemd/system/kaos-firstboot.service.d/auto.conf" <<'EOF'
+[Service]
+Environment=KAOS_FIRSTBOOT_AUTO=1
+EOF
 for cfg in "$MNT/boot/efi/EFI/BOOT/grub.cfg" "$MNT/boot/efi/boot/grub/grub.cfg"; do
     [ -f "$cfg" ] && sed -i 's/console=ttyS0,115200n8 console=tty0/console=tty0 console=ttyS0,115200n8/' "$cfg"
 done
