@@ -187,7 +187,7 @@
     "docs/testing/README.md": "72cacc120379ba4026898073573502d7f25a1bd2c359e3dd91f726e2d5ccd9e1",
     "docs/release/v1-progress.md": "178a1f90bbaffbe9036d9c8b99a6e726a0ae2ede06bc3b07f904da1a1a4ca703",
     "tests/test_progress_report.py": "772367c98acb4bb8dfc973e186df154edebb23b6f08f9be9a66be1e3bc83b66a",
-    "web/index.html": "aa7489759dac267dd31bbcb619a8890dc1fbf59c8fb358e66b009234b8d7260d",
+    "web/index.html": "370f3bd18690f8a10c9b07a9142c3f391b595acd3b8388d3096a3e73bdc91816",
     "docs/validation/matrix.json": "1f6a0bff9fd4bca108ef7f0306b97dc44868f697edf93d5835726acc4ef30cc3",
     "docs/support/policy.json": "bfaaf394c31156c6d6a59c2e16630a85abe179c1653191485b8bb043b606a5bc",
     "docs/release/local-artifacts.json": "daebfb16f3ddbe4679f0b743bff1ebb44921b29d1a7e83f2808108f18c0b2f50",
@@ -253,7 +253,8 @@
     "tools/ci/local_artifacts.py": "a03379caee8c9de299df93ef9c2ccc853a87a2b4cdca98e5d4282ced839a5e1c",
     "tests/test_local_artifacts.py": "a4d88b52f4cd7d31491876bbaa4d72fb4fa8e714a78b6c26bfc025fa26e80b74",
     ".gitignore": "6962bf47b4d4e6293e92a40365e9ced1437dcfa53206545b98a7626d8efe47f4",
-    "tests/test_future_feature_notes.py": "3a569d060af8e7319f9ebe1fe7c36a81c6fe8fe4ce3a7a9ed82d74ea78cea8ea"
+    "tests/test_future_feature_notes.py": "3a569d060af8e7319f9ebe1fe7c36a81c6fe8fe4ce3a7a9ed82d74ea78cea8ea",
+    "web/styles.css": "2a5923582b6f638eb824c26d8af476510f388fd8775abce1ab5c99667791d80c"
   },
   "stability": {
     "local_poc": "stable",
