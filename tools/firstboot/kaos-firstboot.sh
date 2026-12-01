@@ -19,65 +19,39 @@ fi
 
 echo "KAOS_FIRSTBOOT=started"
 
-# Identity (upstream systemd-firstboot equivalent, run here so it works
-# regardless of whether the upstream service triggered).
-current_host="$(hostname 2>/dev/null || echo localhost)"
-printf 'Hostname [%s]: ' "$current_host"
-read -r new_host
-new_host="${new_host:-$current_host}"
-if [ -n "$new_host" ] && [ "$new_host" != "$current_host" ]; then
-    hostnamectl set-hostname "$new_host" 2>/dev/null || echo "$new_host" > /etc/hostname
-fi
-echo "KAOS_FIRSTBOOT=hostname-set"
-
-printf 'Timezone [UTC]: '
-read -r new_tz
-new_tz="${new_tz:-UTC}"
-if [ -f "/usr/share/zoneinfo/$new_tz" ]; then
-    ln -sf "/usr/share/zoneinfo/$new_tz" /etc/localtime
-    echo "$new_tz" > /etc/timezone
-fi
-echo "KAOS_FIRSTBOOT=timezone-set"
-
+# Hostname, locale, timezone and the root password come from the upstream
+# systemd-firstboot prompts (ADR-0003). This unit adds only the first user.
 read_user() {
     local name
     while :; do
-        printf 'Create the first KAOS user. Enter a user name: '
+        printf 'Create the first KAOS user. Enter a user name:\n' >&2
         read -r name
         if [[ "$name" =~ $USER_RE ]] && [ "$name" != root ] && ! id "$name" >/dev/null 2>&1; then
             printf '%s\n' "$name"
             return 0
         fi
-        echo "Use lowercase letters, digits, '_' or '-', starting with a letter; the name must be new."
+        echo "Use lowercase letters, digits, '_' or '-', starting with a letter; the name must be new." >&2
     done
 }
 
 read_password() {
     local user="$1" first second
     while :; do
-        printf 'Enter a password for %s: ' "$user"
+        printf 'Enter a password for %s:\n' "$user" >&2
         read -r -s first
-        echo
-        printf 'Enter the password again: '
+        echo >&2
+        printf 'Enter the password again:\n' >&2
         read -r -s second
-        echo
+        echo >&2
         if [ "${#first}" -ge "$MIN_PASSWORD" ] && [ "$first" = "$second" ]; then
             printf '%s\n' "$first"
             return 0
         fi
-        echo "Passwords must match and be at least ${MIN_PASSWORD} characters."
+        echo "Passwords must match and be at least ${MIN_PASSWORD} characters." >&2
     done
 }
 
-printf 'Set a root password? (y/N): '
-read -r set_root
-if [ "$set_root" = "y" ] || [ "$set_root" = "Y" ]; then
-    root_pass="$(read_password root)"
-    printf 'root:%s\n' "$root_pass" | chpasswd
-    unset root_pass
-fi
-echo "KAOS_FIRSTBOOT=root-password-set"
-
+echo "KAOS_FIRSTBOOT=awaiting-user"
 user="$(read_user)"
 password="$(read_password "$user")"
 useradd -m -s /bin/bash -G sudo,audio,video,dialout,cdrom "$user"

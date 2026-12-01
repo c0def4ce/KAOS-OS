@@ -96,7 +96,7 @@ def run_boot(
                 ready, _, _ = select.select([process.stdout], [], [], 1.0)
                 if ready:
                     try:
-                        chunk = process.stdout.read(4096)
+                        chunk = os.read(process.stdout.fileno(), 4096)
                     except (OSError, ValueError):
                         chunk = b""
                     if not chunk:
@@ -171,8 +171,13 @@ def main(argv: list[str]) -> int:
         work,
         timeout,
         answer=False,
-        done_markers=("KAOS_FIRSTBOOT=skipped marker-present", "login:"),
+        done_markers=("login:",),
     )
+    rerun = "KAOS_FIRSTBOOT=started" in (work / "second-boot.log").read_text(
+        encoding="utf-8", errors="replace"
+    )
+    second["setup_ran_again"] = rerun
+    second["passed"] = second["passed"] and not rerun
     summary = {"first": first, "second": second}
     (work / "first-boot-summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"

@@ -12,8 +12,8 @@ StandardInput=tty
 TTYPath=/dev/console
 TTYReset=yes
 TTYVHangup=yes
-StandardOutput=journal+console
-StandardError=journal+console
+StandardOutput=tty
+StandardError=tty
 
 [Install]
 WantedBy=multi-user.target

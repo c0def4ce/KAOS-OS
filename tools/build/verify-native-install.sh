@@ -160,7 +160,8 @@ if [ "$PROFILE" = installed ]; then
     grep -q 'KAOS_FIRSTBOOT=firewall-active' "$FIRST_LOG" || die "firewall was not enabled"
     grep -q 'KAOS_FIRSTBOOT=updates-enabled' "$FIRST_LOG" || die "automatic updates were not enabled"
     grep -q 'KAOS_FIRSTBOOT=complete' "$FIRST_LOG" || die "first-boot marker was not written"
-    grep -q 'KAOS_FIRSTBOOT=skipped marker-present' "$SECOND_LOG" || die "reboot did not skip first-boot setup"
+    grep -q 'localhost login:' "$SECOND_LOG" || die "reboot did not reach a login prompt"
+    grep -q 'KAOS_FIRSTBOOT=started' "$SECOND_LOG" && die "first-boot setup ran again after the marker existed" || true
     grep -q 'localhost login: kaos' "$FIRST_LOG" "$SECOND_LOG" && die "autologin is still enabled" || true
     grep -q 'KAOS_LIVE_BOOT=1' "$FIRST_LOG" "$SECOND_LOG" && die "live boot report ran on the installed disk" || true
     {
@@ -171,7 +172,7 @@ if [ "$PROFILE" = installed ]; then
         echo "BOOT_MODE=OVMF-EFI"
         grep -m1 'Linux version' "$FIRST_LOG"
         grep -m1 'KAOS_FIRSTBOOT=complete' "$FIRST_LOG"
-        grep -m1 'KAOS_FIRSTBOOT=skipped marker-present' "$SECOND_LOG"
+        grep -m1 'localhost login:' "$SECOND_LOG"
         sha256sum "$DISK"
     } | tee "$REPORT"
     exit 0
