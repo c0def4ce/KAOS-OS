@@ -73,9 +73,9 @@ printf 'uninitialized\n' > "$MNT/etc/machine-id"
 chroot "$MNT" /bin/bash -c 'id kaostest >/dev/null 2>&1 && userdel -r kaostest || true'
 rm -rf "$MNT/home/kaostest"
 for cfg in "$MNT/boot/efi/EFI/BOOT/grub.cfg" "$MNT/boot/efi/boot/grub/grub.cfg"; do
-    [ -f "$cfg" ] && sed -i 's/console=tty0 console=ttyS0,115200n8/console=ttyS0,115200n8 console=tty0/' "$cfg"
+    [ -f "$cfg" ] && sed -i 's/console=ttyS0,115200n8 console=tty0/console=tty0 console=ttyS0,115200n8/' "$cfg"
 done
-if grep -q 'console=tty0 console=ttyS0' "$MNT/boot/efi/EFI/BOOT/grub.cfg"; then
+if grep -q 'console=ttyS0,115200n8 console=tty0' "$MNT/boot/efi/EFI/BOOT/grub.cfg"; then
     echo "ERROR: console order was not restored" >&2
     exit 1
 fi

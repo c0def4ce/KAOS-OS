@@ -237,6 +237,7 @@
     "kaos/packaging/stable_plan.py": "2a3ab285d4aaf1573fa6ba02e1fcc49ca7adc73e872e021e10e59068ec9f5039",
     "tests/test_stable_plan.py": "ff1465f7f655bf6d6f39f612410662e68c88711632d026e3ca291c6820540834",
     "tools/build/prepare-plasma-root.sh": "b343fc6e926f1d1989d9c8abfe529be38dff2a16398a8a4c14c67398ecd27b82",
+    "tools/build/prepare-usb-image.sh": "21a03347cfa709d1e5d660d16716232cb69a20ad202c5a268109ae70c40e5385",
     "tools/build/verify-plasma-iso.sh": "26bdcb4459aacf2e62622d2081c2d678fc1fa8309c69887dc1d2e245295ab2f8",
     "web/README.md": "deb1520770d29222537d5087d9753f1e2ea8f07782300625edc8c1f5fa215dd1",
     "docs/native/first-boot-services.json": "7490ad33189feb9f9354a090bb6045c901096103dbfcfdcfb5c6d9af8e2185c1",
