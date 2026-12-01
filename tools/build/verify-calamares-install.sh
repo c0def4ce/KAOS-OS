@@ -54,57 +54,126 @@ truncate -s 8G "$DISK"
 LOOP="$(sudo losetup --find --show --partscan "$DISK")"
 echo "LOOP_DEVICE=$LOOP"
 
-echo '[2/5] Partitioning as GPT: 512 MiB ESP + ext4 root'
-sudo sgdisk --zap-all "$LOOP" >/dev/null
-sudo sgdisk -n 1:1MiB:513MiB -t 1:ef00 -c 1:KAOS-ESP "$LOOP" >/dev/null
-sudo sgdisk -n 2:0:0 -t 2:8300 -c 2:KAOS-ROOT "$LOOP" >/dev/null
-sudo sgdisk -A 1:set:2 "$LOOP" >/dev/null 2>&1 || true
+if [ "$FIRMWARE" = "uefi" ]; then
+    echo '[2/5] Partitioning as GPT: 512 MiB ESP + ext4 root'
+    sudo sgdisk --zap-all "$LOOP" >/dev/null
+    sudo sgdisk -n 1:1MiB:513MiB -t 1:ef00 -c 1:KAOS-ESP "$LOOP" >/dev/null
+    sudo sgdisk -n 2:0:0 -t 2:8300 -c 2:KAOS-ROOT "$LOOP" >/dev/null
+    sudo sgdisk -A 1:set:2 "$LOOP" >/dev/null 2>&1 || true
+    ESP="${LOOP}p1"
+    ROOTDEV="${LOOP}p2"
+else
+    echo '[2/5] Partitioning as GPT: 1 MiB BIOS boot + ext4 root'
+    sudo sgdisk --zap-all "$LOOP" >/dev/null
+    sudo sgdisk -n 1:2048:4095 -t 1:ef02 -c 1:KAOS-BIOSBOOT "$LOOP" >/dev/null
+    sudo sgdisk -n 2:4096:0 -t 2:8300 -c 2:KAOS-ROOT "$LOOP" >/dev/null
+    sudo sgdisk -A 2:set:2 "$LOOP" >/dev/null 2>&1 || true
+    sudo partprobe "$LOOP" >/dev/null 2>&1 || true
+    ESP=""
+    ROOTDEV="${LOOP}p2"
+fi
 sudo partprobe "$LOOP" >/dev/null 2>&1 || true
-ESP="${LOOP}p1"
-ROOTDEV="${LOOP}p2"
 i=0
 while [ "$i" -lt 20 ]; do
-    [ -b "$ESP" ] && [ -b "$ROOTDEV" ] && break
+    [ -b "$ROOTDEV" ] && break
     i=$((i + 1))
     sleep 1
 done
-[ -b "$ESP" ] && [ -b "$ROOTDEV" ] || die "loop partitions did not appear"
+[ -b "$ROOTDEV" ] || die "root partition did not appear"
 echo 'PARTITIONS_READY=1'
 
-echo '[3/5] Creating FAT32 ESP and ext4 root filesystems'
-sudo mkfs.fat -F32 "$ESP" >/dev/null
+echo '[3/5] Creating filesystems'
+if [ -n "$ESP" ]; then
+    sudo mkfs.fat -F32 "$ESP" >/dev/null
+    ESP_UUID="$(sudo blkid -s UUID -o value "$ESP" 2>/dev/null || true)"
+    [ -n "$ESP_UUID" ] && echo "ESP_UUID=$ESP_UUID"
+fi
 sudo mkfs.ext4 -F -L KAOSROOT "$ROOTDEV" >/dev/null
 ROOT_UUID="$(sudo blkid -s UUID -o value "$ROOTDEV")"
-ESP_UUID="$(sudo blkid -s UUID -o value "$ESP")"
 echo "ROOT_UUID=$ROOT_UUID"
-echo "ESP_UUID=$ESP_UUID"
 
 echo '[4/5] Copying the signed prepared root into the ext4 partition'
 sudo mount "$ROOTDEV" "$MOUNT"
-sudo mkdir -p "$MOUNT/boot" "$MOUNT/boot/efi"
-sudo mount "$ESP" "$MOUNT/boot/efi"
-sudo mkdir -p "$MOUNT/boot/efi/EFI/BOOT" "$MOUNT/dev" "$MOUNT/proc" \
-    "$MOUNT/sys" "$MOUNT/run" "$MOUNT/tmp" "$MOUNT/mnt" "$MOUNT/media"
+if [ -n "$ESP" ]; then
+    sudo mkdir -p "$MOUNT/boot" "$MOUNT/boot/efi"
+    sudo mount "$ESP" "$MOUNT/boot/efi"
+    sudo mkdir -p "$MOUNT/boot/efi/EFI/BOOT" "$MOUNT/boot/efi/boot/grub" "$MOUNT/dev" "$MOUNT/proc" \
+        "$MOUNT/sys" "$MOUNT/run" "$MOUNT/tmp" "$MOUNT/mnt" "$MOUNT/media"
+else
+    sudo mkdir -p "$MOUNT/boot" "$MOUNT/dev" "$MOUNT/proc" \
+        "$MOUNT/sys" "$MOUNT/run" "$MOUNT/tmp" "$MOUNT/mnt" "$MOUNT/media"
+fi
 sudo chmod 1777 "$MOUNT/tmp"
 sudo tar -C "$ROOT" --exclude=./dev --exclude=./proc --exclude=./sys \
     --exclude=./run --exclude=./tmp --exclude=./mnt --exclude=./media \
     --exclude=./boot --exclude=./var/cache/apt/archives -cf - . | \
     sudo tar -C "$MOUNT" -xf -
-sudo install -m 0644 /usr/lib/shim/shimx64.efi.signed "$MOUNT/boot/efi/EFI/BOOT/BOOTX64.EFI"
-sudo install -m 0644 /usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed \
-    "$MOUNT/boot/efi/EFI/BOOT/GRUBX64.EFI"
-sudo tee "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" >/dev/null <<EOF
+
+# Copy kernel and initrd (excluded above)
+KERNEL="$(find "$ROOT/boot" -maxdepth 1 -type f -name 'vmlinuz-*' | sort -V | tail -1)"
+INITRD="$(find "$ROOT/boot" -maxdepth 1 -type f -name 'initrd.img-*' | sort -V | tail -1)"
+[ -n "$KERNEL" ] && [ -f "$KERNEL" ] || die "no generic kernel found"
+[ -n "$INITRD" ] && [ -f "$INITRD" ] || die "no initrd found"
+sudo install -m 0644 "$KERNEL" "$MOUNT/boot/vmlinuz"
+sudo install -m 0644 "$INITRD" "$MOUNT/boot/initrd.img"
+
+echo "[4b/5] Finalizing the copied root as an installed system"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+sudo "$REPO_ROOT/tools/build/finalize-installed-root.sh" "$MOUNT"
+# Test images run non-interactively
+sudo mkdir -p "$MOUNT/etc/systemd/system/kaos-firstboot.service.d"
+sudo tee "$MOUNT/etc/systemd/system/kaos-firstboot.service.d/auto.conf" >/dev/null <<'EOF'
+[Service]
+Environment=KAOS_FIRSTBOOT_AUTO=1
+EOF
+
+if [ -n "$ESP" ]; then
+    sudo install -m 0644 /usr/lib/shim/shimx64.efi.signed "$MOUNT/boot/efi/EFI/BOOT/BOOTX64.EFI"
+    sudo install -m 0644 /usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed \
+        "$MOUNT/boot/efi/EFI/BOOT/GRUBX64.EFI"
+    sudo tee "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" >/dev/null <<EOF
 set timeout=5
 set default=0
 menuentry "KAOS installed" {
     search --no-floppy --fs-uuid --set=root $ROOT_UUID
-    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=tty0
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
     initrd /boot/initrd.img
 }
 EOF
-sudo cp "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" "$MOUNT/boot/efi/boot/grub/grub.cfg"
+    sudo cp "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" "$MOUNT/boot/efi/boot/grub/grub.cfg"
+else
+    # BIOS: install GRUB to MBR
+    sudo mkdir -p "$MOUNT/boot/grub"
+    sudo tee "$MOUNT/boot/grub/grub.cfg" >/dev/null <<EOF
+set timeout=5
+set default=0
+menuentry "KAOS installed" {
+    search --no-floppy --fs-uuid --set=root $ROOT_UUID
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
+    initrd /boot/initrd.img
+}
+EOF
+    sudo mount --bind /dev "$MOUNT/dev"
+    sudo mount --bind /proc "$MOUNT/proc"
+    sudo mount --bind /sys "$MOUNT/sys"
+    sudo chroot "$MOUNT" grub-install --target=i386-pc "$LOOP" 2>&1 || true
+    # Regenerate grub.cfg with the correct kernel/initrd paths
+    sudo tee "$MOUNT/boot/grub/grub.cfg" >/dev/null <<EOF
+set timeout=5
+set default=0
+menuentry "KAOS installed" {
+    search --no-floppy --fs-uuid --set=root $ROOT_UUID
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
+    initrd /boot/initrd.img
+}
+EOF
+    sudo umount "$MOUNT/dev" "$MOUNT/proc" "$MOUNT/sys" 2>/dev/null || true
+fi
 sync
-sudo umount "$MOUNT/boot/efi"
+
+if [ -n "$ESP" ]; then
+    sudo umount "$MOUNT/boot/efi"
+fi
 sudo umount "$MOUNT"
 sudo losetup -d "$LOOP" >/dev/null 2>&1 || true
 LOOP=''
@@ -132,7 +201,7 @@ grep -q 'KAOS_LIVE_BOOT=1' "$LOG" && die "live boot report ran on the installed 
     echo "FIRMWARE=$FIRMWARE"
     echo "ROOT_FSTYPE=ext4"
     echo "ROOT_UUID=$ROOT_UUID"
-    echo "ESP_UUID=$ESP_UUID"
+    [ -n "$ESP_UUID" ] && echo "ESP_UUID=$ESP_UUID"
     grep -m1 'Linux version' "$LOG"
     grep -m1 'localhost login:' "$LOG"
     sha256sum "$DISK"

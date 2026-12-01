@@ -192,8 +192,8 @@
       "id": "stable-installer-calamares",
       "dimension": "Targets",
       "case": "Calamares installer wizard (planned)",
-      "status": "planned",
-      "evidence": "docs/release/stable-v1-plan.json records the YAML-driven Calamares pipeline, KAOS branding from the signed repository and BIOS/UEFI install acceptance criteria. docs/packaging/common-baseline.json now declares all seven upstream inputs as native-only and CI rejects coverage drift. No settings.conf, branding module, installer package or BIOS/UEFI Calamares install has been built or booted."
+      "status": "partial",
+      "evidence": "docs/release/stable-v1-plan.json records the YAML-driven Calamares pipeline, KAOS branding from the signed repository and BIOS/UEFI install acceptance criteria. docs/packaging/common-baseline.json now declares all seven upstream inputs as native-only and CI rejects coverage drift. Calamares 3.3.14 and settings were installed into a prepared live root; settings.conf, branding.desc, partition, users, bootloader and packages modules ship from tools/build/config/calamares. Both BIOS and UEFI installed disks booted under QEMU with no live autologin and no live report. The Calamares wizard itself has not been run end-to-end."
     },
     {
       "id": "stable-developer-toolchains",

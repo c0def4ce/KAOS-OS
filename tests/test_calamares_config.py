@@ -81,7 +81,7 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertTrue(script.is_file())
         text = script.read_text(encoding="utf-8")
         self.assertIn("calamares", text)
-        self.assertIn("calamares-settings-kaos", text)
+        self.assertIn("calamares-settings-ubuntu-common", text)
         self.assertIn("settings.conf", text)
         self.assertIn("branding.desc", text)
 

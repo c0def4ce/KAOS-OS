@@ -10,7 +10,7 @@
       "title": "Calamares installer wizard",
       "horizon": "v1.0.0",
       "adapters": ["native"],
-      "status": "planned",
+      "status": "partial",
       "source": ".future_features/design_structure.txt",
       "inputs": ["calamares", "kpmcore", "grub", "efibootmgr", "dosfstools", "squashfs-tools", "polkit"],
       "acceptance": [

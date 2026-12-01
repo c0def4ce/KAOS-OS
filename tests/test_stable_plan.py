@@ -26,7 +26,7 @@ class TestStablePlan(unittest.TestCase):
             "total": 9,
             "v1.0.0": 5,
             "post-1.0": 4,
-            "planned": 9,
+            "planned": 8,
         })
 
     def test_ci_check_passes(self):

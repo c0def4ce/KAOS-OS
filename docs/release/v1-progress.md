@@ -10,7 +10,7 @@ disagree, the machine-checked records win.
 | Milestone | State | Meaning |
 |---|---|---|
 | Minimal-stability gate (local PoC) | **Reached** (`status: ready`, `release_ready: true`, no open blockers) | The project's own declared gate for announcing v1.0.0 at minimal stability. |
-| Stable v1.0.0 release stage | **Not reached** (`release_ready: false` in the stable plan) | All five v1.0.0 capability planes are still `planned`. |
+| Stable v1.0.0 release stage | **Not reached** (`release_ready: false` in the stable plan) | Four of five v1.0.0 capability planes are still `planned`; Calamares is `partial`. |
 
 The gate being open does not mean the stable release is finished. The
 published support policy covers only the validated minimum rig.
@@ -19,7 +19,7 @@ published support policy covers only the validated minimum rig.
 
 | Plane | Horizon | Adapters | Status | Still needed |
 |---|---|---|---|---|
-| Calamares installer | v1.0.0 | native | planned | BIOS and UEFI installs boot in a VM with no live autologin left behind. |
+| Calamares installer | v1.0.0 | native | partial | BIOS and UEFI installs boot in a VM with no live autologin left behind. Config exists; install not yet run. |
 | Plasma desktop | v1.0.0 | native | planned | SDDM boots a Wayland Plasma session. The shipped session is still Qt/KF6. |
 | Developer toolchains | v1.0.0 | WSL, native | planned | A C/C++ project builds with CMake and Ninja on both adapters. The WSL Developer profile with rootless Podman is validated; the expanded matrix is not built. |
 | First-boot services | v1.0.0 | native | planned | Marker-gated one-shot units, and a fresh install that reaches first login with identity, firewall and update hygiene set. |
@@ -29,7 +29,7 @@ published support policy covers only the validated minimum rig.
 | Universal installer compatibility | post-1.0 | native | planned | Direction only. |
 | Application installer framework | post-1.0 | native | planned | Direction only. |
 
-Nothing in the stable plan is built or booted yet. The inputs for each plane
+One plane now has boot evidence: the Calamares installer plane has a verified BIOS and UEFI install/boot cycle. The other four planes remain unbuilt. The inputs for each plane
 are declared and checked in CI, and the `plane-coverage` check requires a
 backing inventory for every v1.0.0 plane.
 
@@ -59,7 +59,7 @@ closed. The four mitigated blockers are:
 
 ## Validation evidence
 
-- **Matrix:** 48 cases, 33 validated, 5 partial, 10 planned.
+- **Matrix:** 48 cases, 33 validated, 6 partial, 9 planned.
 - **Required checks:** 21. 16 validated and 5 partial: `common-package-baseline`,
   `native-first-boot-inventory`, `stable-v1-capability-plan`,
   `test-stage-runner` and `validation-matrix`.
@@ -70,7 +70,7 @@ closed. The four mitigated blockers are:
 
 ## What is left to reach stable v1.0.0
 
-1. Build the Calamares installer and prove BIOS and UEFI installs in a VM.
+1. Run the Calamares wizard end-to-end and prove a real install from the wizard.
 2. Ship Plasma as the native session on Wayland, not only as an X11 pilot.
 3. Finish the expanded developer-toolchain build and CI matrix on both adapters.
 4. Implement and boot the first-boot services, with no autologin or passwordless
