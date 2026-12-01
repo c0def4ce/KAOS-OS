@@ -84,7 +84,7 @@
       "sha256": "343c51bfdf68fc539b682e462ebac32c74f94d07d123bfc98f5d423b1ea70928",
       "kind": "bootable-live-iso",
       "local_only": true,
-      "notes": "Interactive Plasma live profile with Calamares, BIOS hybrid boot records and signed shim/GRUB EFI records. Calamares module startup was smoke-tested; a real interactive install and physical Secure Boot remain unvalidated."
+      "notes": "Interactive Plasma live profile with Calamares, BIOS hybrid boot records and signed shim/GRUB EFI records. Physical OptiPlex 390 installer testing failed at unpackfs because /run/live/medium/live/filesystem.squashfs was reported missing; the runtime mount path is undiagnosed. Do not use for installation on data-bearing disks until the source path is fixed and a disposable-disk end-to-end install succeeds. Physical Secure Boot remains unvalidated."
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-desktop-test.iso",

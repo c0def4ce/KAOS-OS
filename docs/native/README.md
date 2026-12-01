@@ -289,9 +289,24 @@ through `pkexec`. The installer unpacks the live SquashFS, removes the live
 Calamares' final confirmation before disk changes. The wizard is never launched
 automatically. Its configuration and startup are smoke-tested, but
 `verify-calamares-install.sh` provisions a disposable disk from a prepared
-rootfs rather than driving the interactive wizard, so installation remains
-unverified end to end. This local profile does not change the stable release
-plan or install anything onto the OptiPlex's internal disk.
+rootfs rather than driving the interactive wizard.
+
+### Physical installer test failure (2026-12-01)
+
+On the OptiPlex 390, the interactive installer failed during the `unpackfs`
+stage with Calamares reporting that
+`/run/live/medium/live/filesystem.squashfs` did not exist. That path matches
+both the ISO's `live/filesystem.squashfs` layout and the configured live-boot
+medium mountpoint, so the actual runtime mount and file availability remain
+undiagnosed. No successful installation or first boot has been verified.
+
+The partition module runs before `unpackfs`; the target disk may therefore
+already have been repartitioned or formatted when this error appears. The
+disk's resulting state was not inspected. Do not retry the installer on a
+data-bearing disk or treat this image as safe to install until the runtime
+source path is diagnosed and a disposable-disk end-to-end install succeeds.
+This physical failure does not change the stable release plan or its readiness
+flags.
 
 ## Still open
 
