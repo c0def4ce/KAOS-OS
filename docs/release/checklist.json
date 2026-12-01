@@ -238,6 +238,7 @@
     "tests/test_stable_plan.py": "3286b5926aeccc3e891a97f767ab2423098a7ee9def1f834e8528a42bb2d7e8b",
     "tools/build/prepare-plasma-root.sh": "b343fc6e926f1d1989d9c8abfe529be38dff2a16398a8a4c14c67398ecd27b82",
     "tools/build/prepare-usb-image.sh": "c818e595dcd4cce7476ffff8ed8fc23fe1f9023d5e5a5daa40b554cfafa51d27",
+    "tools/build/prepare-usb-image-bios.sh": "17b95e63355f0b3405354079659ba172b1b47c73ae33fc6f6543d1b44a458df7",
     "tools/build/verify-plasma-iso.sh": "26bdcb4459aacf2e62622d2081c2d678fc1fa8309c69887dc1d2e245295ab2f8",
     "web/README.md": "deb1520770d29222537d5087d9753f1e2ea8f07782300625edc8c1f5fa215dd1",
     "docs/native/first-boot-services.json": "7490ad33189feb9f9354a090bb6045c901096103dbfcfdcfb5c6d9af8e2185c1",
