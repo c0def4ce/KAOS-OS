@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
 CSS = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")
 ACCENT = "assets/images/kaos_accent.png"
-HERO_ICON = "assets/images/kaos_main_icon.png"
+HERO_ICON = "assets/images/kaos_devourer.png"
 
 
 def tags(section: str) -> list[str]:
