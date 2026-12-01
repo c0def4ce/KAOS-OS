@@ -39,13 +39,16 @@ sudo mount --bind /dev "$ROOT/dev"
 sudo mount --bind /dev/pts "$ROOT/dev/pts"
 sudo mount -t proc proc "$ROOT/proc"
 sudo mount -t sysfs sys "$ROOT/sys"
+# Network access for apt
+sudo rm -f "$ROOT/etc/resolv.conf"
+sudo cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
 
 sudo chroot "$ROOT" /bin/bash -s <<CHROOT
 set -e
 export DEBIAN_FRONTEND=noninteractive
 # Install Calamares from the local signed repository
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends calamares calamares-settings-kaos
+apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data grub-pc grub-efi-amd64 shim-signed
 CHROOT
 
 # Install Calamares configuration

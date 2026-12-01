@@ -137,8 +137,10 @@ if [ "$PROFILE" = installed ]; then
         "$MOUNT/boot/efi/EFI/BOOT/grub.cfg"
 fi
 sudo cp "$MOUNT/boot/efi/EFI/BOOT/grub.cfg" "$MOUNT/boot/efi/boot/grub/grub.cfg"
-sudo ln -sf /etc/systemd/system/kaos-live-report.service \
-    "$MOUNT/etc/systemd/system/multi-user.target.wants/kaos-live-report.service"
+if [ "$PROFILE" != installed ]; then
+    sudo ln -sf /etc/systemd/system/kaos-live-report.service \
+        "$MOUNT/etc/systemd/system/multi-user.target.wants/kaos-live-report.service"
+fi
 sync
 sudo umount "$MOUNT/boot/efi"
 sudo umount "$MOUNT"
