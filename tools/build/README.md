@@ -78,8 +78,17 @@ KAOS_PLASMA_MODE=live ./prepare-plasma-root.sh /path/to/prepared/root
 
 Live mode configures SDDM autologin to Plasma X11, the graphical target,
 NetworkManager, Dolphin, Konsole, System Settings and the Plasma network
-applet. The Calamares installer is available as **Install KAOS** in the app
-launcher; it does not run automatically. The QEMU Plasma verifier covers the
+applet. The minimal hardware stack adds the in-kernel Intel i915 and HDA
+drivers, Linux firmware, Mesa's modesetting/OpenGL path, the legacy i965
+VA-API driver for Sandy Bridge, PipeWire/ALSA audio, WPA supplicant and
+diagnostic utilities; it deliberately avoids the legacy Xorg `intel` DDX.
+The Calamares installer is available as **Install KAOS** in the app launcher;
+it does not run automatically. Its launcher resolves and validates the live
+SquashFS before showing the installer, then exposes it at the stable path
+expected by `unpackfs`. If live-boot has not left an ISO filesystem mounted,
+the resolver discovers ISO9660/UDF block devices and mounts candidates
+read-only before checking them. A missing or invalid source fails before any
+partitioning. The QEMU Plasma verifier covers the
 separate Xvfb test mode, and `verify-calamares-install.sh` provisions a
 disposable disk from a prepared root rather than driving the Calamares wizard.
 The installer configuration unpacks the live SquashFS, removes the live

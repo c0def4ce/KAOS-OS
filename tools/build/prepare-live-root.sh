@@ -103,7 +103,7 @@ sudo chroot "$ROOT_DIR" /bin/bash -c '
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt-get install -y -qq --no-install-recommends \
-    linux-image-generic initramfs-tools live-boot live-boot-initramfs-tools \
+    linux-image-generic linux-firmware initramfs-tools live-boot live-boot-initramfs-tools \
     xinit xserver-xorg-core xserver-xorg-input-libinput xauth sudo dosfstools \
     grub-efi-amd64
 '

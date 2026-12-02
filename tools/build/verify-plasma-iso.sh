@@ -12,6 +12,8 @@ console. The guest autologins through SDDM into the upstream Plasma X11 session
 on Xvfb, exercises logind lock/unlock, and writes an XWD capture of the root
 window to the serial log. Work files stay in work-dir (default: temp dir).
 KAOS_BOOT_TIMEOUT defaults to 1200 seconds because TCG Plasma boots are slow.
+Set KAOS_REQUIRE_INSTALLER_PREFLIGHT=1 to require the Calamares live-media
+preflight and verify the booted ISO can find and read its own SquashFS.
 EOF
 }
 
@@ -20,6 +22,9 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 ISO="${1:-}"
 WORK="${2:-}"
 [[ -n "$ISO" && -f "$ISO" ]] || { usage; die "ISO path is required"; }
+REQUIRE_INSTALLER_PREFLIGHT="${KAOS_REQUIRE_INSTALLER_PREFLIGHT:-0}"
+[[ "$REQUIRE_INSTALLER_PREFLIGHT" == 0 || "$REQUIRE_INSTALLER_PREFLIGHT" == 1 ]] \
+    || die "KAOS_REQUIRE_INSTALLER_PREFLIGHT must be 0 or 1"
 command -v qemu-system-x86_64 >/dev/null 2>&1 || die "qemu-system-x86_64 is missing"
 command -v python3 >/dev/null 2>&1 || die "python3 is missing"
 TIMEOUT="${KAOS_BOOT_TIMEOUT:-1200}"
@@ -44,6 +49,11 @@ echo '[2/3] Checking SDDM, KWin and logind evidence'
 grep -q 'Linux version' "$LOG" || { tail -30 "$LOG" >&2; die "kernel did not boot"; }
 grep -q '^SDDM_ACTIVE=active' "$LOG" || { tail -30 "$LOG" >&2; die "SDDM did not stay active"; }
 grep -q '^KAOS_PLASMA_APPS_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "selected Plasma desktop apps are missing"; }
+grep -q '^KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "hardware support packages are missing"; }
+if [[ "$REQUIRE_INSTALLER_PREFLIGHT" == 1 ]]; then
+    grep -q '^KAOS_INSTALLER_MEDIA_PREFLIGHT=1' "$LOG" \
+        || { tail -30 "$LOG" >&2; die "installer live-media preflight failed"; }
+fi
 grep -q '^KAOS_PLASMA_DISPLAY=:' "$LOG" || { tail -30 "$LOG" >&2; die "no Plasma display was found"; }
 grep -q 'dimensions:    800x600 pixels' "$LOG" || { tail -30 "$LOG" >&2; die "Xvfb display was not available"; }
 grep -q 'kwin_x11' "$LOG" || { tail -30 "$LOG" >&2; die "KWin X11 did not start"; }
@@ -80,9 +90,9 @@ vals = struct.unpack(">25I", blob[:100])
 header, version, depth = vals[0], vals[1], vals[3]
 width, height, ncolors = vals[4], vals[5], vals[19]
 offset = header + ncolors * 12
-pixels = blob[offset:offset + 400000]
+pixels = blob[offset:]
 print(f"XWD_HEADER={header} VERSION={version} DEPTH={depth} SIZE={width}x{height} NCOLORS={ncolors}")
-print(f"XWD_BYTES={len(blob)} PIXEL_SAMPLE={len(pixels)} UNIQUE_BYTES={len(set(pixels))}")
+print(f"XWD_BYTES={len(blob)} PIXEL_BYTES={len(pixels)} UNIQUE_BYTES={len(set(pixels))}")
 assert (width, height) == (800, 600), "unexpected Plasma root window size"
 assert len(set(pixels)) > 20, "framebuffer appears blank"
 PY

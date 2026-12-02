@@ -74,17 +74,24 @@
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-plasma-test.iso",
-      "sha256": "e37bceaa6bba19b7cddf5e397e892cc2a9e50a60c358efe2ecd5deb4c84cd276",
+      "sha256": "fccd3f2f34cce96c9615139289f2186497fa5e4c60f2a603c8e4d0d8a1ef79b6",
       "kind": "bootable-live-iso",
       "local_only": true,
-      "notes": "Xvfb Plasma test profile; QEMU TCG verified SDDM, KWin X11, plasmashell and a nonblank 800x600 framebuffer. This does not validate physical display/input or the interactive installer."
+      "notes": "Xvfb Plasma test profile; QEMU TCG verified SDDM, KWin X11, plasmashell, an 800x600 framebuffer and installer media preflight. The SquashFS was found by a read-only mount at /run/kaos-installer/media-0/live/filesystem.squashfs. The full XWD framebuffer contains 242 distinct byte values. This does not validate physical display/input or an interactive install."
+    },
+    {
+      "path": "dist/native-desktop/kaos-26.04.1-plasma-live-candidate.iso",
+      "sha256": "110d4cefd2efafb697b74de6240c4b25bf276796b941375fcf8def7dbb776d88",
+      "kind": "bootable-live-iso",
+      "local_only": true,
+      "notes": "Interactive Plasma X11 development candidate with Calamares and a read-only live-media source preflight. Built separately from the prior failed USB image; QEMU tested the matching Xvfb profile and verified SquashFS discovery, but this interactive candidate has not been physically tested or used for installation. Do not install on a data-bearing disk; validate first on a disposable disk. Physical Secure Boot remains unvalidated."
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-plasma-live.iso",
       "sha256": "343c51bfdf68fc539b682e462ebac32c74f94d07d123bfc98f5d423b1ea70928",
       "kind": "bootable-live-iso",
       "local_only": true,
-      "notes": "Interactive Plasma live profile with Calamares, BIOS hybrid boot records and signed shim/GRUB EFI records. Physical OptiPlex 390 installer testing failed at unpackfs because /run/live/medium/live/filesystem.squashfs was reported missing; the runtime mount path is undiagnosed. Do not use for installation on data-bearing disks until the source path is fixed and a disposable-disk end-to-end install succeeds. Physical Secure Boot remains unvalidated."
+      "notes": "This ISO predates the installer preflight and hardware-package source changes. Physical OptiPlex 390 installer testing failed at unpackfs because /run/live/medium/live/filesystem.squashfs was reported missing. Do not use this older artifact for installation. A separate patched candidate is recorded as kaos-26.04.1-plasma-live-candidate.iso. Physical Secure Boot and a disposable-disk interactive install remain unvalidated."
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-desktop-test.iso",

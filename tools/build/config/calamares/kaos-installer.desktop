@@ -2,8 +2,8 @@
 Type=Application
 Name=Install KAOS
 Comment=Install KAOS on this computer
-Exec=pkexec calamares
-TryExec=calamares
+Exec=pkexec /usr/local/sbin/kaos-installer
+TryExec=/usr/local/sbin/kaos-installer
 Icon=calamares
 Terminal=false
 Categories=System;Settings;

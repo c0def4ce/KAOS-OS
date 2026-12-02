@@ -32,9 +32,10 @@ on the public roadmap with a validated minimum rig, and the release gate is
   with `KAOS_ISO_BOOT_IMAGE`, `KAOS_ISO_BOOT_CATALOG` and `KAOS_ISO_EFI_IMAGE`.
 - `tools/build/prepare-live-root.sh` extracts the pinned WSL image, installs the
   five signed 0.1.3 KAOS packages from the local signed apt repository, adds a
-  generic kernel, `live-boot`, X11, disk/filesystem and EFI bootloader tools, and
-  a `kaos` user with virtual-terminal and serial autologin. Xorg's libinput
-  driver is installed so the live session can receive keyboard and mouse input.
+  generic kernel, Linux firmware, `live-boot`, X11, disk/filesystem and EFI
+  bootloader tools, and a `kaos` user with virtual-terminal and serial
+  autologin. Xorg's libinput driver is installed so the live session can
+  receive keyboard and mouse input.
 - `tools/build/build-live-iso.sh` assembles the ISO tree: isolinux BIOS boot, a
   FAT EFI image containing signed shim and signed GRUB, kernel/initrd and an
   xz-compressed squashfs of the prepared rootfs.
@@ -295,16 +296,25 @@ rootfs rather than driving the interactive wizard.
 
 On the OptiPlex 390, the interactive installer failed during the `unpackfs`
 stage with Calamares reporting that
-`/run/live/medium/live/filesystem.squashfs` did not exist. That path matches
-both the ISO's `live/filesystem.squashfs` layout and the configured live-boot
-medium mountpoint, so the actual runtime mount and file availability remain
-undiagnosed. No successful installation or first boot has been verified.
+`/run/live/medium/live/filesystem.squashfs` did not exist. A QEMU test of the
+patched image reproduced the missing mount: live-boot used an overlay root but
+left the ISO device unmounted. The resolver now discovers ISO9660/UDF devices,
+mounts candidates read-only, validates the SquashFS, and exposes the source
+before Calamares starts. QEMU confirmed that it found the image at
+`/run/kaos-installer/media-0/live/filesystem.squashfs`; the preflight still
+fails closed before Calamares if the source cannot be found or validated.
+A separate interactive candidate,
+`dist/native-desktop/kaos-26.04.1-plasma-live-candidate.iso`, was built with
+this fix and the OptiPlex package set. It has not been flashed or physically
+tested on the OptiPlex, and no successful interactive installation or first
+boot has been verified. The older `kaos-26.04.1-plasma-live.iso` remains
+unchanged and still has the reported failure.
 
 The partition module runs before `unpackfs`; the target disk may therefore
 already have been repartitioned or formatted when this error appears. The
 disk's resulting state was not inspected. Do not retry the installer on a
-data-bearing disk or treat this image as safe to install until the runtime
-source path is diagnosed and a disposable-disk end-to-end install succeeds.
+data-bearing disk or treat the patched image as safe for installation until a
+disposable-disk end-to-end install succeeds.
 This physical failure does not change the stable release plan or its readiness
 flags.
 
@@ -324,6 +334,11 @@ flags.
 - The previous interactive USB image was confirmed by the user on the
   OptiPlex, including working mouse and keyboard. That test predates the new
   Plasma profile and does not validate it.
+- The development Plasma profile includes kernel firmware, Mesa's Intel
+  graphics stack, the Sandy Bridge i965 VA-API driver, PipeWire/ALSA and
+  NetworkManager/WPA support. Presence is checked in the QEMU package smoke
+  test; physical audio, video acceleration and network connectivity remain
+  unverified.
 - Secure Boot was not verified on physical firmware. The signed shim/GRUB chain
   is present in the ISO and installed ESP but has not been validated against a
   real trust store.

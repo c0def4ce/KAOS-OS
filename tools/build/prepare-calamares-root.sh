@@ -46,7 +46,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 # Install packages from the root's configured signed Ubuntu repositories.
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data pkexec grub-pc-bin grub-efi-amd64 shim-signed
+apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data pkexec squashfs-tools grub-pc-bin grub-efi-amd64 shim-signed
 CHROOT
 
 sudo chroot "$ROOT" env QT_QPA_PLATFORM=offscreen /usr/bin/calamares --version >/dev/null
@@ -56,6 +56,11 @@ sudo install -d -m 0755 "$ROOT/usr/share/applications"
 sudo install -m 0644 "$CONFIG_DIR/kaos-installer.desktop" \
     "$ROOT/usr/share/applications/kaos-installer.desktop"
 sudo sed -i 's/\r$//' "$ROOT/usr/share/applications/kaos-installer.desktop"
+sudo install -m 0755 "$CONFIG_DIR/kaos-installer" \
+    "$ROOT/usr/local/sbin/kaos-installer"
+sudo install -d -m 0755 "$ROOT/usr/local/libexec/kaos-installer"
+sudo install -m 0644 "$CONFIG_DIR/find-live-squashfs.py" \
+    "$ROOT/usr/local/libexec/kaos-installer/find-live-squashfs.py"
 
 # Install Calamares configuration
 sudo install -d -m 0755 "$ROOT/etc/calamares"
@@ -66,8 +71,10 @@ for conf in "$CONFIG_DIR"/modules/*.conf; do
 done
 [[ -x "$ROOT/usr/bin/calamares" ]] || die "Calamares executable was not installed"
 [[ -x "$ROOT/usr/bin/pkexec" ]] || die "pkexec was not installed"
-grep -qx 'Exec=pkexec calamares' "$ROOT/usr/share/applications/kaos-installer.desktop" \
+grep -qx 'Exec=pkexec /usr/local/sbin/kaos-installer' "$ROOT/usr/share/applications/kaos-installer.desktop" \
     || die "installer launcher does not use pkexec"
+[[ -x "$ROOT/usr/local/sbin/kaos-installer" ]] || die "installer preflight launcher was not installed"
+[[ -f "$ROOT/usr/local/libexec/kaos-installer/find-live-squashfs.py" ]] || die "live-media resolver was not installed"
 
 # Install branding
 sudo install -d -m 0755 "$ROOT/usr/share/calamares/branding/kaos"

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,6 +23,9 @@ class TestCalamaresSettings(unittest.TestCase):
         self.packages = (CONFIG / "modules" / "packages.conf").read_text(encoding="utf-8")
         self.unpackfs = (CONFIG / "modules" / "unpackfs.conf").read_text(encoding="utf-8")
         self.launcher = (CONFIG / "kaos-installer.desktop").read_text(encoding="utf-8")
+        self.installer = (CONFIG / "kaos-installer").read_text(encoding="utf-8")
+        self.media_resolver_path = CONFIG / "find-live-squashfs.py"
+        self.media_resolver = self.media_resolver_path.read_text(encoding="utf-8")
 
     def test_settings_defines_debian_ubuntu_pipeline(self) -> None:
         self.assertIn("modules-search: [ local,", self.settings)
@@ -42,10 +48,78 @@ class TestCalamaresSettings(unittest.TestCase):
         self.assertNotIn("\nEOF", self.settings)
 
     def test_unpackfs_sources_live_squashfs(self) -> None:
-        self.assertIn("source: /run/live/medium/live/filesystem.squashfs", self.unpackfs)
+        self.assertIn("source: /run/kaos-installer/filesystem.squashfs", self.unpackfs)
         self.assertIn("sourcefs: squashfs", self.unpackfs)
         self.assertIn("destination: /", self.unpackfs)
 
+    def test_installer_media_is_preflighted_before_calamares(self) -> None:
+        self.assertIn("/usr/local/libexec/kaos-installer/find-live-squashfs.py", self.installer)
+        self.assertIn("unsquashfs -s", self.installer)
+        self.assertIn("No disk changes were made", self.installer)
+        self.assertIn("ln -sfn -- \"$source_file\" /run/kaos-installer/filesystem.squashfs", self.installer)
+        self.assertLess(self.installer.index("unsquashfs -s"), self.installer.index("exec /usr/bin/calamares"))
+
+    def test_live_squashfs_resolver_checks_known_mounts_and_iso_mounts(self) -> None:
+        self.assertIn("/run/live/medium", self.media_resolver)
+        self.assertIn("/lib/live/mount/medium", self.media_resolver)
+        self.assertIn("/cdrom", self.media_resolver)
+        self.assertIn('"/usr/bin/findmnt", "-rn", "-t", "iso9660,udf"', self.media_resolver)
+        self.assertIn('"filesystem.squashfs"', self.media_resolver)
+
+    def test_live_squashfs_resolver_finds_fallback_mount_and_rejects_missing_file(self) -> None:
+        resolver = self.media_resolver_path
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            primary = root / "primary"
+            fallback = root / "fallback"
+            source = fallback / "live" / "filesystem.squashfs"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"test squashfs placeholder")
+
+            resolved = subprocess.run(
+                [sys.executable, str(resolver), str(primary), str(fallback)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(resolved.stdout.strip(), str(source))
+
+            missing = subprocess.run(
+                [sys.executable, str(resolver), str(primary)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(missing.returncode, 1)
+
+    def test_live_squashfs_resolver_mounts_unmounted_iso_read_only(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("find_live_squashfs", self.media_resolver_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        resolver = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(resolver)
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            mount_root = Path(temporary_directory)
+            source = mount_root / "media-0" / "live" / "filesystem.squashfs"
+
+            def run(
+                command: list[str],
+                **_kwargs: object,
+            ) -> subprocess.CompletedProcess[str]:
+                if command[0] == "/usr/bin/lsblk":
+                    return subprocess.CompletedProcess(command, 0, "/dev/sr0 iso9660\n", "")
+                if command[0] == "/usr/bin/mount":
+                    source.parent.mkdir(parents=True)
+                    source.write_bytes(b"test squashfs placeholder")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                self.fail(f"unexpected command: {command}")
+
+            resolved = resolver.mount_unmounted_media(mount_root, run)
+
+            self.assertEqual(resolved, source)
+            self.assertEqual(source.read_bytes(), b"test squashfs placeholder")
     def test_branding_uses_kaos_identity(self) -> None:
         self.assertIn("componentName: kaos", self.branding)
         self.assertIn("productName: KAOS", self.branding)
@@ -96,8 +170,8 @@ class TestCalamaresSettings(unittest.TestCase):
 
     def test_installer_is_an_explicit_desktop_launch(self) -> None:
         self.assertIn("Name=Install KAOS", self.launcher)
-        self.assertIn("Exec=pkexec calamares", self.launcher)
-        self.assertIn("TryExec=calamares", self.launcher)
+        self.assertIn("Exec=pkexec /usr/local/sbin/kaos-installer", self.launcher)
+        self.assertIn("TryExec=/usr/local/sbin/kaos-installer", self.launcher)
         self.assertIn("Terminal=false", self.launcher)
         self.assertNotIn("Autostart", self.launcher)
 
@@ -105,7 +179,7 @@ class TestCalamaresSettings(unittest.TestCase):
         for name in ("password=", "token=", "secret=", "api_key="):
             with self.subTest(name=name):
                 for path in CONFIG.rglob("*"):
-                    if path.is_file():
+                    if path.is_file() and path.suffix != ".pyc":
                         self.assertNotIn(name, path.read_text(encoding="utf-8"))
 
 
@@ -116,6 +190,7 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         text = script.read_text(encoding="utf-8")
         self.assertIn("calamares", text)
         self.assertIn("calamares-settings-ubuntu-common", text)
+        self.assertIn("squashfs-tools", text)
         self.assertIn("pkexec", text)
         self.assertIn("grub-pc-bin", text)
         self.assertNotIn(" grub-pc ", text)
@@ -125,6 +200,7 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("squid.png", text)
         self.assertIn("languages.png", text)
         self.assertIn("kaos-installer.desktop", text)
+        self.assertIn("find-live-squashfs.py", text)
         self.assertNotIn("calamares-repo-dir", text)
 
     def test_verify_script_exists_and_checks_no_autologin(self) -> None:
@@ -133,6 +209,40 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         text = script.read_text(encoding="utf-8")
         self.assertIn("CALAMARES_INSTALL_VERIFIED", text)
         self.assertIn("no live autologin", text.lower().replace("-", " "))
+
+    def test_plasma_root_includes_optiplex_hardware_support(self) -> None:
+        script = ROOT / "tools" / "build" / "prepare-plasma-root.sh"
+        text = script.read_text(encoding="utf-8")
+        for package in (
+            "linux-firmware",
+            "wpasupplicant",
+            "pipewire-audio",
+            "alsa-ucm-conf",
+            "alsa-utils",
+            "plasma-pa",
+            "libgl1-mesa-dri",
+            "i965-va-driver",
+            "mesa-utils",
+            "pciutils",
+        ):
+            with self.subTest(package=package):
+                self.assertIn(package, text)
+
+        verifier = (ROOT / "tools" / "build" / "verify-plasma-iso.sh").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1", verifier)
+        self.assertIn("KAOS_REQUIRE_INSTALLER_PREFLIGHT=1", verifier)
+        self.assertIn("pixels = blob[offset:]", verifier)
+        self.assertNotIn("blob[offset:offset + 400000]", verifier)
+
+        capture = text.split("cat > /usr/local/bin/kaos-plasma-capture <<'EOF'", 1)[1]
+        self.assertIn("KAOS_INSTALLER_MEDIA_PREFLIGHT=1", capture)
+        self.assertIn("KAOS_INSTALLER_MEDIA_ERROR=source-not-found", capture)
+        self.assertIn("KAOS_LIVE_MOUNTS_BEGIN", capture)
+        self.assertIn("findmnt -rn -o TARGET,SOURCE,FSTYPE", capture)
+        self.assertIn("KAOS_LIVE_DEVICES_BEGIN", capture)
+        self.assertIn("lsblk -nrpo NAME,FSTYPE,LABEL,MOUNTPOINTS", capture)
 
 
 if __name__ == "__main__":

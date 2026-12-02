@@ -7,10 +7,11 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") <root-dir> [capture-delay-seconds]
 
-Adds unmodified upstream Plasma, KWin X11, SDDM and desktop utilities from
-the signed Ubuntu archive to a root prepared by prepare-live-root.sh. The
-default test mode uses Xvfb and captures the session to serial. Set
-KAOS_PLASMA_MODE=live to configure an interactive physical-display session.
+Adds unmodified upstream Plasma, KWin X11, SDDM, hardware support and desktop
+utilities from the signed Ubuntu archive to a root prepared by
+prepare-live-root.sh. The default test mode uses Xvfb and captures the
+session to serial. Set KAOS_PLASMA_MODE=live to configure an interactive
+physical-display session.
 EOF
 }
 
@@ -55,7 +56,9 @@ export DEBIAN_FRONTEND=noninteractive
 # would require gpgv in the minimal live root and is not needed for the pilot.
 apt-get install -y -qq --no-install-recommends \
     plasma-desktop plasma-session-x11 kwin-x11 sddm dolphin konsole \
-    systemsettings plasma-nm network-manager polkit-kde-agent-1 dbus-x11
+    systemsettings plasma-nm network-manager wpasupplicant polkit-kde-agent-1 dbus-x11 \
+    pipewire-audio alsa-ucm-conf alsa-utils plasma-pa \
+    libgl1-mesa-dri i965-va-driver mesa-utils pciutils kdialog
 if [ "$KAOS_PLASMA_MODE" = test ]; then
     apt-get install -y -qq --no-install-recommends xvfb x11-apps x11-utils
 fi
@@ -109,14 +112,43 @@ sleep "${KAOS_CAPTURE_DELAY}"
     echo "KAOS_PLASMA_CAPTURE_BEGIN"
     date -u +"UTC=%Y-%m-%dT%H:%M:%SZ"
     uname -r
-    for package in plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager polkit-kde-agent-1; do
+    for package in plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager wpasupplicant polkit-kde-agent-1 pipewire-audio alsa-ucm-conf alsa-utils plasma-pa libgl1-mesa-dri i965-va-driver mesa-utils pciutils kdialog linux-firmware; do
         dpkg-query -W -f='${db:Status-Status}\n' "$package" 2>/dev/null | grep -qx installed || {
             echo "KAOS_MISSING_PACKAGE=${package}"
             exit 1
         }
     done
     echo "KAOS_PLASMA_APPS_READY=1"
-    dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager polkit-kde-agent-1
+    echo "KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1"
+    dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager pipewire-audio plasma-pa i965-va-driver libgl1-mesa-dri linux-firmware
+    media_resolver=/usr/local/libexec/kaos-installer/find-live-squashfs.py
+    if [ -f "$media_resolver" ]; then
+        media_source="$(/usr/bin/python3 "$media_resolver")" || {
+            echo "KAOS_INSTALLER_MEDIA_PREFLIGHT=0"
+            echo "KAOS_INSTALLER_MEDIA_ERROR=source-not-found"
+            echo "KAOS_LIVE_CMDLINE=$(cat /proc/cmdline)"
+            echo "KAOS_LIVE_DEVICES_BEGIN"
+            lsblk -nrpo NAME,FSTYPE,LABEL,MOUNTPOINTS 2>&1 || true
+            echo "KAOS_LIVE_DEVICES_END"
+            echo "KAOS_LIVE_MOUNTS_BEGIN"
+            findmnt -rn -o TARGET,SOURCE,FSTYPE,OPTIONS 2>&1 || true
+            echo "KAOS_LIVE_MOUNTS_END"
+            for path in /run/live /lib/live/mount /cdrom /media/cdrom /mnt/cdrom; do
+                if [ -e "$path" ]; then
+                    echo "KAOS_LIVE_PATH=${path}"
+                    find "$path" -maxdepth 3 -type f -name filesystem.squashfs -print 2>/dev/null || true
+                fi
+            done
+            exit 1
+        }
+        /usr/bin/unsquashfs -s "$media_source" >/dev/null 2>&1 || {
+            echo "KAOS_INSTALLER_MEDIA_PREFLIGHT=0"
+            echo "KAOS_INSTALLER_MEDIA_ERROR=invalid-squashfs"
+            exit 1
+        }
+        echo "KAOS_INSTALLER_MEDIA_SOURCE=${media_source}"
+        echo "KAOS_INSTALLER_MEDIA_PREFLIGHT=1"
+    fi
     echo "SDDM_ACTIVE=$(systemctl is-active sddm.service 2>/dev/null || true)"
     systemctl status sddm.service --no-pager -l 2>&1 | head -25
     echo "SDDM_PIDS=$(pgrep -a sddm | head -5 || true)"

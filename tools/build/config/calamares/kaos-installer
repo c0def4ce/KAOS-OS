@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+
+report_error() {
+    local message="$1"
+    logger -t kaos-installer -- "$message" || true
+    if command -v kdialog >/dev/null 2>&1; then
+        kdialog --title "Install KAOS" --error "$message" || printf '%s\n' "$message" >&2
+    else
+        printf '%s\n' "$message" >&2
+    fi
+    exit 1
+}
+
+source_file="$(/usr/bin/python3 /usr/local/libexec/kaos-installer/find-live-squashfs.py)" || {
+    mounts="$(findmnt -rn -t iso9660,udf -o TARGET 2>/dev/null || true)"
+    report_error "Could not find live/filesystem.squashfs on the boot media. Mounted ISO filesystems: ${mounts:-none}. No disk changes were made."
+}
+
+if ! /usr/bin/unsquashfs -s "$source_file" >/dev/null 2>&1; then
+    report_error "The live SquashFS was found at '$source_file' but could not be validated. No disk changes were made."
+fi
+
+install -d -m 0755 /run/kaos-installer
+ln -sfn -- "$source_file" /run/kaos-installer/filesystem.squashfs
+exec /usr/bin/calamares "$@"
