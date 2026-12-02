@@ -192,6 +192,7 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("calamares-settings-ubuntu-common", text)
         self.assertIn("squashfs-tools", text)
         self.assertIn("pkexec", text)
+        self.assertIn("libxcb-cursor0", text)
         self.assertIn("grub-pc-bin", text)
         self.assertNotIn(" grub-pc ", text)
         self.assertIn("QT_QPA_PLATFORM=offscreen", text)
@@ -200,6 +201,8 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("squid.png", text)
         self.assertIn("languages.png", text)
         self.assertIn("kaos-installer.desktop", text)
+        self.assertIn("$ROOT/home/kaos/Desktop/kaos-installer.desktop", text)
+        self.assertIn('chroot "$ROOT" chown kaos:kaos', text)
         self.assertIn("find-live-squashfs.py", text)
         self.assertNotIn("calamares-repo-dir", text)
 

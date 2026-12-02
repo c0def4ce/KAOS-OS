@@ -46,7 +46,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 # Install packages from the root's configured signed Ubuntu repositories.
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data pkexec squashfs-tools grub-pc-bin grub-efi-amd64 shim-signed
+apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data libxcb-cursor0 pkexec squashfs-tools grub-pc-bin grub-efi-amd64 shim-signed
 CHROOT
 
 sudo chroot "$ROOT" env QT_QPA_PLATFORM=offscreen /usr/bin/calamares --version >/dev/null
@@ -56,6 +56,10 @@ sudo install -d -m 0755 "$ROOT/usr/share/applications"
 sudo install -m 0644 "$CONFIG_DIR/kaos-installer.desktop" \
     "$ROOT/usr/share/applications/kaos-installer.desktop"
 sudo sed -i 's/\r$//' "$ROOT/usr/share/applications/kaos-installer.desktop"
+sudo install -d -m 0755 "$ROOT/home/kaos/Desktop"
+sudo install -m 0755 "$CONFIG_DIR/kaos-installer.desktop" \
+    "$ROOT/home/kaos/Desktop/kaos-installer.desktop"
+sudo chroot "$ROOT" chown kaos:kaos /home/kaos/Desktop/kaos-installer.desktop
 sudo install -m 0755 "$CONFIG_DIR/kaos-installer" \
     "$ROOT/usr/local/sbin/kaos-installer"
 sudo install -d -m 0755 "$ROOT/usr/local/libexec/kaos-installer"
@@ -71,8 +75,11 @@ for conf in "$CONFIG_DIR"/modules/*.conf; do
 done
 [[ -x "$ROOT/usr/bin/calamares" ]] || die "Calamares executable was not installed"
 [[ -x "$ROOT/usr/bin/pkexec" ]] || die "pkexec was not installed"
+sudo chroot "$ROOT" dpkg-query -W -f='${db:Status-Status}\n' libxcb-cursor0 | grep -qx installed \
+    || die "Qt XCB cursor dependency was not installed"
 grep -qx 'Exec=pkexec /usr/local/sbin/kaos-installer' "$ROOT/usr/share/applications/kaos-installer.desktop" \
     || die "installer launcher does not use pkexec"
+[[ -x "$ROOT/home/kaos/Desktop/kaos-installer.desktop" ]] || die "desktop installer shortcut was not installed"
 [[ -x "$ROOT/usr/local/sbin/kaos-installer" ]] || die "installer preflight launcher was not installed"
 [[ -f "$ROOT/usr/local/libexec/kaos-installer/find-live-squashfs.py" ]] || die "live-media resolver was not installed"
 
