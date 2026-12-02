@@ -56,11 +56,22 @@ export DEBIAN_FRONTEND=noninteractive
 # would require gpgv in the minimal live root and is not needed for the pilot.
 apt-get install -y -qq --no-install-recommends \
     plasma-desktop plasma-session-x11 kwin-x11 sddm dolphin konsole \
-    systemsettings plasma-nm network-manager wpasupplicant polkit-kde-agent-1 dbus-x11 \
+    systemsettings plasma-nm network-manager wpasupplicant iw rfkill ethtool \
+    polkit-kde-agent-1 dbus-x11 \
     pipewire-audio alsa-ucm-conf alsa-utils plasma-pa \
     libgl1-mesa-dri i965-va-driver mesa-utils pciutils kdialog
 if [ "$KAOS_PLASMA_MODE" = test ]; then
     apt-get install -y -qq --no-install-recommends xvfb x11-apps x11-utils
+    mkdir -p /etc/polkit-1/rules.d
+    cat > /etc/polkit-1/rules.d/60-kaos-installer-test.rules <<'EOF'
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/local/sbin/kaos-installer" &&
+        subject.user === "kaos") {
+        return polkit.Result.YES;
+    }
+});
+EOF
 fi
 
 for binary in /usr/bin/startplasma-x11 /usr/bin/kwin_x11 /usr/bin/sddm \
@@ -112,7 +123,7 @@ sleep "${KAOS_CAPTURE_DELAY}"
     echo "KAOS_PLASMA_CAPTURE_BEGIN"
     date -u +"UTC=%Y-%m-%dT%H:%M:%SZ"
     uname -r
-    for package in plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager wpasupplicant polkit-kde-agent-1 pipewire-audio alsa-ucm-conf alsa-utils plasma-pa libgl1-mesa-dri i965-va-driver mesa-utils pciutils kdialog linux-firmware; do
+    for package in plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager wpasupplicant iw rfkill ethtool polkit-kde-agent-1 pipewire-audio alsa-ucm-conf alsa-utils plasma-pa libgl1-mesa-dri i965-va-driver mesa-utils pciutils kdialog linux-firmware; do
         dpkg-query -W -f='${db:Status-Status}\n' "$package" 2>/dev/null | grep -qx installed || {
             echo "KAOS_MISSING_PACKAGE=${package}"
             exit 1
@@ -120,6 +131,18 @@ sleep "${KAOS_CAPTURE_DELAY}"
     done
     echo "KAOS_PLASMA_APPS_READY=1"
     echo "KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1"
+    module_root="/lib/modules/$(uname -r)/kernel/drivers/net"
+    for module in r8169 rtw88_usb rtl8xxxu; do
+        find "$module_root" -type f -name "${module}.ko*" -print -quit | grep -q . || {
+            echo "KAOS_MISSING_NETWORK_MODULE=${module}"
+            exit 1
+        }
+    done
+    find /lib/firmware/rtw88 -type f -name 'rtw8822c_fw*' -print -quit | grep -q . || {
+        echo "KAOS_MISSING_NETWORK_FIRMWARE=rtw88"
+        exit 1
+    }
+    echo "KAOS_REALTEK_SUPPORT_READY=1"
     dpkg-query -W -f='${Package}=${Version}\n' plasma-desktop kwin-x11 sddm dolphin konsole systemsettings plasma-nm network-manager pipewire-audio plasma-pa i965-va-driver libgl1-mesa-dri linux-firmware
     media_resolver=/usr/local/libexec/kaos-installer/find-live-squashfs.py
     if [ -f "$media_resolver" ]; then
@@ -197,6 +220,30 @@ sleep "${KAOS_CAPTURE_DELAY}"
     echo "KAOS_XWD_BEGIN"
     xwd -root -silent | gzip -9 | base64 -w 100
     echo "KAOS_XWD_END"
+    if [ -x /usr/local/sbin/kaos-installer ]; then
+        installer_log=/tmp/kaos-installer-launch.log
+        env -u DISPLAY -u XAUTHORITY runuser -u kaos -- \
+            pkexec /usr/local/sbin/kaos-installer >"$installer_log" 2>&1 &
+        installer_pid=$!
+        attempt=0
+        installer_started=0
+        while [ "$attempt" -lt 20 ]; do
+            if pgrep -u root -x calamares >/dev/null; then
+                installer_started=1
+                break
+            fi
+            if ! kill -0 "$installer_pid" 2>/dev/null; then
+                break
+            fi
+            attempt=$((attempt + 1))
+            sleep 1
+        done
+        echo "KAOS_INSTALLER_X11_LAUNCH=${installer_started}"
+        if [ "$installer_started" -ne 1 ]; then
+            cat "$installer_log"
+            exit 1
+        fi
+    fi
     echo "KAOS_PLASMA_CAPTURE_END"
 } > /dev/ttyS0 2>&1
 poweroff -f
@@ -232,6 +279,7 @@ done
 # unit is disabled, so mask it to keep the Plasma session as the only session.
 systemctl mask serial-getty@ttyS0.service 2>/dev/null || true
 else
+rm -f /etc/polkit-1/rules.d/60-kaos-installer-test.rules
 mkdir -p /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/kaos-live.conf <<'EOF'
 [Autologin]

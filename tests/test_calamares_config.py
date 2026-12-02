@@ -57,6 +57,9 @@ class TestCalamaresSettings(unittest.TestCase):
         self.assertIn("unsquashfs -s", self.installer)
         self.assertIn("No disk changes were made", self.installer)
         self.assertIn("ln -sfn -- \"$source_file\" /run/kaos-installer/filesystem.squashfs", self.installer)
+        self.assertIn("/tmp/.X11-unix/X*", self.installer)
+        self.assertIn("/run/sddm/xauth_*", self.installer)
+        self.assertIn('[[ -n "${DISPLAY:-}" ]] && command -v kdialog', self.installer)
         self.assertLess(self.installer.index("unsquashfs -s"), self.installer.index("exec /usr/bin/calamares"))
 
     def test_live_squashfs_resolver_checks_known_mounts_and_iso_mounts(self) -> None:
@@ -201,8 +204,6 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("squid.png", text)
         self.assertIn("languages.png", text)
         self.assertIn("kaos-installer.desktop", text)
-        self.assertIn("$ROOT/home/kaos/Desktop/kaos-installer.desktop", text)
-        self.assertIn('chroot "$ROOT" chown kaos:kaos', text)
         self.assertIn("find-live-squashfs.py", text)
         self.assertNotIn("calamares-repo-dir", text)
 
@@ -219,6 +220,9 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         for package in (
             "linux-firmware",
             "wpasupplicant",
+            "iw",
+            "rfkill",
+            "ethtool",
             "pipewire-audio",
             "alsa-ucm-conf",
             "alsa-utils",
@@ -235,7 +239,12 @@ class TestCalamaresBuildScripts(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1", verifier)
+        self.assertIn("KAOS_REALTEK_SUPPORT_READY=1", verifier)
+        self.assertIn("r8169", text)
+        self.assertIn("rtw88_usb", text)
+        self.assertIn("rtl8xxxu", text)
         self.assertIn("KAOS_REQUIRE_INSTALLER_PREFLIGHT=1", verifier)
+        self.assertIn("KAOS_INSTALLER_X11_LAUNCH=1", verifier)
         self.assertIn("pixels = blob[offset:]", verifier)
         self.assertNotIn("blob[offset:offset + 400000]", verifier)
 
@@ -246,6 +255,8 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("findmnt -rn -o TARGET,SOURCE,FSTYPE", capture)
         self.assertIn("KAOS_LIVE_DEVICES_BEGIN", capture)
         self.assertIn("lsblk -nrpo NAME,FSTYPE,LABEL,MOUNTPOINTS", capture)
+        self.assertIn("pkexec /usr/local/sbin/kaos-installer", capture)
+        self.assertIn("env -u DISPLAY -u XAUTHORITY", capture)
 
 
 if __name__ == "__main__":

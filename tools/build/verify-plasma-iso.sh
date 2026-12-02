@@ -50,9 +50,12 @@ grep -q 'Linux version' "$LOG" || { tail -30 "$LOG" >&2; die "kernel did not boo
 grep -q '^SDDM_ACTIVE=active' "$LOG" || { tail -30 "$LOG" >&2; die "SDDM did not stay active"; }
 grep -q '^KAOS_PLASMA_APPS_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "selected Plasma desktop apps are missing"; }
 grep -q '^KAOS_HARDWARE_SUPPORT_PACKAGES_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "hardware support packages are missing"; }
+grep -q '^KAOS_REALTEK_SUPPORT_READY=1' "$LOG" || { tail -30 "$LOG" >&2; die "Realtek driver or firmware support is missing"; }
 if [[ "$REQUIRE_INSTALLER_PREFLIGHT" == 1 ]]; then
     grep -q '^KAOS_INSTALLER_MEDIA_PREFLIGHT=1' "$LOG" \
         || { tail -30 "$LOG" >&2; die "installer live-media preflight failed"; }
+    grep -q '^KAOS_INSTALLER_X11_LAUNCH=1' "$LOG" \
+        || { tail -50 "$LOG" >&2; die "Calamares did not launch through pkexec on X11"; }
 fi
 grep -q '^KAOS_PLASMA_DISPLAY=:' "$LOG" || { tail -30 "$LOG" >&2; die "no Plasma display was found"; }
 grep -q 'dimensions:    800x600 pixels' "$LOG" || { tail -30 "$LOG" >&2; die "Xvfb display was not available"; }

@@ -1,10 +1,33 @@
 #!/bin/bash
 set -euo pipefail
 
+restore_x11_environment() {
+    if [[ -z "${DISPLAY:-}" ]]; then
+        for socket in /tmp/.X11-unix/X*; do
+            [[ -S "$socket" ]] || continue
+            DISPLAY=":${socket##*/X}"
+            break
+        done
+    fi
+
+    if [[ -z "${XAUTHORITY:-}" || ! -r "${XAUTHORITY:-}" ]]; then
+        for auth_file in /run/sddm/xauth_*; do
+            [[ -r "$auth_file" ]] || continue
+            XAUTHORITY="$auth_file"
+            break
+        done
+    fi
+
+    export DISPLAY
+    [[ -z "${XAUTHORITY:-}" ]] || export XAUTHORITY
+}
+
+restore_x11_environment
+
 report_error() {
     local message="$1"
     logger -t kaos-installer -- "$message" || true
-    if command -v kdialog >/dev/null 2>&1; then
+    if [[ -n "${DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
         kdialog --title "Install KAOS" --error "$message" || printf '%s\n' "$message" >&2
     else
         printf '%s\n' "$message" >&2

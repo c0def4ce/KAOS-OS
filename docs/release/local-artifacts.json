@@ -81,10 +81,10 @@
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-plasma-live-candidate.iso",
-      "sha256": "867c719326f4eab3b02f960eda0993a836e40e29611914a4ab5277125ea08623",
+      "sha256": "54d957bfd0b7e4f9e1f5a86eb60b70f4ac8ed8c84394b18ea87772ce2602a6db",
       "kind": "bootable-live-iso",
       "local_only": true,
-      "notes": "Rebuilt interactive Plasma X11 candidate after the OptiPlex launch test. Adds an executable desktop installer shortcut and libxcb-cursor0 for Qt's X11 platform. BIOS and EFI boot records were verified; physical relaunch and interactive installation remain untested. Do not install on a data-bearing disk; validate first on a disposable disk. Physical Secure Boot remains unvalidated."
+      "notes": "QEMU TCG verified the live-media preflight and a Calamares launch through pkexec after DISPLAY and XAUTHORITY were unset; the launcher restored the active SDDM X11 credentials. QEMU also verified Realtek r8169, rtw88 and rtl8xxxu modules plus firmware. The interactive physical display and installation flow remain untested. Do not install on a data-bearing disk; validate first on a disposable disk. Physical Secure Boot remains unvalidated."
     },
     {
       "path": "dist/native-desktop/kaos-26.04.1-plasma-live.iso",
