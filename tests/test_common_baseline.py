@@ -34,7 +34,7 @@ class TestCommonBaseline(unittest.TestCase):
         self.assertEqual(issues, [])
         self.assertIsNotNone(manifest)
         self.assertEqual(manifest.version, "1.0.0")
-        self.assertEqual(len(manifest.packages), 66)
+        self.assertEqual(len(manifest.packages), 68)
 
     def test_ci_check_passes(self):
         self.assertEqual(check_common_baseline().errors, [])
@@ -43,7 +43,7 @@ class TestCommonBaseline(unittest.TestCase):
         wsl = plan("wsl")
         native = plan("native")
         self.assertEqual(len(wsl["upstream_packages"]), 31)
-        self.assertEqual(len(native["upstream_packages"]), 61)
+        self.assertEqual(len(native["upstream_packages"]), 63)
         self.assertNotIn("kaos-session", wsl["kaos_packages"])
         self.assertIn("kaos-session", native["kaos_packages"])
         for package in (
@@ -54,6 +54,8 @@ class TestCommonBaseline(unittest.TestCase):
             "kwin-x11",
             "sddm",
             "falkon",
+            "flameshot",
+            "vokoscreen-ng",
         ):
             self.assertNotIn(package, wsl["upstream_packages"])
             self.assertIn(package, native["upstream_packages"])
@@ -78,6 +80,10 @@ class TestCommonBaseline(unittest.TestCase):
         )
         self.assertIn("konsole falkon", plasma_builder)
         self.assertIn("/usr/bin/falkon", plasma_builder)
+        self.assertIn("flameshot vokoscreen-ng", plasma_builder)
+        self.assertIn("/usr/bin/flameshot", plasma_builder)
+        self.assertIn("/usr/bin/vokoscreenNG", plasma_builder)
+        self.assertIn("mkdir -p /usr/share/qt5", plasma_builder)
 
     def test_stable_plan_inputs_are_declared(self):
         self.assertEqual(validate_stable_plan_coverage(), [])

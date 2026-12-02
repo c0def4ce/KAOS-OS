@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "kaos-layout-check"
+interface:  "python"
+script:     "main.py"

@@ -69,6 +69,20 @@ class TestCalamaresSettings(unittest.TestCase):
         self.assertIn('source.startswith("/dev/")', module)
         self.assertIn("minimumFreeBytes", module)
 
+    def test_layout_check_runs_after_partitioning_before_mounting(self) -> None:
+        self.assertLess(
+            self.settings.index("      - partition"),
+            self.settings.index("      - kaos-layout-check"),
+        )
+        self.assertLess(
+            self.settings.index("      - kaos-layout-check"),
+            self.settings.index("      - mount"),
+        )
+        module_dir = CONFIG / "modules" / "kaos-layout-check"
+        module_desc = (module_dir / "module.desc").read_text(encoding="utf-8")
+        self.assertIn('name:       "kaos-layout-check"', module_desc)
+        self.assertIn('interface:  "python"', module_desc)
+
     def test_root_check_rejects_tmpfs_destination(self) -> None:
         module_path = CONFIG / "modules" / "kaos-root-check" / "main.py"
         stub = types.ModuleType("libcalamares")
@@ -260,6 +274,7 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("languages.png", text)
         self.assertIn("kaos-installer.desktop", text)
         self.assertIn("find-live-squashfs.py", text)
+        self.assertIn("kaos-layout-check/main.py", text)
         self.assertNotIn("calamares-repo-dir", text)
 
     def test_verify_script_exists_and_checks_no_autologin(self) -> None:
@@ -268,6 +283,10 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         text = script.read_text(encoding="utf-8")
         self.assertIn("CALAMARES_INSTALL_VERIFIED", text)
         self.assertIn("no live autologin", text.lower().replace("-", " "))
+        self.assertIn("sfdisk", text)
+        self.assertIn('TABLE="${4:-gpt}"', text)
+        self.assertIn('sudo chroot "$MOUNT" grub-install --target=i386-pc "$LOOP" 2>&1 | tee', text)
+        self.assertNotIn('grub-install --target=i386-pc "$LOOP" 2>&1 || true', text)
 
     def test_plasma_root_includes_optiplex_hardware_support(self) -> None:
         script = ROOT / "tools" / "build" / "prepare-plasma-root.sh"
@@ -317,6 +336,196 @@ class TestCalamaresBuildScripts(unittest.TestCase):
         self.assertIn("lsblk -nrpo NAME,FSTYPE,LABEL,MOUNTPOINTS", capture)
         self.assertIn("pkexec /usr/local/sbin/kaos-installer", capture)
         self.assertIn("env -u DISPLAY -u XAUTHORITY", capture)
+
+
+class TestCalamaresLayoutCheck(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        stub = types.ModuleType("libcalamares")
+        stub.globalstorage = types.SimpleNamespace(value=lambda _key: None)
+        with mock.patch.dict(sys.modules, {"libcalamares": stub}):
+            module_path = CONFIG / "modules" / "kaos-layout-check" / "main.py"
+            spec = importlib.util.spec_from_file_location(
+                "kaos_layout_check_test", module_path
+            )
+            if spec is None or spec.loader is None:
+                raise AssertionError("could not load KAOS layout-check module")
+            cls.module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(cls.module)
+
+    def _check_layout(
+        self,
+        firmware: str,
+        table: str,
+        partition_types: dict[str, str],
+        root_device: str,
+        esp_device: str | None = None,
+        boot_target: str | None = None,
+        esp_filesystem: str = "fat32",
+    ) -> None:
+        devices = {
+            "/dev/sda": {
+                "TYPE": "disk",
+                "MAJ:MIN": "8:0",
+                "PTTYPE": table,
+            }
+        }
+        for index, (device, partition_type) in enumerate(
+            partition_types.items(), start=1
+        ):
+            devices[device] = {
+                "TYPE": "part",
+                "PKNAME": "sda",
+                "MAJ:MIN": f"8:{index}",
+                "PARTTYPE": partition_type,
+            }
+        if boot_target == "/dev/sdb":
+            devices["/dev/sdb"] = {
+                "TYPE": "disk",
+                "MAJ:MIN": "8:16",
+                "PTTYPE": table,
+            }
+
+        def fake_lsblk(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+            columns = command[command.index("--output") + 1]
+            device = command[-1]
+            if columns == "PATH,TYPE":
+                rows = [f"/dev/sda disk"]
+                rows.extend(
+                    f"{path} part"
+                    for path in partition_types
+                )
+                output = "\n".join(rows)
+            else:
+                output = devices.get(device, {}).get(columns, "")
+            return subprocess.CompletedProcess(command, 0, output, "")
+
+        partitions = [{"device": root_device, "mountPoint": "/", "fs": "ext4"}]
+        if esp_device:
+            partitions.append(
+                {
+                    "device": esp_device,
+                    "mountPoint": "/boot/efi",
+                    "fs": esp_filesystem,
+                }
+            )
+        boot_loader = {"installPath": boot_target} if boot_target else None
+        with mock.patch.object(
+            self.module.subprocess, "run", side_effect=fake_lsblk
+        ):
+            self.module.validate_layout(
+                firmware,
+                partitions,
+                "/boot/efi" if firmware == "efi" else None,
+                boot_loader,
+            )
+
+    def test_all_standard_firmware_and_partition_table_combinations(self) -> None:
+        combinations = (
+            (
+                "bios",
+                "dos",
+                {"/dev/sda1": "0x83"},
+                "/dev/sda1",
+                None,
+                "/dev/sda",
+            ),
+            (
+                "bios",
+                "gpt",
+                {"/dev/sda1": self.module.BIOS_BOOT_GUID, "/dev/sda2": "0x8300"},
+                "/dev/sda2",
+                None,
+                "/dev/sda",
+            ),
+            (
+                "efi",
+                "gpt",
+                {"/dev/sda1": self.module.EFI_SYSTEM_GUID, "/dev/sda2": "0x8300"},
+                "/dev/sda2",
+                "/dev/sda1",
+                None,
+            ),
+            (
+                "efi",
+                "dos",
+                {"/dev/sda1": "0xef", "/dev/sda2": "0x83"},
+                "/dev/sda2",
+                "/dev/sda1",
+                None,
+            ),
+        )
+        for firmware, table, types, root, esp, target in combinations:
+            with self.subTest(firmware=firmware, table=table):
+                self._check_layout(firmware, table, types, root, esp, target)
+
+    def test_bios_gpt_without_bios_boot_partition_is_rejected(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "BIOS Boot Partition"):
+            self._check_layout(
+                "bios", "gpt", {"/dev/sda2": "0x8300"}, "/dev/sda2",
+                boot_target="/dev/sda",
+            )
+
+    def test_bios_requires_a_whole_disk_boot_target(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "no BIOS bootloader target"):
+            self._check_layout(
+                "bios", "dos", {"/dev/sda1": "0x83"}, "/dev/sda1"
+            )
+
+    def test_uefi_requires_an_esp_mountpoint(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "Assign exactly one"):
+            self._check_layout(
+                "efi",
+                "dos",
+                {"/dev/sda1": "0xef", "/dev/sda2": "0x83"},
+                "/dev/sda2",
+            )
+
+    def test_uefi_requires_a_fat_filesystem(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "FAT filesystem"):
+            self._check_layout(
+                "efi",
+                "dos",
+                {"/dev/sda1": "0xef", "/dev/sda2": "0x83"},
+                "/dev/sda2",
+                "/dev/sda1",
+                esp_filesystem="ext4",
+            )
+
+    def test_uefi_requires_esp_partition_type(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "not marked as an EFI"):
+            self._check_layout(
+                "efi",
+                "gpt",
+                {"/dev/sda1": "0x8300", "/dev/sda2": "0x8300"},
+                "/dev/sda2",
+                "/dev/sda1",
+            )
+
+    def test_uefi_requires_esp_on_the_root_disk(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "different disks"):
+            with mock.patch.object(
+                self.module,
+                "_partition_details",
+                return_value={
+                    "id": "8:16",
+                    "partition_type": self.module.EFI_SYSTEM_GUID,
+                },
+            ):
+                self._check_layout(
+                    "efi",
+                    "gpt",
+                    {"/dev/sda1": self.module.EFI_SYSTEM_GUID, "/dev/sda2": "0x8300"},
+                    "/dev/sda2",
+                    "/dev/sda1",
+                )
+
+    def test_bios_target_must_be_the_whole_root_disk(self) -> None:
+        with self.assertRaisesRegex(self.module.LayoutError, "not the disk containing"):
+            self._check_layout(
+                "bios", "dos", {"/dev/sda1": "0x83"}, "/dev/sda1",
+                boot_target="/dev/sdb",
+            )
 
 
 if __name__ == "__main__":

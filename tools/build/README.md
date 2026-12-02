@@ -78,7 +78,8 @@ KAOS_PLASMA_MODE=live ./prepare-plasma-root.sh /path/to/prepared/root
 
 Live mode configures SDDM autologin to Plasma X11, the graphical target,
 NetworkManager, Dolphin, Konsole, System Settings and the Plasma network
-applet. The minimal hardware stack adds the in-kernel Intel i915 and HDA
+applet, Falkon, Flameshot for annotated screenshots, and vokoscreenNG for
+screen recording. The minimal hardware stack adds the in-kernel Intel i915 and HDA
 drivers, Linux firmware, Mesa's modesetting/OpenGL path, the legacy i965
 VA-API driver for Sandy Bridge, PipeWire/ALSA audio, WPA supplicant and
 diagnostic utilities; it deliberately avoids the legacy Xorg `intel` DDX.
@@ -105,6 +106,15 @@ The installer configuration unpacks the live SquashFS, removes the live
 Calamares' final install confirmation before disk changes. Its startup and
 module loading are smoke-tested, but the interactive disk-install flow has not
 been run end to end.
+
+The `kaos-layout-check` job runs after partitioning and before mounting. It
+allows BIOS+MBR, BIOS+GPT with a BIOS Boot Partition, UEFI+GPT with a FAT EFI
+System Partition, and UEFI+MBR with a FAT type-0xEF partition. It does not
+repartition or repair disks; unsupported root devices and incomplete layouts
+stop the install with a diagnostic. The Python configuration tests exercise
+all four combinations and the main missing/wrong-target cases. The disposable
+installed-root verifier also accepts `bios|uefi` and `gpt|mbr` arguments to
+exercise the boot path independently of Calamares' interactive partition UI.
 
 ## Notes
 

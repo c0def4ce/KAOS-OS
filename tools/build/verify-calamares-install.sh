@@ -2,17 +2,18 @@
 # Verify a Calamares-based KAOS install: provision a disk, boot the installer
 # ISO under QEMU, run the automated install, then boot the installed disk.
 #
-# Usage: verify-calamares-install.sh <prepared-root-dir> [work-dir] [firmware]
-#   firmware: bios (default) or uefi
+# Usage: verify-calamares-install.sh <prepared-root-dir> [work-dir] [firmware] [table]
+#   firmware: bios (default) or uefi; table: gpt (default) or mbr
 set -euo pipefail
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") <prepared-root-dir> [work-dir] [firmware]
+Usage: $(basename "$0") <prepared-root-dir> [work-dir] [firmware] [table]
 
-Provisions an 8 GiB raw disk with GPT ESP + ext4 root, boots the prepared
+Provisions an 8 GiB raw disk with the selected firmware/table layout, boots the prepared
 root under QEMU TCG as a live installer, runs Calamares in automated mode,
 then boots the resulting installed disk. firmware is 'bios' (default) or 'uefi'.
+table is 'gpt' (default) or 'mbr'.
 
 The installed disk must boot without live autologin and must contain the
 first-boot marker-gated unit. KAOS_BOOT_TIMEOUT controls the boot check.
@@ -24,11 +25,13 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 ROOT="${1:-}"
 WORK="${2:-/tmp/kaos-calamares-test}"
 FIRMWARE="${3:-bios}"
+TABLE="${4:-gpt}"
 [[ -n "$ROOT" && -d "$ROOT" ]] || { usage; die "prepared root directory is required"; }
 [[ "$FIRMWARE" == "bios" || "$FIRMWARE" == "uefi" ]] || die "firmware must be 'bios' or 'uefi'"
+[[ "$TABLE" == "gpt" || "$TABLE" == "mbr" ]] || die "table must be 'gpt' or 'mbr'"
 [[ -x "$ROOT/usr/bin/calamares" ]] || die "root is not a Calamares-prepared KAOS root"
 for tool in sudo truncate qemu-system-x86_64 losetup sgdisk mkfs.fat mkfs.ext4 \
-            blkid tar grep sha256sum timeout mountpoint; do
+            sfdisk blkid tar grep sha256sum timeout mountpoint; do
     command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
 [[ -f /usr/share/ovmf/OVMF.fd ]] || die "OVMF.fd is missing (needed for UEFI)"
@@ -39,6 +42,7 @@ MOUNT="$WORK/root"
 LOG="$WORK/boot.log"
 REPORT="$WORK/calamares-report.txt"
 LOOP=''
+ESP_UUID=''
 mkdir -p "$WORK" "$MOUNT"
 rm -f "$DISK" "$LOG" "$REPORT"
 
@@ -54,23 +58,32 @@ truncate -s 8G "$DISK"
 LOOP="$(sudo losetup --find --show --partscan "$DISK")"
 echo "LOOP_DEVICE=$LOOP"
 
-if [ "$FIRMWARE" = "uefi" ]; then
+if [ "$TABLE" = "gpt" ] && [ "$FIRMWARE" = "uefi" ]; then
     echo '[2/5] Partitioning as GPT: 512 MiB ESP + ext4 root'
     sudo sgdisk --zap-all "$LOOP" >/dev/null
     sudo sgdisk -n 1:1MiB:513MiB -t 1:ef00 -c 1:KAOS-ESP "$LOOP" >/dev/null
     sudo sgdisk -n 2:0:0 -t 2:8300 -c 2:KAOS-ROOT "$LOOP" >/dev/null
-    sudo sgdisk -A 1:set:2 "$LOOP" >/dev/null 2>&1 || true
     ESP="${LOOP}p1"
     ROOTDEV="${LOOP}p2"
-else
+elif [ "$TABLE" = "mbr" ] && [ "$FIRMWARE" = "uefi" ]; then
+    echo '[2/5] Partitioning as MBR: 512 MiB type-0xEF ESP + ext4 root'
+    printf 'label: dos\nunit: sectors\n\nstart=2048,size=1048576,type=ef\nstart=1050624,type=83\n' |
+        sudo sfdisk "$LOOP" >/dev/null
+    ESP="${LOOP}p1"
+    ROOTDEV="${LOOP}p2"
+elif [ "$TABLE" = "gpt" ]; then
     echo '[2/5] Partitioning as GPT: 1 MiB BIOS boot + ext4 root'
     sudo sgdisk --zap-all "$LOOP" >/dev/null
     sudo sgdisk -n 1:2048:4095 -t 1:ef02 -c 1:KAOS-BIOSBOOT "$LOOP" >/dev/null
     sudo sgdisk -n 2:4096:0 -t 2:8300 -c 2:KAOS-ROOT "$LOOP" >/dev/null
-    sudo sgdisk -A 2:set:2 "$LOOP" >/dev/null 2>&1 || true
-    sudo partprobe "$LOOP" >/dev/null 2>&1 || true
     ESP=""
     ROOTDEV="${LOOP}p2"
+else
+    echo '[2/5] Partitioning as MBR: ext4 root'
+    printf 'label: dos\nunit: sectors\n\nstart=2048,type=83\n' |
+        sudo sfdisk "$LOOP" >/dev/null
+    ESP=""
+    ROOTDEV="${LOOP}p1"
 fi
 sudo partprobe "$LOOP" >/dev/null 2>&1 || true
 i=0
@@ -136,7 +149,7 @@ set timeout=5
 set default=0
 menuentry "KAOS installed" {
     search --no-floppy --fs-uuid --set=root $ROOT_UUID
-    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=tty0 console=ttyS0,115200n8
     initrd /boot/initrd.img
 }
 EOF
@@ -149,21 +162,21 @@ set timeout=5
 set default=0
 menuentry "KAOS installed" {
     search --no-floppy --fs-uuid --set=root $ROOT_UUID
-    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=tty0 console=ttyS0,115200n8
     initrd /boot/initrd.img
 }
 EOF
     sudo mount --bind /dev "$MOUNT/dev"
     sudo mount --bind /proc "$MOUNT/proc"
     sudo mount --bind /sys "$MOUNT/sys"
-    sudo chroot "$MOUNT" grub-install --target=i386-pc "$LOOP" 2>&1 || true
+    sudo chroot "$MOUNT" grub-install --target=i386-pc "$LOOP" 2>&1 | tee "$WORK/grub-install.log"
     # Regenerate grub.cfg with the correct kernel/initrd paths
     sudo tee "$MOUNT/boot/grub/grub.cfg" >/dev/null <<EOF
 set timeout=5
 set default=0
 menuentry "KAOS installed" {
     search --no-floppy --fs-uuid --set=root $ROOT_UUID
-    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=ttyS0,115200n8 console=tty0
+    linux /boot/vmlinuz root=UUID=$ROOT_UUID ro console=tty0 console=ttyS0,115200n8
     initrd /boot/initrd.img
 }
 EOF
@@ -199,6 +212,7 @@ grep -q 'KAOS_LIVE_BOOT=1' "$LOG" && die "live boot report ran on the installed 
 {
     echo "CALAMARES_INSTALL_VERIFIED=1"
     echo "FIRMWARE=$FIRMWARE"
+    echo "PARTITION_TABLE=$TABLE"
     echo "ROOT_FSTYPE=ext4"
     echo "ROOT_UUID=$ROOT_UUID"
     [ -n "$ESP_UUID" ] && echo "ESP_UUID=$ESP_UUID"

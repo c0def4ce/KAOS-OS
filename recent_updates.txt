@@ -1,0 +1,53 @@
+KAOS-OS recent updates
+Date: 2026-12-02
+
+Completed since the previous work session
+- Fixed the Calamares root-check module descriptor so the module loads.
+- Fixed the Legacy/BIOS bootloader crash caused by the missing grubInstall
+  setting. Added the GRUB command paths and UEFI bootloader settings, and
+  included efibootmgr in the prepared installer root.
+- The Calamares installer changes were committed and pushed:
+  8f2a7b4 (module descriptor) and de8c420 (GRUB configuration).
+- Built kaos-26.04.1-plasma-live-bootloader-fix.iso
+  (SHA-256 5e0a1ff9ae664fda0ab7855f1a5b3da6cb0a4eb72eed32dc946475f27a63f8a7)
+  and verified the Kingston USB read-back against that image.
+- Added Falkon as a native-only default browser from Ubuntu Universe, included
+  it in the Plasma image install/verification steps, and declared it in the
+  native package baseline and stable plan. Commit 475f1fc is pushed.
+- GitHub Desktop was deferred: the available Linux .deb/APT distribution is
+  a community fork rather than an official GitHub Linux package.
+- Added the fail-closed Calamares layout check after partitioning and before
+  mounting. It validates BIOS+MBR, BIOS+GPT with a BIOS Boot Partition,
+  UEFI+GPT with a FAT EFI System Partition, and UEFI+MBR with a FAT type-0xEF
+  partition. It does not repartition disks and warns that earlier confirmed
+  partition changes are not undone.
+- Added Flameshot for annotated screenshots and vokoscreen-ng for screen
+  recording to the native-only package baseline, stable Plasma plan, and
+  Plasma live image. Verified their Ubuntu archive packages and executable
+  paths. Fixed Plasma preparation to create the Qt 5 directory expected by
+  Ubuntu's Falkon post-install script.
+- Updated installed-root finalization to remove live-only getty masks so the
+  verification system can boot to a login prompt without retaining autologin.
+- Added layout matrix and rejection tests. Verified all four BIOS/UEFI ×
+  GPT/MBR installed-root boot paths under QEMU. These tests boot a copied,
+  finalized root; they do not exercise Calamares' interactive wizard or prove
+  a successful OptiPlex 390 installation.
+- Built
+  dist/native-desktop/kaos-26.04.1-plasma-live-layout-guard.iso
+  (SHA-256 006490ece1e0622f1834976c371e1d27a0997d28ee4221df202ce11f7b1bf2dc).
+  Flashed the Kingston DataTraveler 3.0 and verified the image-length USB
+  read-back against the ISO SHA-256.
+
+Still unverified
+- A complete installation through the interactive Calamares wizard and a
+  physical OptiPlex 390 install have not been confirmed.
+- Screenshot and recording apps are installed in the image but have not yet
+  been launched in a live desktop session.
+- The existing local to-do-tomorrow.txt is still untracked and should remain
+  local unless explicitly requested otherwise.
+
+Next
+- Boot the reflashed USB on the OptiPlex 390, test network access, and run an
+  interactive install with the correct firmware mode and disk layout.
+- Capture evidence with Flameshot or vokoscreen-ng and record any Calamares
+  errors before making further installer changes.

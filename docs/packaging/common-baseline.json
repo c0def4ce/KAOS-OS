@@ -526,6 +526,22 @@
       "purpose": "KDE's lightweight web browser for the native desktop."
     },
     {
+      "name": "flameshot",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Screenshot capture and annotation for the native desktop."
+    },
+    {
+      "name": "vokoscreen-ng",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-2.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "Screen recording for the native desktop."
+    },
+    {
       "name": "kaos-settings",
       "source": "kaos",
       "spdx": "LGPL-3.0-or-later",

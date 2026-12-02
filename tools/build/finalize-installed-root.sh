@@ -57,6 +57,12 @@ sudo rm -f \
     "$ROOT/usr/local/bin/kaos-live-report"
 sudo rmdir "$ROOT/etc/systemd/system/getty@tty1.service.d" 2>/dev/null || true
 sudo rmdir "$ROOT/etc/systemd/system/serial-getty@ttyS0.service.d" 2>/dev/null || true
+for unit in getty@tty1.service serial-getty@ttyS0.service; do
+    unit_path="$ROOT/etc/systemd/system/$unit"
+    if [ -L "$unit_path" ] && [ "$(readlink "$unit_path")" = "/dev/null" ]; then
+        sudo rm -f "$unit_path"
+    fi
+done
 
 if sudo grep -rqs 'NOPASSWD' "$ROOT/etc/sudoers" "$ROOT/etc/sudoers.d" 2>/dev/null; then
     die "a sudoers rule grants NOPASSWD; remove it from the prepared root first"
