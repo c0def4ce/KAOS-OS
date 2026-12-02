@@ -1,4 +1,5 @@
 ---
-type: job
-interface: python
-script: main.py
+type:       "job"
+name:       "kaos-root-check"
+interface:  "python"
+script:     "main.py"

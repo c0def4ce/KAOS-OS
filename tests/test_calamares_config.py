@@ -60,10 +60,10 @@ class TestCalamaresSettings(unittest.TestCase):
             self.settings.index("      - unpackfs"),
         )
         module_dir = CONFIG / "modules" / "kaos-root-check"
-        self.assertIn(
-            "interface: python",
-            (module_dir / "module.desc").read_text(encoding="utf-8"),
-        )
+        module_desc = (module_dir / "module.desc").read_text(encoding="utf-8")
+        self.assertFalse(module_desc.startswith("---\n---\n"))
+        self.assertIn('name:       "kaos-root-check"', module_desc)
+        self.assertIn('interface:  "python"', module_desc)
         module = (module_dir / "main.py").read_text(encoding="utf-8")
         self.assertIn("findmnt", module)
         self.assertIn('source.startswith("/dev/")', module)
