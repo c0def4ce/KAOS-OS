@@ -46,7 +46,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 # Install packages from the root's configured signed Ubuntu repositories.
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data libxcb-cursor0 pkexec squashfs-tools grub-pc-bin grub-efi-amd64 shim-signed
+apt-get install -y -qq --no-install-recommends calamares calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data libxcb-cursor0 pkexec squashfs-tools grub-pc-bin grub-efi-amd64 shim-signed efibootmgr
 CHROOT
 
 sudo chroot "$ROOT" env QT_QPA_PLATFORM=offscreen /usr/bin/calamares --version >/dev/null
