@@ -87,6 +87,8 @@ the image includes their firmware plus NetworkManager, `iw`, `rfkill` and
 `ethtool` for terminal diagnostics. From Konsole, inspect adapters with
 `lspci -nnk`, links with `ip -br link`, and NetworkManager with
 `nmcli device status`; use `rfkill list` to check radio blocks.
+The live profile shadows Ubuntu's globally-managed-devices drop-in so
+NetworkManager can manage wired Ethernet adapters.
 The Calamares installer is available as **Install KAOS** in the app launcher;
 it does not run automatically. Its Qt X11 runtime includes `libxcb-cursor0`.
 The privileged launcher restores `DISPLAY` and the SDDM Xauthority file if

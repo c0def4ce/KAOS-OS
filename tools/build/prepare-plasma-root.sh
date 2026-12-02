@@ -74,6 +74,13 @@ polkit.addRule(function(action, subject) {
 EOF
 fi
 
+# Ubuntu's vendor drop-in marks Ethernet unmanaged; shadow it so NetworkManager
+# can configure wired adapters in the live image.
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/10-globally-managed-devices.conf <<'EOF'
+[keyfile]
+EOF
+
 for binary in /usr/bin/startplasma-x11 /usr/bin/kwin_x11 /usr/bin/sddm \
               /usr/bin/dolphin /usr/bin/konsole /usr/bin/systemsettings; do
     test -x "$binary" || { echo "missing $binary" >&2; exit 1; }

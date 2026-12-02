@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +49,52 @@ class TestCalamaresSettings(unittest.TestCase):
         self.assertIn("prompt-install: true", self.settings)
         self.assertIn("hide-back-and-next-during-exec: true", self.settings)
         self.assertNotIn("\nEOF", self.settings)
+
+    def test_root_check_precedes_unpackfs(self) -> None:
+        self.assertLess(
+            self.settings.index("      - mount"),
+            self.settings.index("      - kaos-root-check"),
+        )
+        self.assertLess(
+            self.settings.index("      - kaos-root-check"),
+            self.settings.index("      - unpackfs"),
+        )
+        module_dir = CONFIG / "modules" / "kaos-root-check"
+        self.assertIn(
+            "interface: python",
+            (module_dir / "module.desc").read_text(encoding="utf-8"),
+        )
+        module = (module_dir / "main.py").read_text(encoding="utf-8")
+        self.assertIn("findmnt", module)
+        self.assertIn('source.startswith("/dev/")', module)
+        self.assertIn("minimumFreeBytes", module)
+
+    def test_root_check_rejects_tmpfs_destination(self) -> None:
+        module_path = CONFIG / "modules" / "kaos-root-check" / "main.py"
+        stub = types.ModuleType("libcalamares")
+        stub.globalstorage = types.SimpleNamespace(
+            value=lambda key: "/tmp/calamares-root-test"
+        )
+        stub.job = types.SimpleNamespace(configuration={})
+        with mock.patch.dict(sys.modules, {"libcalamares": stub}):
+            spec = importlib.util.spec_from_file_location(
+                "kaos_root_check_test", module_path
+            )
+            self.assertIsNotNone(spec)
+            self.assertIsNotNone(spec.loader)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+        tmpfs = subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout="tmpfs tmpfs /tmp\n",
+            stderr="",
+        )
+        with mock.patch.object(module.subprocess, "run", return_value=tmpfs):
+            result = module.run()
+        self.assertIsNotNone(result)
+        self.assertIn("not mounted on disk", result[0])
 
     def test_unpackfs_sources_live_squashfs(self) -> None:
         self.assertIn("source: /run/kaos-installer/filesystem.squashfs", self.unpackfs)
@@ -217,6 +266,11 @@ class TestCalamaresBuildScripts(unittest.TestCase):
     def test_plasma_root_includes_optiplex_hardware_support(self) -> None:
         script = ROOT / "tools" / "build" / "prepare-plasma-root.sh"
         text = script.read_text(encoding="utf-8")
+        self.assertIn(
+            "/etc/NetworkManager/conf.d/10-globally-managed-devices.conf",
+            text,
+        )
+        self.assertIn("Ubuntu's vendor drop-in marks Ethernet unmanaged", text)
         for package in (
             "linux-firmware",
             "wpasupplicant",

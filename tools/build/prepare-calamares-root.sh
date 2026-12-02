@@ -69,6 +69,12 @@ sudo install -d -m 0755 "$ROOT/etc/calamares/modules"
 for conf in "$CONFIG_DIR"/modules/*.conf; do
     sudo install -m 0644 "$conf" "$ROOT/etc/calamares/modules/$(basename "$conf")"
 done
+CALAMARES_MODULE_DIR="$ROOT/usr/lib/x86_64-linux-gnu/calamares/modules/kaos-root-check"
+sudo install -d -m 0755 "$CALAMARES_MODULE_DIR"
+sudo install -m 0644 "$CONFIG_DIR/modules/kaos-root-check/main.py" \
+    "$CALAMARES_MODULE_DIR/main.py"
+sudo install -m 0644 "$CONFIG_DIR/modules/kaos-root-check/module.desc" \
+    "$CALAMARES_MODULE_DIR/module.desc"
 [[ -x "$ROOT/usr/bin/calamares" ]] || die "Calamares executable was not installed"
 [[ -x "$ROOT/usr/bin/pkexec" ]] || die "pkexec was not installed"
 sudo chroot "$ROOT" dpkg-query -W -f='${db:Status-Status}\n' libxcb-cursor0 | grep -qx installed \
@@ -77,6 +83,7 @@ grep -qx 'Exec=pkexec /usr/local/sbin/kaos-installer' "$ROOT/usr/share/applicati
     || die "installer launcher does not use pkexec"
 [[ -x "$ROOT/usr/local/sbin/kaos-installer" ]] || die "installer preflight launcher was not installed"
 [[ -f "$ROOT/usr/local/libexec/kaos-installer/find-live-squashfs.py" ]] || die "live-media resolver was not installed"
+[[ -f "$CALAMARES_MODULE_DIR/main.py" ]] || die "root mount preflight module was not installed"
 
 # Install branding
 sudo install -d -m 0755 "$ROOT/usr/share/calamares/branding/kaos"
