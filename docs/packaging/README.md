@@ -15,9 +15,10 @@ are still declared as `planned`. That does not reopen the v1.0.0 gate:
 
 `plasma-desktop`, `plasma-workspace-wayland`, `kwin-x11` and `sddm` are declared
 as native-only upstream binary packages under ADR-0009. The stable plane's
-`breeze-gtk-theme` and `kde-config-gtk-style` are also declared native-only.
-None is installed by WSL first boot. CI checks exact stable-plan coverage and
-adapter scope, but the validated pilot is x11; no Wayland session was booted.
+`breeze-gtk-theme`, `kde-config-gtk-style` and Falkon browser are also declared
+native-only. None is installed by WSL first boot. CI checks exact stable-plan
+coverage and adapter scope, but the validated pilot is x11; no Wayland session
+was booted.
 
 All 18 inputs of the planned `developer-toolchains` plane are declared as
 signed Ubuntu upstream packages for both adapters. That is inventory only: the

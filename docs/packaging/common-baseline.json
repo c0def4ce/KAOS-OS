@@ -518,6 +518,14 @@
       "purpose": "KDE GTK style configuration helper for the planned native desktop."
     },
     {
+      "name": "falkon",
+      "source": "ubuntu-universe",
+      "spdx": "GPL-3.0-or-later",
+      "adapters": ["native"],
+      "status": "declared",
+      "purpose": "KDE's lightweight web browser for the native desktop."
+    },
+    {
       "name": "kaos-settings",
       "source": "kaos",
       "spdx": "LGPL-3.0-or-later",

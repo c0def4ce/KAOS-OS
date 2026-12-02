@@ -26,7 +26,7 @@
       "adapters": ["native"],
       "status": "planned",
       "source": ".future_features/KDE_Plasma_Integration_Schematics.txt",
-      "inputs": ["plasma-workspace-wayland", "sddm", "breeze-gtk-theme", "kde-config-gtk-style"],
+      "inputs": ["plasma-workspace-wayland", "sddm", "breeze-gtk-theme", "kde-config-gtk-style", "falkon"],
       "acceptance": [
         "SDDM boots a Wayland Plasma session and loginctl reports Type=wayland",
         "KAOS /etc/xdg defaults apply to a fresh user without stale paths",

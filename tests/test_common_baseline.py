@@ -25,13 +25,16 @@ def shipped() -> dict:
     return json.loads(DEFAULT_BASELINE.read_text(encoding="utf-8"))
 
 
+REPO_ROOT = DEFAULT_BASELINE.parents[2]
+
+
 class TestCommonBaseline(unittest.TestCase):
     def test_shipped_manifest_passes(self):
         issues, manifest = validate()
         self.assertEqual(issues, [])
         self.assertIsNotNone(manifest)
         self.assertEqual(manifest.version, "1.0.0")
-        self.assertEqual(len(manifest.packages), 65)
+        self.assertEqual(len(manifest.packages), 66)
 
     def test_ci_check_passes(self):
         self.assertEqual(check_common_baseline().errors, [])
@@ -40,7 +43,7 @@ class TestCommonBaseline(unittest.TestCase):
         wsl = plan("wsl")
         native = plan("native")
         self.assertEqual(len(wsl["upstream_packages"]), 31)
-        self.assertEqual(len(native["upstream_packages"]), 60)
+        self.assertEqual(len(native["upstream_packages"]), 61)
         self.assertNotIn("kaos-session", wsl["kaos_packages"])
         self.assertIn("kaos-session", native["kaos_packages"])
         for package in (
@@ -50,6 +53,7 @@ class TestCommonBaseline(unittest.TestCase):
             "kde-config-gtk-style",
             "kwin-x11",
             "sddm",
+            "falkon",
         ):
             self.assertNotIn(package, wsl["upstream_packages"])
             self.assertIn(package, native["upstream_packages"])
@@ -67,6 +71,13 @@ class TestCommonBaseline(unittest.TestCase):
         ):
             self.assertNotIn(package, wsl["upstream_packages"])
             self.assertIn(package, native["upstream_packages"])
+
+    def test_falkon_is_installed_and_verified_in_the_plasma_image(self):
+        plasma_builder = (REPO_ROOT / "tools" / "build" / "prepare-plasma-root.sh").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("konsole falkon", plasma_builder)
+        self.assertIn("/usr/bin/falkon", plasma_builder)
 
     def test_stable_plan_inputs_are_declared(self):
         self.assertEqual(validate_stable_plan_coverage(), [])
