@@ -60,7 +60,7 @@
       "usage": "default selectable desktop and login wallpaper assets",
       "adapter": ["native"],
       "source": "C:\\Users\\321\\Desktop\\test\\kaos-default-wallpaper-Next-*.png; installed into /usr/share/wallpapers/KAOS and /usr/share/wallpapers/Next on the Toshiba HDD image",
-      "notes": "Created/edited by the KAOS-OS maintainer in Krita and exported as PNG. PNG metadata (tEXt/zTXt/iTXt): none embedded. If derived from the Plasma Next (Sub-Arctic) wallpaper, they may be derivative works of KDE artwork (LGPL-3.0-only or LicenseRef-KDE-Accepted-LGPL); confirm the relationship before release. The metadata.json in the KAOS wallpaper package provisionally claims CC-BY-SA-4.0 — confirm or change this licence before bundling."
+      "notes": "Created/edited by the KAOS-OS maintainer in Krita: layer gradient over the base image, mascot icon added as a new layer, exported as PNG. PNG metadata (tEXt/zTXt/iTXt): none embedded. Copyright holder: KAOS-OS maintainer (you). Derivative-work status depends on the base image: if the base image is the upstream Plasma Next (Sub-Arctic) wallpaper, the result may be a derivative work of KDE artwork (LGPL-3.0-only or LicenseRef-KDE-Accepted-LGPL); if the base image is your own, you own full copyright. Licence: to be confirmed by the author — the metadata.json on the Toshiba image does not assert a licence. Do not bundle in a release image until you record your chosen SPDX identifier here."
     },
     {
       "name": "KDE Plasma",
