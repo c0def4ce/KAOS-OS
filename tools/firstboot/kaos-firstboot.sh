@@ -81,6 +81,16 @@ ufw --force enable >/dev/null
 ufw status | grep -q '^Status: active' || { echo "KAOS_FIRSTBOOT=firewall-failed"; exit 1; }
 echo "KAOS_FIRSTBOOT=firewall-active"
 
+# Fix /etc/resolv.conf for images built inside WSL: WSL writes a static file
+# with the internal nameserver 10.255.255.254, which is unreachable on native
+# hardware. systemd-resolved is enabled on KAOS-OS; point resolv.conf at its
+# stub so DNS works on real hardware.
+if [ -e /etc/resolv.conf ] && [ ! -L /etc/resolv.conf ]; then
+    rm -f /etc/resolv.conf
+    ln -s /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+    echo "KAOS_FIRSTBOOT=resolv-fixed"
+fi
+
 install -d -m 0755 /etc/apt/apt.conf.d
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";

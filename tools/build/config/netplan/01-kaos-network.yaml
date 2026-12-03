@@ -1,0 +1,10 @@
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    en*:
+      dhcp4: true
+      dhcp6: true
+    enp*:
+      dhcp4: true
+      dhcp6: true
