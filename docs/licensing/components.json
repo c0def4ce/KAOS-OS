@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "policy": "ADR-0007, ADR-0009, ADR-0010",
+  "generated": "2026-12-03",
+  "note": "Machine-readable component-by-component licence register. Reconcile with docs/desktop/licenses.json before each release.",
+  "components": [
+    {
+      "name": "Qt Community Edition",
+      "version": "6.x",
+      "spdx": "LGPL-3.0-only",
+      "usage": "unmodified dynamic library",
+      "adapter": ["native", "wsl"],
+      "source": "https://www.qt.io/download-open-source"
+    },
+    {
+      "name": "KAOS shell",
+      "version": "0.1.0",
+      "spdx": "LGPL-3.0-or-later",
+      "usage": "first-party source published with build instructions",
+      "adapter": ["native", "wsl"],
+      "source": "tools/desktop/",
+      "license_file": "../COPYING.LESSER"
+    },
+    {
+      "name": "KConfig",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library",
+      "adapter": ["native", "wsl"],
+      "source": "https://develop.kde.org/products/frameworks/"
+    },
+    {
+      "name": "KI18n",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library",
+      "adapter": ["native", "wsl"],
+      "source": "https://develop.kde.org/products/frameworks/"
+    },
+    {
+      "name": "KWindowSystem",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "dynamic library",
+      "adapter": ["native", "wsl"],
+      "source": "https://develop.kde.org/products/frameworks/"
+    },
+    {
+      "name": "Breeze Icons",
+      "version": "6.x",
+      "spdx": "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "usage": "icon theme assets",
+      "adapter": ["native", "wsl"],
+      "source": "https://develop.kde.org/products/frameworks/"
+    },
+    {
+      "name": "KAOS wallpapers",
+      "version": "1.0.0",
+      "spdx": "To-be-verified",
+      "usage": "default selectable desktop and login wallpaper assets",
+      "adapter": ["native"],
+      "source": "C:\\Users\\321\\Desktop\\test\\kaos-default-wallpaper-Next-*.png; installed into /usr/share/wallpapers/KAOS and /usr/share/wallpapers/Next on the Toshiba HDD image",
+      "notes": "PNG metadata checked (tEXt/zTXt/iTXt): none found. Licence and source unverified; the light variant is described as the KAOS Devourer composite over the Plasma Next background (a derivative work). Do not bundle in a release image until cleared. The metadata.json in the KAOS wallpaper package provisionally claims CC-BY-SA-4.0 but that is not verified against the source files."
+    },
+    {
+      "name": "KDE Plasma",
+      "version": "6.x",
+      "spdx": "LGPL-2.1-or-later",
+      "usage": "unmodified upstream binary packages from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapter": ["native"]
+    },
+    {
+      "name": "KWin",
+      "version": "6.x",
+      "spdx": "GPL-2.0-or-later",
+      "usage": "unmodified upstream compositor binary from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapter": ["native"]
+    },
+    {
+      "name": "SDDM",
+      "version": "6.x",
+      "spdx": "GPL-2.0-or-later",
+      "usage": "unmodified upstream display manager binary from the signed Ubuntu archive",
+      "distribution": "upstream-binary",
+      "policy": "ADR-0009",
+      "adapter": ["native"]
+    },
+    {
+      "name": "Ubuntu base system",
+      "version": "26.04.1",
+      "spdx": "Per-package",
+      "usage": "WSL and native image base packages",
+      "adapter": ["native", "wsl"],
+      "source": "signed Ubuntu archive",
+      "notes": "Retain package-specific licence and copyright information; generate SBOM.spdx.json at build time."
+    },
+    {
+      "name": "Qwen2.5 models",
+      "version": "0.5B / 14B / 32B (GGUF)",
+      "spdx": "Per-model (Apache-2.0 or custom)",
+      "usage": "download-on-demand model weights, never bundled by default",
+      "adapter": ["native", "wsl"],
+      "source": "docs/ai/",
+      "notes": "See docs/licensing/AI-MODEL-LICENCES.md. ADR-0002: no weights bundled without a recorded licence review."
+    }
+  ],
+  "licence_policy": [
+    "A dependency's licence must be verified against the exact version and distribution source.",
+    "Do not assume that every Qt, KDE, Ubuntu or AI asset has the same licence.",
+    "Do not apply the proprietary licence to the desktop shell, Qt, KDE, Ubuntu, Plasma, KWin, SDDM or third-party model assets.",
+    "This register is engineering policy, not legal advice; counsel review required before public distribution."
+  ]
+}

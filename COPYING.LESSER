@@ -1,0 +1,60 @@
+                    GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+
+This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+The authoritative text of this licence is published by the Free Software
+Foundation at:
+
+    https://www.gnu.org/licenses/lgpl-3.0.en.html
+
+This file is an engineering convenience copy for the KAOS-OS desktop shell
+(LGPL-3.0-or-later). It is **not** a substitute for legal review and is
+**not** the complete official form. Before any public distribution, obtain
+the complete official licence text from the FSF URL above and have counsel
+review the final dependency set.
+
+## Additional permissions (summary)
+
+In addition to the GNU GPL version 3 terms, this licence permits you to
+convey a work formed by combining the Library with other works under terms
+of your choice, provided that:
+
+1. You prominently convey appropriate copyright notices and keep intact all
+   notices stating that the Library is covered by this licence.
+2. You provide the complete corresponding source code of the Library under
+   this licence, or arrange to provide it, so users can relink against a
+   modified version of the Library.
+3. You do not impose terms on users' exercise of the rights granted under
+   this licence that restrict those rights.
+
+The full terms and conditions (sections 0–16 of the official document)
+governing copying, distribution, conveying, anti-circumvention, automatic
+licensing of downstream recipients, patents, no surrender of others'
+freedom, use with the GNU Affero GPL, revised versions, disclaimer of
+warranty and limitation of liability are in the official FSF text linked
+above.
+
+## Applies to in KAOS-OS
+
+- KAOS desktop shell source (first-party), version 0.1.0+
+- Source location and build instructions: `tools/desktop/`
+- SPDX expression: `LGPL-3.0-or-later`
+- Registered in `docs/desktop/licenses.json` ("KAOS shell")
+
+## Not covered by this licence
+
+Qt Community Edition (LGPL-3.0-only), KDE Frameworks 6 (per-component SP
+DX terms), Plasma/KWin/SDDM upstream binaries, Ubuntu packages, AI model
+weights, and fonts/icons/artwork/branding assets each carry their own
+licence; see `LICENSE` and `docs/licensing/`.

@@ -1,0 +1,59 @@
+# KAOS-OS Licence Index
+
+KAOS-OS is released under a **component-by-component licensing structure**.
+No single licence is applied indiscriminately to the entire repository. Each
+component, package, model and asset carries its own licence, recorded in the
+registers below.
+
+## Top-level licensing regimes
+
+| Regime | Covers | Location |
+|--------|--------|----------|
+| First-party KAOS shell | Qt/KF6 desktop shell source, helper scripts | LGPL-3.0-or-later → `COPYING.LESSER` |
+| First-party proprietary KAOS core | Explicitly designated KAOS core components | `LICENSE-PROPRIETARY.md` |
+| Qt Community Edition | Dynamic library linkage (native desktop) | LGPL-3.0-only |
+| KDE Frameworks 6 | KConfig, KI18n, KWindowSystem, Breeze Icons | LGPL-2.1-only / LGPL-3.0-only / LicenseRef-KDE-Accepted-LGPL / MIT |
+| Plasma, KWin, SDDM (native only) | Unmodified upstream Ubuntu binaries | GPL-2.0-or-later / LGPL-2.1-or-later (upstream terms) |
+| Ubuntu base system + packages | WSL and native image packages | Per-package upstream licence |
+| Qwen2.5 / AI models | Download-on-demand model weights | `docs/licensing/AI-MODEL-LICENCES.md` |
+| Fonts, icons, artwork, images, branding | Non-code assets | `docs/licensing/ASSET-LICENCES.md` |
+
+## Files in this repository
+
+- `LICENSE` — this index (multi-licence structure)
+- `LICENSE-PROPRIETARY.md` — terms for designated first-party proprietary KAOS components
+- `COPYING.LESSER` — full LGPL-3.0-or-later text for the KAOS desktop shell
+- `COPYRIGHT-OWNERSHIP.md` — ownership, authorship and assignments for first-party code
+- `PROPRIETARY-COMPONENTS.md` — which components are proprietary and who owns them
+- `THIRD-PARTY-NOTICES.md` — copyright notices and third-party licence references
+- `NOTICE` — attribution notices required by upstream licences (e.g. Apache-2.0)
+- `CLA.md` — Contributor Licence Agreement
+- `CONTRIBUTING.md` — contribution rules, links to CLA
+- `TRADEMARKS.md` — permitted use of KAOS names, logos and branding
+
+## Machine-readable registers (under docs/licensing/)
+
+- `components.json` — component-by-component licence register
+- `SBOM.spdx.json` — Software Bill of Materials (packages, versions, suppliers, licences)
+- `LICENCE-COMPLIANCE.md` — licence-compatibility checking procedure
+- `AI-MODEL-LICENCES.md` — model-specific licensing, attribution and redistribution conditions
+- `ASSET-LICENCES.md` — attribution and permissions for icons, fonts, artwork and images
+
+## Important distinctions
+
+1. **Ownership** — which code, artwork and IP KAOS-OS actually owns.
+2. **Licensing** — what permissions KAOS-OS grants users, and what permissions it must honour from upstream projects.
+3. **Brand protection** — who may use the KAOS name, logo and identity.
+
+These are deliberately separate and must not be conflated.
+
+## Legal notice
+
+This documentation is engineering policy, **not legal advice**. A lawyer must
+review the final dependency set before any public distribution. The desktop
+licensing gate (`kaos desktop licenses`) rejects missing SPDX identifiers and
+GPL/AGPL-only first-party entries, but it does not replace legal review.
+
+A dependency's licence must be verified against the exact version and
+distribution source. Do not assume that every Qt, KDE, Ubuntu or AI asset has
+the same licence.

@@ -1,0 +1,115 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "KAOS-OS SBOM",
+  "version": "1.0.0",
+  "creationInfo": {
+    "created": "2026-12-03T00:00:00Z",
+    "creators": ["Tool: KAOS-OS licensing tooling"],
+    "licenseListVersion": "3.21"
+  },
+  "documentDescribes": [
+    "SPDXRef-Package-KAOS-Shell",
+    "SPDXRef-Package-Qt-Community-Edition",
+    "SPDXRef-Package-KDE-Frameworks",
+    "SPDXRef-Package-Breeze-Icons",
+    "SPDXRef-Package-KAOS-Wallpapers",
+    "SPDXRef-Package-Ubuntu-Base",
+    "SPDXRef-Package-Qwen2.5-Models"
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-KAOS-Shell",
+      "packageName": "KAOS desktop shell",
+      "packageVersion": "0.1.0",
+      "packageSupplier": "Organization: KAOS contributors",
+      "packageLicenseDeclared": "LGPL-3.0-or-later",
+      "packageLicenseConcluded": "LGPL-3.0-or-later",
+      "packageCopyrightText": "Copyright 2026 KAOS contributors",
+      "packageDownloadLocation": "NOASSERTION",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "First-party Qt/KF6 desktop shell source, published with build instructions",
+      "comment": "Source and build instructions: tools/desktop/"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-Qt-Community-Edition",
+      "packageName": "Qt Community Edition",
+      "packageVersion": "6.x",
+      "packageSupplier": "Organization: The Qt Company",
+      "packageLicenseDeclared": "LGPL-3.0-only",
+      "packageLicenseConcluded": "LGPL-3.0-only",
+      "packageCopyrightText": "Copyright (C) The Qt Company and contributors",
+      "packageDownloadLocation": "https://www.qt.io/download-open-source",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "Unmodified dynamic library; linked dynamically",
+      "comment": "Do not mix Commercial Qt and Community Qt in one build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-KDE-Frameworks",
+      "packageName": "KDE Frameworks 6 (KConfig, KI18n, KWindowSystem)",
+      "packageVersion": "6.x",
+      "packageSupplier": "Organization: KDE e.V.",
+      "packageLicenseDeclared": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "packageLicenseConcluded": "LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "packageCopyrightText": "Copyright (C) KDE contributors",
+      "packageDownloadLocation": "https://develop.kde.org/products/frameworks/",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "KDE Platform libraries, flexible LGPL or MIT licensing"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-Breeze-Icons",
+      "packageName": "Breeze Icons",
+      "packageVersion": "6.x",
+      "packageSupplier": "Organization: KDE e.V.",
+      "packageLicenseDeclared": "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "packageLicenseConcluded": "LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL",
+      "packageCopyrightText": "Copyright (C) KDE contributors",
+      "packageDownloadLocation": "https://develop.kde.org/products/frameworks/",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "Icon theme assets"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-KAOS-Wallpapers",
+      "packageName": "KAOS wallpapers",
+      "packageVersion": "1.0.0",
+      "packageSupplier": "Person: Unverified",
+      "packageLicenseDeclared": "To-be-verified",
+      "packageLicenseConcluded": "To-be-verified",
+      "packageCopyrightText": "Copyright: Unverified",
+      "packageDownloadLocation": "NOASSERTION",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "Default selectable desktop and login wallpaper assets installed on Toshiba HDD image",
+      "comment": "Licence and source must be verified in docs/licensing/ASSET-LICENCES.md before bundling in any release image. Provisional metadata.json claims CC-BY-SA-4.0 (unverified)."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-Ubuntu-Base",
+      "packageName": "Ubuntu base system",
+      "packageVersion": "26.04.1",
+      "packageSupplier": "Organization: Canonical Ltd.",
+      "packageLicenseDeclared": "Per-package",
+      "packageLicenseConcluded": "Per-package",
+      "packageCopyrightText": "Copyright (C) Canonical Ltd. and upstream authors",
+      "packageDownloadLocation": "signed Ubuntu archive",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "WSL and native image base packages; per-package licence retained",
+      "comment": "Generate SBOM at build time with package-specific licence and copyright information"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-Qwen2.5-Models",
+      "packageName": "Qwen2.5 models",
+      "packageVersion": "0.5B / 14B / 32B (GGUF)",
+      "packageSupplier": "Organization: Alibaba Cloud Qwen team",
+      "packageLicenseDeclared": "Per-model (Apache-2.0 or custom)",
+      "packageLicenseConcluded": "To-be-verified",
+      "packageCopyrightText": "Copyright: Unverified",
+      "packageDownloadLocation": "NOASSERTION",
+      "packagesFilesAnalyzed": false,
+      "packageSummary": "Download-on-demand model weights, never bundled by default",
+      "comment": "See docs/licensing/AI-MODEL-LICENCES.md. ADR-0002 review required before any bundle."
+    }
+  ],
+  "relationships": [],
+  "hasExtractedLicensingInfo": [],
+  "comment": "Engineering policy, not legal advice. Verify each package licence against the exact version and distribution source before release."
+}

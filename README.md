@@ -22,6 +22,7 @@ source release and are not release evidence.
 | `docs/connect/` | Windows/WSL filesystem and NAT validation evidence. |
 | `docs/support/` | Draft support and rollout policy. |
 | `docs/release/` | Release-gate checklist, stability audit, stable v1.0.0 capability plan and v1.0.0 progress report. |
+| `docs/licensing/` | Component licence register, SBOM, asset/model licence records and compliance procedure. |
 | `docs/testing/` | Test-stage labels (T0 to T6), boot instructions and how to run the tests. |
 | `tools/test/` | Test-stage runner: runs the stages, saves redacted results and uploads them. |
 | `web/` | Static public site with GitHub Pages deployment workflow. |

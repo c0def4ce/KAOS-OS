@@ -1,0 +1,40 @@
+# KAOS-OS NOTICE
+
+Required attribution notices where an upstream licence requires them,
+particularly Apache-2.0. Required by `required_licenses.txt` (Priority 2,
+item 8).
+
+This file accompanies `THIRD-PARTY-NOTICES.md` and
+`docs/licensing/SBOM.spdx.json`.
+
+## Apache-2.0 components
+
+The following components are (or may be) licensed under Apache-2.0 and
+require retention of this notice:
+
+- Qwen2.5 model weights (Tier A) — licence to be verified against the exact
+  model and quantizer repositories before any download or bundle.
+- Any other Apache-2.0 dependency discovered during the SBOM audit.
+
+For each Apache-2.0 component, retain:
+
+1. A copy of the Apache-2.0 licence text.
+2. The upstream NOTICE file (if any), with relevant notices reproduced here.
+3. Copyright attribution to the upstream rights holder.
+
+## Other attribution-requiring licences
+
+- LGPL components: copyright notices and the licence text must accompany
+  distributions; source or an offer of source must be provided.
+- GPL upstream binaries (Plasma, KWin, SDDM): upstream copyright and licence
+  terms preserved; no KAOS relicensing.
+
+## How to update
+
+Add entries here and in `THIRD-PARTY-NOTICES.md` whenever a new dependency
+is added. Regenerate `docs/licensing/SBOM.spdx.json` at build time.
+
+## Legal notice
+
+Engineering policy, **not legal advice**. A lawyer must review the final
+dependency set before public distribution.
