@@ -60,7 +60,7 @@
       "usage": "default selectable desktop and login wallpaper assets",
       "adapter": ["native"],
       "source": "C:\\Users\\321\\Desktop\\test\\kaos-default-wallpaper-Next-*.png; installed into /usr/share/wallpapers/KAOS and /usr/share/wallpapers/Next on the Toshiba HDD image",
-      "notes": "PNG metadata checked (tEXt/zTXt/iTXt): none found. Licence and source unverified; the light variant is described as the KAOS Devourer composite over the Plasma Next background (a derivative work). Do not bundle in a release image until cleared. The metadata.json in the KAOS wallpaper package provisionally claims CC-BY-SA-4.0 but that is not verified against the source files."
+      "notes": "Created/edited by the KAOS-OS maintainer in Krita and exported as PNG. PNG metadata (tEXt/zTXt/iTXt): none embedded. If derived from the Plasma Next (Sub-Arctic) wallpaper, they may be derivative works of KDE artwork (LGPL-3.0-only or LicenseRef-KDE-Accepted-LGPL); confirm the relationship before release. The metadata.json in the KAOS wallpaper package provisionally claims CC-BY-SA-4.0 — confirm or change this licence before bundling."
     },
     {
       "name": "KDE Plasma",

@@ -17,36 +17,45 @@ The KAOS wallpaper package installs into the installed root at:
 
 Source files: `C:\Users\321\Desktop\test\kaos-default-wallpaper-Next-*.png`
 
-## Verification performed (2026-12-02)
+## Authorship (2026-12-02)
 
-PNG structural metadata (tEXt, zTXt, iTXt chunks) was checked for all three
-files: **none found**. No embedded licence, author, source or copyright
-notice is present in the files themselves.
+The three wallpaper PNGs were **created/edited in Krita by the KAOS-OS
+maintainer** and exported to `C:\Users\321\Desktop\test\`. You are the
+author and copyright holder unless the files incorporate third-party
+artwork.
 
-## Licence status — TO BE VERIFIED
+PNG structural metadata (tEXt, zTXt, iTXt chunks) was checked: **none found**.
+No embedded licence, author, source or copyright notice is present in the
+files themselves.
 
-The licence and source of the modified wallpaper PNGs have **not** been
-verified. The light variant is described as the KAOS Devourer composite over
-the Plasma Next background, i.e. a derivative work of an upstream KDE wallpaper.
-Before bundling these wallpapers in any release image or advertising them as
-KAOS defaults:
+## Derivative-work consideration
 
-1. Obtain the actual licence and source of each modified wallpaper file.
-2. Record the licence, copyright holder, source URL/path and modification
-   date in the register below.
-3. Confirm you have the right to license/distribute under the claimed terms
-   (the `metadata.json` in the KAOS wallpaper package provisionally claims
-   `CC-BY-SA-4.0`, but that is **not** verified).
-4. Update `docs/licensing/components.json` ("KAOS wallpapers" entry,
-   `spdx: To-be-verified`) with the confirmed SPDX identifier.
+The light variant is described as the KAOS Devourer composite over the
+Plasma Next (Sub-Arctic) background. If you started from the upstream Plasma
+Next wallpaper and composited over it, the result may be a derivative work
+of KDE artwork licensed under LGPL-3.0-only or LicenseRef-KDE-Accepted-LGPL.
+Confirm the source relationship before release. If created entirely from
+scratch in Krita, you own full copyright.
+
+## Licence status — confirm before bundling
+
+The `metadata.json` in the KAOS wallpaper package provisionally claims
+`CC-BY-SA-4.0`. As the author, you can confirm this or choose a different
+licence. Before bundling these wallpapers in any release image:
+
+1. Confirm the licence (CC-BY-SA-4.0 or another) and record it below.
+2. Confirm the source relationship (original Krita work, or derivative of
+   Plasma Next wallpaper).
+3. Update `docs/licensing/components.json` ("KAOS wallpapers" entry) with
+   the confirmed SPDX identifier.
 
 ## Asset register
 
 | Asset | Licence | Copyright holder | Source | Modified | Status |
 |-------|---------|------------------|--------|----------|--------|
-| kaos-default-wallpaper-Next-light-5120x2880.png | Unverified | Unverified | C:\Users\321\Desktop\test | 2026-12-02 | Pending review — PNG metadata checked, none found |
-| kaos-default-wallpaper-Next-dark-5120x2880.png | Unverified | Unverified | C:\Users\321\Desktop\test | 2026-12-02 | Pending review — PNG metadata checked, none found |
-| kaos-default-wallpaper-Next-dark-7680x2160.png | Unverified | Unverified | C:\Users\321\Desktop\test | 2026-12-02 | Pending review — PNG metadata checked, none found |
+| kaos-default-wallpaper-Next-light-5120x2880.png | CC-BY-SA-4.0 (provisional) | KAOS-OS maintainer (Krita) | C:\Users\321\Desktop\test | 2026-12-02 | Confirm licence + derivative-work status |
+| kaos-default-wallpaper-Next-dark-5120x2880.png | CC-BY-SA-4.0 (provisional) | KAOS-OS maintainer (Krita) | C:\Users\321\Desktop\test | 2026-12-02 | Confirm licence + derivative-work status |
+| kaos-default-wallpaper-Next-dark-7680x2160.png | CC-BY-SA-4.0 (provisional) | KAOS-OS maintainer (Krita) | C:\Users\321\Desktop\test | 2026-12-02 | Confirm licence + derivative-work status |
 | Breeze icons (KDE Frameworks 6) | LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL | KDE e.V. | upstream | — | Recorded |
 | KAOS main icon / mascot images | Unverified | Unverified | repo root (KAOS_main_icon.png, KAOS_Mascot.jpg, KAOS-OS.png, KAOS-OS_512.png, Concept01.jpg) | — | Pending review |
 
